@@ -1,0 +1,122 @@
+<resources>
+    <string name="app_name">Plant Care Tracker</string>
+    
+    <!-- Navigation and Headers -->
+    <string name="title_logbook">Logbook</string>
+    <string name="subtitle_logbook">Summary of completed work</string>
+    <string name="title_plants">My Plants</string>
+    <string name="subtitle_plants">Collection of plants in your garden</string>
+    <string name="title_settings">Settings</string>
+    <string name="subtitle_settings">Manage and backup your data</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_plants">Plants</string>
+    <string name="tab_settings">Settings</string>
+
+    <!-- Content Sections -->
+    <string name="title_recents">RECENTS</string>
+    <string name="title_weekly_progress">WEEKLY PROGRESS</string>
+    <string name="title_filter_jobs">FILTER JOBS</string>
+    <string name="filter_all">All</string>
+    <string name="title_quick_register">QUICK RECORD</string>
+
+    <!-- Search and Actions -->
+    <string name="search_placeholder">Search by plant or notes...</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_save_plant">Save Plant</string>
+    <string name="btn_register">Record</string>
+    <string name="btn_advanced_details">Advanced Details</string>
+    
+    <!-- Empty States -->
+    <string name="empty_logs_title">No recorded work</string>
+    <string name="empty_logs_desc_has_plants">Record your first watering, fertilizing, or pruning to keep your plants\' logbook up to date.</string>
+    <string name="empty_logs_desc_no_plants">First you must register a plant to start recording work on it.</string>
+    <string name="btn_register_first_job">Record First Work</string>
+    <string name="btn_add_first_plant">Add My First Plant</string>
+    <string name="empty_plants_title">Your garden is empty</string>
+    <string name="empty_plants_desc">Add your plants to keep strict track of their waterings, fertilizations, and prunings.</string>
+    <string name="btn_add_plant">Add Plant</string>
+
+    <!-- Dialog Add Plant -->
+    <string name="dialog_add_plant_title">Add New Plant</string>
+    <string name="dialog_add_plant_emoji_label">Select an Icon / Emoji</string>
+    <string name="dialog_add_plant_name_label">Name (e.g., Living Room Monstera)</string>
+    <string name="dialog_add_plant_name_placeholder">Ficus, Aloe, etc.</string>
+    <string name="dialog_add_plant_type_label">Species/Variety (e.g., Monstera Deliciosa)</string>
+    <string name="dialog_add_plant_location_label">Location (e.g., Terrace, Indoor, Balcony)</string>
+    <string name="dialog_add_plant_notes_label">Initial notes (e.g., Special care)</string>
+
+    <!-- Dialog Add Log -->
+    <string name="dialog_add_log_title">Record Work</string>
+    <string name="dialog_add_log_plant_label">Select Plant</string>
+    <string name="dialog_add_log_type_label">Work Type</string>
+    <string name="dialog_add_log_health_label">Plant health status</string>
+    <string name="dialog_add_log_notes_label">Notes / Work details</string>
+    <string name="dialog_add_log_notes_placeholder">e.g., Fertilizer added, watered generously.</string>
+
+    <!-- Card Attributes -->
+    <string name="plant_no_type">Species not specified</string>
+    <string name="plant_no_location">No location</string>
+
+    <!-- Accessibility Descriptions -->
+    <string name="accessibility_delete_log">Delete log</string>
+    <string name="accessibility_delete_plant">Delete plant</string>
+    <string name="accessibility_view_history">View history</string>
+    <string name="accessibility_new_element">New element</string>
+    <string name="accessibility_search">Search</string>
+    <string name="accessibility_clear">Clear</string>
+    <string name="accessibility_close_filter">Remove plant filter</string>
+    <string name="accessibility_dropdown_arrow">Expand plant list</string>
+    <string name="accessibility_star_rating">Rate %1$d stars</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_section_data">Data Management (Migration)</string>
+    <string name="settings_btn_export_file">Export to File</string>
+    <string name="settings_desc_export_file">Save a JSON file on your device to transfer it to another mobile phone</string>
+    <string name="settings_btn_import_file">Import from File</string>
+    <string name="settings_desc_import_file">Select a previously exported JSON file to restore your data</string>
+    <string name="settings_btn_export_clipboard">Copy to Clipboard</string>
+    <string name="settings_desc_export_clipboard">Copy the complete backup as text to paste it wherever you want</string>
+    <string name="settings_btn_import_clipboard">Paste and Import</string>
+    <string name="settings_desc_import_clipboard">Import data directly from the text saved in your clipboard</string>
+    <string name="settings_btn_clear_all">Delete Entire Database</string>
+    <string name="settings_desc_clear_all">Permanently delete all plants and logs from your phone</string>
+
+    <!-- Dialog Clear Confirmation -->
+    <string name="dialog_clear_confirm_title">Delete all data?</string>
+    <string name="dialog_clear_confirm_message">This action is irreversible. All registered plants and their respective work histories will be permanently deleted.</string>
+    <string name="btn_delete_all_confirm">Yes, Delete All</string>
+
+    <!-- Dialog Import Clipboard -->
+    <string name="dialog_import_clipboard_title">Import from Clipboard</string>
+    <string name="dialog_import_clipboard_desc">Paste the backup JSON text below to restore data:</string>
+    <string name="dialog_import_clipboard_placeholder">Paste JSON here...</string>
+    <string name="btn_import">Import Data</string>
+
+    <!-- Toast Notifications -->
+    <string name="toast_plant_added">Plant \"%1$s\" added successfully</string>
+    <string name="toast_log_added">Work recorded for %1$s</string>
+    <string name="toast_quick_action_success">Recorded: %1$s for %2$s! 💚</string>
+    <string name="toast_need_plant_first">Add a plant first before recording work</string>
+    <string name="toast_export_success">Backup saved successfully</string>
+    <string name="toast_export_clipboard_success">Backup copied to clipboard 📋</string>
+    <string name="toast_import_success">Backup imported successfully! 🎉</string>
+    <string name="toast_clear_success">Database successfully reset</string>
+    <string name="toast_error_prefix">Error: %1$s</string>
+    <string name="toast_invalid_json">The entered text is not a valid backup</string>
+    <string name="toast_clipboard_empty">The clipboard is empty or does not contain text</string>
+
+    <!-- Bonsai Evolution Photos -->
+    <string name="title_bonsai_photos">Photos and Evolution</string>
+    <string name="btn_add_photo">Add Photo</string>
+    <string name="dialog_add_photo_title">Add Evolution Photo</string>
+    <string name="dialog_add_photo_notes_label">Evolution notes or work (e.g., Wiring, pruning, roots...)</string>
+    <string name="dialog_add_photo_notes_placeholder">Write a note for this photo...</string>
+    <string name="dialog_add_photo_btn_select">Select from Gallery</string>
+    <string name="dialog_add_photo_btn_camera">Take Photo (Camera)</string>
+    <string name="dialog_add_photo_option_or">Or use one of our predefined illustrations:</string>
+    <string name="toast_photo_added">Evolution photo added successfully! 📷</string>
+    <string name="toast_photo_deleted">Evolution photo deleted</string>
+    <string name="accessibility_delete_photo">Delete evolution photo</string>
+    <string name="empty_photos_desc">No evolution photos recorded. Add one to start visually documenting your bonsai\'s development.</string>
+    <string name="btn_close_details">Close Sheet</string>
+</resources>

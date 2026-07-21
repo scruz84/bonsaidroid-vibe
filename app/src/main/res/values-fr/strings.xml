@@ -1,0 +1,122 @@
+<resources>
+    <string name="app_name">Suivi des Plantes</string>
+    
+    <!-- Navigation and Headers -->
+    <string name="title_logbook">Carnet</string>
+    <string name="subtitle_logbook">Résumé des travaux réalisés</string>
+    <string name="title_plants">Mes Plantes</string>
+    <string name="subtitle_plants">Collection de plantes de votre jardin</string>
+    <string name="title_settings">Paramètres</string>
+    <string name="subtitle_settings">Gestion et sauvegarde de vos données</string>
+    <string name="tab_home">Accueil</string>
+    <string name="tab_plants">Plantes</string>
+    <string name="tab_settings">Paramètres</string>
+
+    <!-- Content Sections -->
+    <string name="title_recents">RÉCENTS</string>
+    <string name="title_weekly_progress">PROGRÈS HEBDOMADAIRE</string>
+    <string name="title_filter_jobs">FILTRER LES TRAVAUX</string>
+    <string name="filter_all">Tous</string>
+    <string name="title_quick_register">ENREGISTREMENT RAPIDE</string>
+
+    <!-- Search and Actions -->
+    <string name="search_placeholder">Rechercher par plante ou notes...</string>
+    <string name="btn_cancel">Annuler</string>
+    <string name="btn_save_plant">Enregistrer la plante</string>
+    <string name="btn_register">Enregistrer</string>
+    <string name="btn_advanced_details">Fiche détaillée</string>
+    
+    <!-- Empty States -->
+    <string name="empty_logs_title">Aucun travail enregistré</string>
+    <string name="empty_logs_desc_has_plants">Enregistrez votre premier arrosage, engrais ou taille pour tenir le carnet de vos plantes à jour.</string>
+    <string name="empty_logs_desc_no_plants">Vous devez d\'abord enregistrer une plante pour commencer à y noter des travaux.</string>
+    <string name="btn_register_first_job">Enregistrer le premier travail</string>
+    <string name="btn_add_first_plant">Ajouter ma première plante</string>
+    <string name="empty_plants_title">Votre jardin est vide</string>
+    <string name="empty_plants_desc">Ajoutez vos plantes pour assurer un suivi rigoureux de leurs arrosages, engrais et tailles.</string>
+    <string name="btn_add_plant">Ajouter une plante</string>
+
+    <!-- Dialog Add Plant -->
+    <string name="dialog_add_plant_title">Ajouter une nouvelle plante</string>
+    <string name="dialog_add_plant_emoji_label">Sélectionnez une icône / un emoji</string>
+    <string name="dialog_add_plant_name_label">Nom (ex. Monstera du salon)</string>
+    <string name="dialog_add_plant_name_placeholder">Ficus, Aloe, etc.</string>
+    <string name="dialog_add_plant_type_label">Espèce/Variété (ex. Monstera Deliciosa)</string>
+    <string name="dialog_add_plant_location_label">Emplacement (ex. Terrasse, Intérieur, Balcon)</string>
+    <string name="dialog_add_plant_notes_label">Notes initiales (ex. Soins particuliers)</string>
+
+    <!-- Dialog Add Log -->
+    <string name="dialog_add_log_title">Enregistrer un travail</string>
+    <string name="dialog_add_log_plant_label">Sélectionnez la plante</string>
+    <string name="dialog_add_log_type_label">Type de travail</string>
+    <string name="dialog_add_log_health_label">État de santé de la plante</string>
+    <string name="dialog_add_log_notes_label">Notes / Détails du travail</string>
+    <string name="dialog_add_log_notes_placeholder">ex. Ajout d\'engrais, arrosage abondant.</string>
+
+    <!-- Card Attributes -->
+    <string name="plant_no_type">Espèce non spécifiée</string>
+    <string name="plant_no_location">Aucun emplacement</string>
+
+    <!-- Accessibility Descriptions -->
+    <string name="accessibility_delete_log">Supprimer l\'enregistrement</string>
+    <string name="accessibility_delete_plant">Supprimer la plante</string>
+    <string name="accessibility_view_history">Voir l\'historique</string>
+    <string name="accessibility_new_element">Nouvel élément</string>
+    <string name="accessibility_search">Rechercher</string>
+    <string name="accessibility_clear">Effacer</string>
+    <string name="accessibility_close_filter">Retirer le filtre de plante</string>
+    <string name="accessibility_dropdown_arrow">Développer la liste des plantes</string>
+    <string name="accessibility_star_rating">Noter %1$d étoiles</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_section_data">Gestion des données (Migration)</string>
+    <string name="settings_btn_export_file">Exporter vers un fichier</string>
+    <string name="settings_desc_export_file">Sauvegardez un fichier JSON sur votre appareil pour le transférer vers un autre mobile</string>
+    <string name="settings_btn_import_file">Importer depuis un fichier</string>
+    <string name="settings_desc_import_file">Sélectionnez un fichier JSON précédemment exporté pour récupérer vos données</string>
+    <string name="settings_btn_export_clipboard">Copier dans le presse-papiers</string>
+    <string name="settings_desc_export_clipboard">Copiez la sauvegarde complète sous forme de texte pour la coller où vous le souhaitez</string>
+    <string name="settings_btn_import_clipboard">Coller et importer</string>
+    <string name="settings_desc_import_clipboard">Importez des données directement à partir du texte enregistré dans votre presse-papiers</string>
+    <string name="settings_btn_clear_all">Effacer toute la base de données</string>
+    <string name="settings_desc_clear_all">Supprimez définitivement toutes les plantes et enregistrements de votre téléphone</string>
+
+    <!-- Dialog Clear Confirmation -->
+    <string name="dialog_clear_confirm_title">Effacer toutes les données ?</string>
+    <string name="dialog_clear_confirm_message">Cette action est irréversible. Toutes les plantes enregistrées et leurs historiques de travaux respectifs seront définitivement supprimés.</string>
+    <string name="btn_delete_all_confirm">Oui, tout effacer</string>
+
+    <!-- Dialog Import Clipboard -->
+    <string name="dialog_import_clipboard_title">Importer depuis le presse-papiers</string>
+    <string name="dialog_import_clipboard_desc">Collez le texte JSON de sauvegarde ci-dessous pour restaurer les données :</string>
+    <string name="dialog_import_clipboard_placeholder">Collez le JSON ici...</string>
+    <string name="btn_import">Importer les données</string>
+
+    <!-- Toast Notifications -->
+    <string name="toast_plant_added">Plante \"%1$s\" ajoutée avec succès</string>
+    <string name="toast_log_added">Travail enregistré pour %1$s</string>
+    <string name="toast_quick_action_success">Enregistré : %1$s pour %2$s ! 💚</string>
+    <string name="toast_need_plant_first">Ajoutez d\'abord une plante avant d\'enregistrer un travail</string>
+    <string name="toast_export_success">Sauvegarde enregistrée avec succès</string>
+    <string name="toast_export_clipboard_success">Sauvegarde copiée dans le presse-papiers 📋</string>
+    <string name="toast_import_success">Sauvegarde importée avec succès ! 🎉</string>
+    <string name="toast_clear_success">Base de données réinitialisée avec succès</string>
+    <string name="toast_error_prefix">Erreur : %1$s</string>
+    <string name="toast_invalid_json">Le texte saisi n\'est pas une sauvegarde valide</string>
+    <string name="toast_clipboard_empty">Le presse-papiers est vide ou ne contient pas de texte</string>
+
+    <!-- Fotos de Evolución de Bonsái -->
+    <string name="title_bonsai_photos">Photos et Évolution</string>
+    <string name="btn_add_photo">Ajouter une photo</string>
+    <string name="dialog_add_photo_title">Ajouter une photo d\'évolution</string>
+    <string name="dialog_add_photo_notes_label">Notes d\'évolution ou travaux (ex. Ligature, taille, racines...)</string>
+    <string name="dialog_add_photo_notes_placeholder">Écrivez une note pour cette photo...</string>
+    <string name="dialog_add_photo_btn_select">Sélectionner depuis la galerie</string>
+    <string name="dialog_add_photo_btn_camera">Prendre une photo (Appareil photo)</string>
+    <string name="dialog_add_photo_option_or">Ou utilisez l\'une de nos illustrations prédéfinies :</string>
+    <string name="toast_photo_added">Photo d\'évolution ajoutée avec succès ! 📷</string>
+    <string name="toast_photo_deleted">Photo d\'évolution supprimée</string>
+    <string name="accessibility_delete_photo">Supprimer la photo d\'évolution</string>
+    <string name="empty_photos_desc">Aucune photo d\'évolution enregistrée. Ajoutez-en une pour commencer à documenter visuellement le développement de votre bonsaï.</string>
+    <string name="btn_close_details">Fermer la fiche</string>
+</resources>

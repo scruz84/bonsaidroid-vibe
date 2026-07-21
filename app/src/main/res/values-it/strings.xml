@@ -1,0 +1,122 @@
+<resources>
+    <string name="app_name">Registro Piante</string>
+    
+    <!-- Navigation and Headers -->
+    <string name="title_logbook">Registro</string>
+    <string name="subtitle_logbook">Riepilogo dei lavori eseguiti</string>
+    <string name="title_plants">Le mie piante</string>
+    <string name="subtitle_plants">Collezione di piante del tuo giardino</string>
+    <string name="title_settings">Impostazioni</string>
+    <string name="subtitle_settings">Gestione e backup dei tuoi dati</string>
+    <string name="tab_home">Inizio</string>
+    <string name="tab_plants">Piante</string>
+    <string name="tab_settings">Impostazioni</string>
+
+    <!-- Content Sections -->
+    <string name="title_recents">RECENTI</string>
+    <string name="title_weekly_progress">PROGRESSO SETTIMANALE</string>
+    <string name="title_filter_jobs">FILTRA LAVORI</string>
+    <string name="filter_all">Tutti</string>
+    <string name="title_quick_register">REGISTRAZIONE RAPIDA</string>
+
+    <!-- Search and Actions -->
+    <string name="search_placeholder">Cerca per pianta o note...</string>
+    <string name="btn_cancel">Annulla</string>
+    <string name="btn_save_plant">Salva pianta</string>
+    <string name="btn_register">Registra</string>
+    <string name="btn_advanced_details">Scheda avanzata</string>
+    
+    <!-- Empty States -->
+    <string name="empty_logs_title">Nessun lavoro registrato</string>
+    <string name="empty_logs_desc_has_plants">Registra la tua prima annaffiatura, concimazione o potatura per tenere aggiornato il registro delle tue piante.</string>
+    <string name="empty_logs_desc_no_plants">Devi prima registrare una pianta per iniziare ad annotare i lavori su di essa.</string>
+    <string name="btn_register_first_job">Registra primo lavoro</string>
+    <string name="btn_add_first_plant">Aggiungi la mia prima pianta</string>
+    <string name="empty_plants_title">Il tuo giardino è vuoto</string>
+    <string name="empty_plants_desc">Aggiungi le tue piante per tenere un controllo rigoroso delle loro annaffiature, concimazioni e potature.</string>
+    <string name="btn_add_plant">Aggiungi pianta</string>
+
+    <!-- Dialog Add Plant -->
+    <string name="dialog_add_plant_title">Aggiungi nuova pianta</string>
+    <string name="dialog_add_plant_emoji_label">Seleziona un\'icona / Emoji</string>
+    <string name="dialog_add_plant_name_label">Nome (es. Monstera del soggiorno)</string>
+    <string name="dialog_add_plant_name_placeholder">Ficus, Aloe, ecc.</string>
+    <string name="dialog_add_plant_type_label">Specie/Varietà (es. Monstera Deliciosa)</string>
+    <string name="dialog_add_plant_location_label">Ubicazione (es. Terrazzo, Interno, Balcone)</string>
+    <string name="dialog_add_plant_notes_label">Note iniziali (es. Cure speciali)</string>
+
+    <!-- Dialog Add Log -->
+    <string name="dialog_add_log_title">Registra lavoro</string>
+    <string name="dialog_add_log_plant_label">Seleziona la pianta</string>
+    <string name="dialog_add_log_type_label">Tipo di lavoro</string>
+    <string name="dialog_add_log_health_label">Stato di salute della pianta</string>
+    <string name="dialog_add_log_notes_label">Note / Dettagli del lavoro</string>
+    <string name="dialog_add_log_notes_placeholder">es. Aggiunto concime, annaffiato abbondantemente.</string>
+
+    <!-- Card Attributes -->
+    <string name="plant_no_type">Specie non specificata</string>
+    <string name="plant_no_location">Nessuna ubicazione</string>
+
+    <!-- Accessibility Descriptions -->
+    <string name="accessibility_delete_log">Elimina registro</string>
+    <string name="accessibility_delete_plant">Elimina pianta</string>
+    <string name="accessibility_view_history">Visualizza cronologia</string>
+    <string name="accessibility_new_element">Nuovo elemento</string>
+    <string name="accessibility_search">Cerca</string>
+    <string name="accessibility_clear">Cancella</string>
+    <string name="accessibility_close_filter">Rimuovi filtro pianta</string>
+    <string name="accessibility_dropdown_arrow">Espandi elenco piante</string>
+    <string name="accessibility_star_rating">Valuta %1$d stelle</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_section_data">Gestione dati (Migrazione)</string>
+    <string name="settings_btn_export_file">Esporta su file</string>
+    <string name="settings_desc_export_file">Salva un file JSON sul tuo dispositivo per trasferirlo su un altro cellulare</string>
+    <string name="settings_btn_import_file">Importa da file</string>
+    <string name="settings_desc_import_file">Seleziona un file JSON precedentemente esportato per ripristinare i tuoi dati</string>
+    <string name="settings_btn_export_clipboard">Copia negli appunti</string>
+    <string name="settings_desc_export_clipboard">Copia il backup completo come testo per incollarlo dove vuoi</string>
+    <string name="settings_btn_import_clipboard">Incolla e importa</string>
+    <string name="settings_desc_import_clipboard">Importa i dati direttamente dal testo salvato negli appunti</string>
+    <string name="settings_btn_clear_all">Cancella l\'intero database</string>
+    <string name="settings_desc_clear_all">Elimina in modo permanente tutte le piante e i registri dal tuo telefono</string>
+
+    <!-- Dialog Clear Confirmation -->
+    <string name="dialog_clear_confirm_title">Cancellare tutti i dati?</string>
+    <string name="dialog_clear_confirm_message">Questa azione è irreversibile. Tutte le piante registrate e le rispettive cronologie di lavoro verranno eliminate in modo permanente.</string>
+    <string name="btn_delete_all_confirm">Sì, cancella tutto</string>
+
+    <!-- Dialog Import Clipboard -->
+    <string name="dialog_import_clipboard_title">Importa dagli appunti</string>
+    <string name="dialog_import_clipboard_desc">Incolla il testo JSON del backup qui sotto per ripristinare i dati:</string>
+    <string name="dialog_import_clipboard_placeholder">Incolla il JSON qui...</string>
+    <string name="btn_import">Importa dati</string>
+
+    <!-- Toast Notifications -->
+    <string name="toast_plant_added">Pianta \"%1$s\" aggiunta con successo</string>
+    <string name="toast_log_added">Lavoro registrato per %1$s</string>
+    <string name="toast_quick_action_success">Registrato: %1$s per %2$s! 💚</string>
+    <string name="toast_need_plant_first">Aggiungi prima una pianta prima di registrare un lavoro</string>
+    <string name="toast_export_success">Backup salvato con successo</string>
+    <string name="toast_export_clipboard_success">Backup copiato negli appunti 📋</string>
+    <string name="toast_import_success">Backup importato con successo! 🎉</string>
+    <string name="toast_clear_success">Database ripristinato correttamente</string>
+    <string name="toast_error_prefix">Errore: %1$s</string>
+    <string name="toast_invalid_json">Il testo inserito non è un backup valido</string>
+    <string name="toast_clipboard_empty">Gli appunti sono vuoti o non contengono testo</string>
+
+    <!-- Fotos de Evolución de Bonsái -->
+    <string name="title_bonsai_photos">Foto ed evoluzione</string>
+    <string name="btn_add_photo">Aggiungi foto</string>
+    <string name="dialog_add_photo_title">Aggiungi foto di evoluzione</string>
+    <string name="dialog_add_photo_notes_label">Note di evoluzione o lavori (es. Legatura, potatura, radici...)</string>
+    <string name="dialog_add_photo_notes_placeholder">Scrivi una nota per questa foto...</string>
+    <string name="dialog_add_photo_btn_select">Seleziona dalla galleria</string>
+    <string name="dialog_add_photo_btn_camera">Scatta foto (Fotocamera)</string>
+    <string name="dialog_add_photo_option_or">O usa una delle nostre illustrazioni predefinite:</string>
+    <string name="toast_photo_added">Foto di evoluzione aggiunta con successo! 📷</string>
+    <string name="toast_photo_deleted">Foto di evoluzione eliminata</string>
+    <string name="accessibility_delete_photo">Elimina foto di evoluzione</string>
+    <string name="empty_photos_desc">Nessuna foto di evoluzione registrata. Aggiungine una per iniziare a documentare visivamente lo sviluppo del tuo bonsai.</string>
+    <string name="btn_close_details">Chiudi scheda</string>
+</resources>
