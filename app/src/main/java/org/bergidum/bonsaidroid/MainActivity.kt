@@ -1,5 +1,6 @@
-package com.example
+package org.bergidum.bonsaidroid
 
+import org.bergidum.bonsaidroid.R
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -18,6 +19,8 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
@@ -27,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import coil.compose.AsyncImage
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -40,16 +44,16 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.data.Plant
-import com.example.data.PlantWorkLog
-import com.example.ui.PlantViewModel
-import com.example.ui.theme.MyApplicationTheme
-import com.example.ui.theme.PolishAccent
-import com.example.ui.theme.PolishOnAccent
-import com.example.ui.theme.PolishPrimary
-import com.example.ui.theme.PolishSecondary
-import com.example.ui.theme.PolishTerracotta
-import com.example.ui.theme.SoftGray
+import org.bergidum.bonsaidroid.data.Plant
+import org.bergidum.bonsaidroid.data.PlantWorkLog
+import org.bergidum.bonsaidroid.ui.PlantViewModel
+import org.bergidum.bonsaidroid.ui.theme.MyApplicationTheme
+import org.bergidum.bonsaidroid.ui.theme.PolishAccent
+import org.bergidum.bonsaidroid.ui.theme.PolishOnAccent
+import org.bergidum.bonsaidroid.ui.theme.PolishPrimary
+import org.bergidum.bonsaidroid.ui.theme.PolishSecondary
+import org.bergidum.bonsaidroid.ui.theme.PolishTerracotta
+import org.bergidum.bonsaidroid.ui.theme.SoftGray
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -95,9 +99,8 @@ fun PlantAppScreen(
   var showAddLogDialog by remember { mutableStateOf(false) }
   var showClipboardImportDialog by remember { mutableStateOf(false) }
   var showClearConfirmDialog by remember { mutableStateOf(false) }
-  var showConfigureGeminiDialog by remember { mutableStateOf(false) }
-  var showAiAdviceDialog by remember { mutableStateOf(false) }
-  var selectedPlantForAi by remember { mutableStateOf<Plant?>(null) }
+  var showBonsaiPhotosDialog by remember { mutableStateOf(false) }
+  var selectedPlantForPhotos by remember { mutableStateOf<Plant?>(null) }
   var preselectedPlantForLog by remember { mutableStateOf<Plant?>(null) }
 
   // Tabs state: 0 = Historial/Inicio, 1 = Mis Plantas, 2 = Ajustes (Data management)
@@ -485,13 +488,9 @@ fun PlantAppScreen(
                     preselectedPlantForLog = plant
                     showAddLogDialog = true
                   },
-                  onAiAdvice = {
-                    if (!viewModel.isGeminiEnabled() || viewModel.getGeminiApiKey().isBlank()) {
-                      showConfigureGeminiDialog = true
-                    } else {
-                      selectedPlantForAi = plant
-                      showAiAdviceDialog = true
-                    }
+                  onViewPhotos = {
+                    selectedPlantForPhotos = plant
+                    showBonsaiPhotosDialog = true
                   }
                 )
               }
@@ -512,7 +511,6 @@ fun PlantAppScreen(
             onOpenFileBackup = {
               openDocumentLauncher.launch(arrayOf("application/json"))
             },
-            onShowConfigureGeminiDialog = { showConfigureGeminiDialog = true },
             modifier = Modifier
               .fillMaxWidth()
               .weight(1f)
@@ -604,246 +602,17 @@ fun PlantAppScreen(
     )
   }
 
-  if (showConfigureGeminiDialog) {
-    var apiKeyText by remember { mutableStateOf(viewModel.getGeminiApiKey()) }
-    var geminiEnabledCheck by remember { mutableStateOf(viewModel.isGeminiEnabled()) }
-
-    AlertDialog(
-      onDismissRequest = { showConfigureGeminiDialog = false },
-      title = {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-          Icon(Icons.Filled.Android, contentDescription = null, tint = PolishPrimary)
-          Text(stringResource(id = R.string.dialog_gemini_title))
-        }
-      },
-      text = {
-        Column(
-          modifier = Modifier.fillMaxWidth(),
-          verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-          Text(
-            text = stringResource(id = R.string.dialog_gemini_desc),
-            style = MaterialTheme.typography.bodyMedium
-          )
-
-          OutlinedTextField(
-            value = apiKeyText,
-            onValueChange = { apiKeyText = it },
-            label = { Text(stringResource(id = R.string.dialog_gemini_key_label)) },
-            placeholder = { Text(stringResource(id = R.string.dialog_gemini_key_placeholder)) },
-            modifier = Modifier.fillMaxWidth().testTag("gemini_key_input"),
-            singleLine = true,
-            shape = RoundedCornerShape(12.dp)
-          )
-
-          Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().clickable { geminiEnabledCheck = !geminiEnabledCheck }
-          ) {
-            Checkbox(
-              checked = geminiEnabledCheck,
-              onCheckedChange = { geminiEnabledCheck = it },
-              modifier = Modifier.testTag("gemini_enabled_checkbox")
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(stringResource(id = R.string.dialog_gemini_enable_label), style = MaterialTheme.typography.bodyLarge)
-          }
-
-          TextButton(
-            onClick = {
-              val intent = android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://aistudio.google.com/"))
-              context.startActivity(intent)
-            },
-            modifier = Modifier.align(Alignment.CenterHorizontally).testTag("gemini_get_key_link")
-          ) {
-            Icon(Icons.Filled.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-              text = stringResource(id = R.string.dialog_gemini_get_key_link),
-              style = MaterialTheme.typography.bodyMedium.copy(color = PolishPrimary, textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
-            )
-          }
-        }
-      },
-      confirmButton = {
-        Button(
-          onClick = {
-            viewModel.setGeminiApiKey(apiKeyText)
-            viewModel.setGeminiEnabled(geminiEnabledCheck)
-            showConfigureGeminiDialog = false
-            Toast.makeText(context, context.getString(R.string.toast_export_success), Toast.LENGTH_SHORT).show()
-          },
-          colors = ButtonDefaults.buttonColors(containerColor = PolishPrimary),
-          modifier = Modifier.testTag("gemini_save_button")
-        ) {
-          Text(stringResource(id = R.string.dialog_gemini_btn_save))
-        }
-      },
-      dismissButton = {
-        TextButton(
-          onClick = { showConfigureGeminiDialog = false },
-          modifier = Modifier.testTag("gemini_cancel_button")
-        ) {
-          Text(stringResource(id = R.string.btn_cancel))
-        }
-      },
-      shape = RoundedCornerShape(24.dp)
-    )
-  }
-
-  if (showAiAdviceDialog) {
-    val plant = selectedPlantForAi
+  if (showBonsaiPhotosDialog) {
+    val plant = selectedPlantForPhotos
     if (plant != null) {
-      val aiResult by viewModel.aiResult.collectAsStateWithLifecycle()
-      val aiLoading by viewModel.aiLoading.collectAsStateWithLifecycle()
-      val aiError by viewModel.aiError.collectAsStateWithLifecycle()
-      val clipboardManager = LocalClipboardManager.current
-
-      // Fetch advice if not loaded and not loading yet
-      LaunchedEffect(plant.id) {
-        val plantLogs = allLogsRaw.filter { it.plantId == plant.id }
-        viewModel.generateCareAdvice(plant, plantLogs)
-      }
-
-      Dialog(
-        onDismissRequest = {
-          viewModel.clearAiState()
-          showAiAdviceDialog = false
+      BonsaiEvolutionDialog(
+        plant = plant,
+        viewModel = viewModel,
+        onDismiss = {
+          showBonsaiPhotosDialog = false
+          selectedPlantForPhotos = null
         }
-      ) {
-        Card(
-          modifier = Modifier
-            .fillMaxWidth()
-            .padding(16.dp)
-            .testTag("ai_advice_dialog_card"),
-          shape = RoundedCornerShape(24.dp),
-          colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-          border = BorderStroke(1.dp, PolishPrimary.copy(alpha = 0.2f))
-        ) {
-          Column(
-            modifier = Modifier
-              .fillMaxWidth()
-              .padding(24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-          ) {
-            // Header
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-              Box(
-                modifier = Modifier
-                  .size(48.dp)
-                  .background(PolishPrimary.copy(alpha = 0.1f), CircleShape),
-                contentAlignment = Alignment.Center
-              ) {
-                Text(plant.emoji.ifBlank { "🪴" }, fontSize = 24.sp)
-              }
-              Column {
-                Text(
-                  text = stringResource(id = R.string.dialog_ai_advice_title),
-                  style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, color = PolishPrimary)
-                )
-                Text(
-                  text = plant.name,
-                  style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold)
-                )
-              }
-            }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
-
-            // Body
-            Box(
-              modifier = Modifier
-                .weight(1f, fill = false)
-                .fillMaxWidth(),
-              contentAlignment = Alignment.Center
-            ) {
-              if (aiLoading) {
-                Column(
-                  horizontalAlignment = Alignment.CenterHorizontally,
-                  verticalArrangement = Arrangement.spacedBy(12.dp),
-                  modifier = Modifier.padding(16.dp)
-                ) {
-                  CircularProgressIndicator(color = PolishPrimary)
-                  Text(
-                    text = stringResource(id = R.string.ai_advice_loading),
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
-                  )
-                }
-              } else if (aiError != null) {
-                Column(
-                  horizontalAlignment = Alignment.CenterHorizontally,
-                  verticalArrangement = Arrangement.spacedBy(8.dp),
-                  modifier = Modifier.padding(16.dp)
-                ) {
-                  Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(36.dp))
-                  Text(
-                    text = stringResource(id = R.string.ai_advice_error_prefix, aiError ?: ""),
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.error
-                  )
-                }
-              } else if (aiResult != null) {
-                LazyColumn(
-                  modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp),
-                  verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                  item {
-                    Text(
-                      text = aiResult ?: "",
-                      style = MaterialTheme.typography.bodyLarge,
-                      lineHeight = 22.sp,
-                      color = MaterialTheme.colorScheme.onSurface
-                    )
-                  }
-                }
-              }
-            }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.1f))
-
-            // Footer buttons
-            Row(
-              modifier = Modifier.fillMaxWidth(),
-              horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End)
-            ) {
-              TextButton(
-                onClick = {
-                  viewModel.clearAiState()
-                  showAiAdviceDialog = false
-                },
-                modifier = Modifier.testTag("ai_advice_close_button")
-              ) {
-                Text(stringResource(id = R.string.btn_cancel))
-              }
-
-              if (aiResult != null && !aiLoading && aiError == null) {
-                Button(
-                  onClick = {
-                    clipboardManager.setText(AnnotatedString(aiResult ?: ""))
-                    Toast.makeText(context, context.getString(R.string.toast_ai_advice_copied), Toast.LENGTH_SHORT).show()
-                  },
-                  colors = ButtonDefaults.buttonColors(containerColor = PolishPrimary),
-                  modifier = Modifier.testTag("ai_advice_copy_button")
-                ) {
-                  Icon(Icons.Filled.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                  Spacer(modifier = Modifier.width(4.dp))
-                  Text(stringResource(id = R.string.ai_advice_btn_copy))
-                }
-              }
-            }
-          }
-        }
-      }
+      )
     }
   }
 }
@@ -857,7 +626,6 @@ fun SettingsScreen(
   onShowClearConfirmDialog: () -> Unit,
   onCreateFileBackup: () -> Unit,
   onOpenFileBackup: () -> Unit,
-  onShowConfigureGeminiDialog: () -> Unit,
   modifier: Modifier = Modifier
 ) {
   val context = LocalContext.current
@@ -868,34 +636,6 @@ fun SettingsScreen(
     contentPadding = PaddingValues(16.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp)
   ) {
-    // Gemini AI Assistant Settings Section
-    item {
-      Text(
-        text = stringResource(id = R.string.settings_section_gemini).uppercase(Locale.getDefault()),
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
-        color = SoftGray,
-        letterSpacing = 1.sp,
-        modifier = Modifier.padding(bottom = 8.dp)
-      )
-    }
-
-    item {
-      val isEnabled = viewModel.isGeminiEnabled()
-      SettingsItemCard(
-        title = stringResource(id = R.string.settings_btn_configure_gemini),
-        description = stringResource(id = R.string.settings_desc_gemini) + "\n\n" + 
-          stringResource(id = if (isEnabled) R.string.settings_gemini_status_enabled else R.string.settings_gemini_status_disabled),
-        icon = Icons.Default.Android,
-        color = if (isEnabled) PolishPrimary else SoftGray,
-        onClick = onShowConfigureGeminiDialog
-      )
-    }
-
-    item {
-      Spacer(modifier = Modifier.height(16.dp))
-    }
-
     item {
       Text(
         text = stringResource(id = R.string.settings_section_data).uppercase(Locale.getDefault()),
@@ -1530,7 +1270,7 @@ fun PlantCard(
   onFilter: () -> Unit,
   onQuickAction: (String) -> Unit,
   onAddCustomLog: () -> Unit,
-  onAiAdvice: () -> Unit
+  onViewPhotos: () -> Unit
 ) {
   Card(
     modifier = Modifier
@@ -1685,16 +1425,16 @@ fun PlantCard(
           horizontalArrangement = Arrangement.spacedBy(4.dp),
           verticalAlignment = Alignment.CenterVertically
         ) {
-          // Asistente IA Button
+          // Fotos Evolución Button
           TextButton(
-            onClick = onAiAdvice,
+            onClick = onViewPhotos,
             contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
             colors = ButtonDefaults.textButtonColors(contentColor = PolishPrimary),
-            modifier = Modifier.testTag("ai_advice_button_${plant.id}")
+            modifier = Modifier.testTag("view_photos_button_${plant.id}")
           ) {
-            Icon(Icons.Default.Android, contentDescription = null, modifier = Modifier.size(14.dp))
+            Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(14.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text(stringResource(id = R.string.btn_ai_advice), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(id = R.string.title_bonsai_photos), fontSize = 12.sp, fontWeight = FontWeight.Bold)
           }
 
           // Action button for Custom work logging
@@ -2092,5 +1832,431 @@ fun AddLogDialog(
         }
       }
     }
+  }
+}
+
+@Composable
+fun AddPhotoDialog(
+  onDismiss: () -> Unit,
+  onConfirm: (String, String) -> Unit
+) {
+  val context = LocalContext.current
+  var notes by remember { mutableStateOf("") }
+  var selectedImageUri by remember { mutableStateOf<String?>(null) }
+
+  val pickVisualMediaLauncher = rememberLauncherForActivityResult(
+    contract = ActivityResultContracts.PickVisualMedia()
+  ) { uri ->
+    uri?.let { selectedImageUri = it.toString() }
+  }
+
+  val takePictureLauncher = rememberLauncherForActivityResult(
+    contract = ActivityResultContracts.TakePicturePreview()
+  ) { bitmap ->
+    bitmap?.let {
+      try {
+        val file = java.io.File(context.cacheDir, "bonsai_evolution_${System.currentTimeMillis()}.png")
+        val out = java.io.FileOutputStream(file)
+        bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+        out.flush()
+        out.close()
+        selectedImageUri = file.toURI().toString()
+      } catch (e: Exception) {
+        Toast.makeText(context, "Error al guardar foto: ${e.localizedMessage}", Toast.LENGTH_SHORT).show()
+      }
+    }
+  }
+
+  // Preloaded template pictures as offline options
+  val presets = remember {
+    listOf(
+      "android.resource://${context.packageName}/drawable/img_plant_hero_1784577546209",
+      "android.resource://${context.packageName}/drawable/img_plant_icon_1784577565211"
+    )
+  }
+
+  Dialog(onDismissRequest = onDismiss) {
+    Card(
+      shape = RoundedCornerShape(28.dp),
+      colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(16.dp)
+        .testTag("add_photo_dialog")
+    ) {
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(24.dp)
+          .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+      ) {
+        Text(
+          text = stringResource(id = R.string.dialog_add_photo_title),
+          fontSize = 20.sp,
+          fontWeight = FontWeight.Bold,
+          color = MaterialTheme.colorScheme.onSurface
+        )
+
+        // Photo preview
+        if (selectedImageUri != null) {
+          Box(
+            modifier = Modifier
+              .fillMaxWidth()
+              .height(180.dp)
+              .clip(RoundedCornerShape(12.dp))
+              .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(12.dp))
+          ) {
+            AsyncImage(
+              model = selectedImageUri,
+              contentDescription = "Preview",
+              modifier = Modifier.fillMaxSize(),
+              contentScale = androidx.compose.ui.layout.ContentScale.Crop
+            )
+            IconButton(
+              onClick = { selectedImageUri = null },
+              modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(8.dp)
+                .background(Color.Black.copy(alpha = 0.5f), CircleShape)
+                .size(28.dp)
+            ) {
+              Icon(Icons.Default.Close, contentDescription = "Eliminar", tint = Color.White, modifier = Modifier.size(16.dp))
+            }
+          }
+        } else {
+          // Photo picking triggers
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+          ) {
+            Button(
+              onClick = {
+                pickVisualMediaLauncher.launch(
+                  androidx.activity.result.PickVisualMediaRequest(
+                    ActivityResultContracts.PickVisualMedia.ImageOnly
+                  )
+                )
+              },
+              shape = RoundedCornerShape(12.dp),
+              modifier = Modifier.weight(1f),
+              colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
+              contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+            ) {
+              Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
+              Spacer(modifier = Modifier.width(4.dp))
+              Text(stringResource(id = R.string.dialog_add_photo_btn_select), fontSize = 11.sp, maxLines = 1)
+            }
+
+            Button(
+              onClick = { takePictureLauncher.launch(null) },
+              shape = RoundedCornerShape(12.dp),
+              modifier = Modifier.weight(1f),
+              colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary),
+              contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+            ) {
+              Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+              Spacer(modifier = Modifier.width(4.dp))
+              Text(stringResource(id = R.string.dialog_add_photo_btn_camera), fontSize = 11.sp, maxLines = 1)
+            }
+          }
+
+          // Template pre-loader
+          Text(
+            text = stringResource(id = R.string.dialog_add_photo_option_or),
+            fontSize = 12.sp,
+            color = SoftGray,
+            fontWeight = FontWeight.Medium
+          )
+
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+          ) {
+            presets.forEachIndexed { idx, preset ->
+              Box(
+                modifier = Modifier
+                  .size(64.dp)
+                  .clip(RoundedCornerShape(12.dp))
+                  .border(2.dp, if (selectedImageUri == preset) PolishPrimary else Color.Transparent, RoundedCornerShape(12.dp))
+                  .clickable { selectedImageUri = preset }
+              ) {
+                AsyncImage(
+                  model = preset,
+                  contentDescription = "Preset $idx",
+                  modifier = Modifier.fillMaxSize(),
+                  contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                )
+              }
+            }
+          }
+        }
+
+        // Evolution Note caption
+        OutlinedTextField(
+          value = notes,
+          onValueChange = { notes = it },
+          label = { Text(stringResource(id = R.string.dialog_add_photo_notes_label), fontSize = 13.sp) },
+          placeholder = { Text(stringResource(id = R.string.dialog_add_photo_notes_placeholder)) },
+          maxLines = 3,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier.fillMaxWidth(),
+          colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = PolishPrimary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+          )
+        )
+
+        // Actions footer
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.End,
+          verticalAlignment = Alignment.CenterVertically
+        ) {
+          TextButton(onClick = onDismiss) {
+            Text(stringResource(id = R.string.btn_cancel), color = SoftGray)
+          }
+          Spacer(modifier = Modifier.width(12.dp))
+          Button(
+            onClick = {
+              selectedImageUri?.let { uri ->
+                onConfirm(uri, notes)
+              }
+            },
+            enabled = selectedImageUri != null,
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = PolishPrimary)
+          ) {
+            Text(stringResource(id = R.string.btn_register))
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+fun BonsaiEvolutionDialog(
+  plant: Plant,
+  viewModel: PlantViewModel,
+  onDismiss: () -> Unit
+) {
+  val context = LocalContext.current
+  val photos by viewModel.getPhotosForPlant(plant.id).collectAsStateWithLifecycle(emptyList())
+  var showAddPhotoDialog by remember { mutableStateOf(false) }
+
+  Dialog(onDismissRequest = onDismiss) {
+    Card(
+      shape = RoundedCornerShape(24.dp),
+      colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+      modifier = Modifier
+        .fillMaxWidth()
+        .fillMaxHeight(0.85f)
+        .padding(16.dp)
+        .testTag("bonsai_evolution_dialog")
+    ) {
+      Column(
+        modifier = Modifier
+          .fillMaxSize()
+          .padding(20.dp)
+      ) {
+        // Plant profile header inside sheet
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          modifier = Modifier.fillMaxWidth()
+        ) {
+          Box(
+            modifier = Modifier
+              .size(50.dp)
+              .clip(RoundedCornerShape(12.dp))
+              .background(PolishAccent),
+            contentAlignment = Alignment.Center
+          ) {
+            Text(plant.emoji, fontSize = 26.sp)
+          }
+          Spacer(modifier = Modifier.width(12.dp))
+          Column(modifier = Modifier.weight(1f)) {
+            Text(
+              text = plant.name,
+              fontSize = 18.sp,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+              text = plant.type.ifBlank { stringResource(id = R.string.plant_no_type) },
+              fontSize = 13.sp,
+              color = SoftGray
+            )
+          }
+          IconButton(onClick = onDismiss) {
+            Icon(Icons.Default.Close, contentDescription = "Cerrar")
+          }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Photos title and record button
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically
+        ) {
+          Text(
+            text = stringResource(id = R.string.title_bonsai_photos).uppercase(Locale.getDefault()),
+            fontSize = 11.sp,
+            fontWeight = FontWeight.Bold,
+            color = SoftGray,
+            letterSpacing = 1.sp
+          )
+
+          Button(
+            onClick = { showAddPhotoDialog = true },
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = PolishPrimary),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+          ) {
+            Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(14.dp))
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(stringResource(id = R.string.btn_add_photo), fontSize = 11.sp)
+          }
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+
+        // History Gallery Flow
+        if (photos.isEmpty()) {
+          Box(
+            modifier = Modifier
+              .fillMaxWidth()
+              .weight(1f),
+            contentAlignment = Alignment.Center
+          ) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+              Icon(
+                imageVector = Icons.Default.PhotoLibrary,
+                contentDescription = null,
+                tint = SoftGray.copy(alpha = 0.4f),
+                modifier = Modifier.size(48.dp)
+              )
+              Spacer(modifier = Modifier.height(8.dp))
+              Text(
+                text = stringResource(id = R.string.empty_photos_desc),
+                fontSize = 13.sp,
+                color = SoftGray,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = 16.dp)
+              )
+            }
+          }
+        } else {
+          LazyColumn(
+            modifier = Modifier
+              .fillMaxWidth()
+              .weight(1f),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(vertical = 8.dp)
+          ) {
+            items(photos, key = { it.id }) { photo ->
+              val formattedDate = remember(photo.addedDate) {
+                SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(photo.addedDate))
+              }
+              Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+              ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                  Box(
+                    modifier = Modifier
+                      .fillMaxWidth()
+                      .height(160.dp)
+                  ) {
+                    AsyncImage(
+                      model = photo.imageUri,
+                      contentDescription = "Bonsai Photo",
+                      modifier = Modifier.fillMaxSize(),
+                      contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                    )
+
+                    IconButton(
+                      onClick = {
+                        viewModel.deletePlantPhoto(photo.id)
+                        Toast.makeText(context, context.getString(R.string.toast_photo_deleted), Toast.LENGTH_SHORT).show()
+                      },
+                      modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(6.dp)
+                        .background(Color.Black.copy(alpha = 0.6f), CircleShape)
+                        .size(28.dp)
+                    ) {
+                      Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = stringResource(id = R.string.accessibility_delete_photo),
+                        tint = Color.White,
+                        modifier = Modifier.size(14.dp)
+                      )
+                    }
+
+                    // Date banner
+                    Box(
+                      modifier = Modifier
+                        .align(Alignment.BottomStart)
+                        .padding(8.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(Color.Black.copy(alpha = 0.6f))
+                        .padding(horizontal = 8.dp, vertical = 3.dp)
+                    ) {
+                      Text(
+                        text = formattedDate,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                      )
+                    }
+                  }
+
+                  if (photo.notes.isNotEmpty()) {
+                    Text(
+                      text = photo.notes,
+                      fontSize = 13.sp,
+                      color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+                      modifier = Modifier.padding(12.dp)
+                    )
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // Dismiss Sheet Button
+        Button(
+          onClick = onDismiss,
+          shape = RoundedCornerShape(12.dp),
+          colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+          modifier = Modifier.fillMaxWidth()
+        ) {
+          Text(stringResource(id = R.string.btn_close_details))
+        }
+      }
+    }
+  }
+
+  if (showAddPhotoDialog) {
+    AddPhotoDialog(
+      onDismiss = { showAddPhotoDialog = false },
+      onConfirm = { uri, notes ->
+        viewModel.addPlantPhoto(plant.id, uri, notes)
+        showAddPhotoDialog = false
+        Toast.makeText(context, context.getString(R.string.toast_photo_added), Toast.LENGTH_SHORT).show()
+      }
+    )
   }
 }

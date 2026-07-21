@@ -1,4 +1,4 @@
-package com.example.ui.theme
+package org.bergidum.bonsaidroid.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

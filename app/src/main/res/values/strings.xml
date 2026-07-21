@@ -105,24 +105,18 @@
     <string name="toast_invalid_json">El texto ingresado no es una copia de seguridad válida</string>
     <string name="toast_clipboard_empty">El portapapeles está vacío o no contiene texto</string>
 
-    <!-- Gemini AI Assistant -->
-    <string name="settings_section_gemini">Asistente de Cuidado IA (Gemini)</string>
-    <string name="settings_desc_gemini">Configura tu propia API Key de Gemini para activar consejos botánicos inteligentes personalizados para tus plantas.</string>
-    <string name="settings_btn_configure_gemini">Configurar Asistente IA</string>
-    <string name="settings_gemini_status_enabled">Asistente IA: Activado 🤖</string>
-    <string name="settings_gemini_status_disabled">Asistente IA: Desactivado 🔌</string>
-    <string name="dialog_gemini_title">Configuración Asistente IA</string>
-    <string name="dialog_gemini_desc">Introduce tu clave API de Google AI Studio para activar consejos personalizados de cuidado basados en Gemini 1.5 Flash.</string>
-    <string name="dialog_gemini_key_label">API Key de Gemini</string>
-    <string name="dialog_gemini_key_placeholder">Pega tu API Key de Gemini aquí...</string>
-    <string name="dialog_gemini_enable_label">Habilitar Asistente IA</string>
-    <string name="dialog_gemini_get_key_link">Obtener clave API gratuita en Google AI Studio</string>
-    <string name="dialog_gemini_btn_save">Guardar y Activar</string>
-    <string name="btn_ai_advice">Asistente IA 🤖</string>
-    <string name="dialog_ai_advice_title">Consejo Experto IA 🤖</string>
-    <string name="dialog_ai_advice_subtitle">Análisis botánico inteligente personalizado</string>
-    <string name="ai_advice_loading">Analizando el historial de tu planta y consultando al experto botánico...</string>
-    <string name="ai_advice_error_prefix">Error al generar consejos: %1$s</string>
-    <string name="ai_advice_btn_copy">Copiar Consejos</string>
-    <string name="toast_ai_advice_copied">Consejos copiados al portapapeles 📋</string>
+    <!-- Fotos de Evolución de Bonsái -->
+    <string name="title_bonsai_photos">Fotos y Evolución</string>
+    <string name="btn_add_photo">Añadir Foto</string>
+    <string name="dialog_add_photo_title">Añadir Foto de Evolución</string>
+    <string name="dialog_add_photo_notes_label">Notas de evolución o trabajos (ej. Alambrado, poda, raíces...)</string>
+    <string name="dialog_add_photo_notes_placeholder">Escribe una nota para esta foto...</string>
+    <string name="dialog_add_photo_btn_select">Seleccionar de Galería</string>
+    <string name="dialog_add_photo_btn_camera">Hacer Foto (Cámara)</string>
+    <string name="dialog_add_photo_option_or">O usa una de nuestras ilustraciones predefinidas:</string>
+    <string name="toast_photo_added">¡Foto de evolución añadida con éxito! 📷</string>
+    <string name="toast_photo_deleted">Foto de evolución eliminada</string>
+    <string name="accessibility_delete_photo">Eliminar foto de evolución</string>
+    <string name="empty_photos_desc">No hay fotos de evolución registradas. Añade una para empezar a documentar visualmente el desarrollo de tu bonsái.</string>
+    <string name="btn_close_details">Cerrar Ficha</string>
 </resources>

@@ -1,4 +1,4 @@
-package com.example.data
+package org.bergidum.bonsaidroid.data
 
 import kotlinx.coroutines.flow.Flow
 
@@ -15,8 +15,9 @@ class PlantRepository(private val plantDao: PlantDao) {
     }
 
     suspend fun deletePlant(id: Int) {
-        // Cascade delete work logs
+        // Cascade delete work logs and photos
         plantDao.deleteWorkLogsByPlant(id)
+        plantDao.deletePhotosByPlant(id)
         plantDao.deletePlantById(id)
     }
 
@@ -28,8 +29,21 @@ class PlantRepository(private val plantDao: PlantDao) {
         plantDao.deleteWorkLogById(id)
     }
 
+    fun getPhotosByPlant(plantId: Int): Flow<List<PlantPhoto>> {
+        return plantDao.getPhotosByPlant(plantId)
+    }
+
+    suspend fun insertPlantPhoto(photo: PlantPhoto): Long {
+        return plantDao.insertPlantPhoto(photo)
+    }
+
+    suspend fun deletePlantPhoto(id: Int) {
+        plantDao.deletePlantPhotoById(id)
+    }
+
     suspend fun clearAllData() {
         plantDao.deleteAllWorkLogs()
+        plantDao.deleteAllPlantPhotos()
         plantDao.deleteAllPlants()
     }
 }

@@ -1,14 +1,14 @@
-package com.example.ui
+package org.bergidum.bonsaidroid.ui
 
 import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.data.Plant
-import com.example.data.PlantDatabase
-import com.example.data.PlantRepository
-import com.example.data.PlantWorkLog
-import com.google.ai.client.generativeai.GenerativeModel
+import org.bergidum.bonsaidroid.data.Plant
+import org.bergidum.bonsaidroid.data.PlantDatabase
+import org.bergidum.bonsaidroid.data.PlantPhoto
+import org.bergidum.bonsaidroid.data.PlantRepository
+import org.bergidum.bonsaidroid.data.PlantWorkLog
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -224,90 +224,26 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // --- Gemini AI and Preferences Integration ---
-    private val sharedPrefs = getApplication<Application>().getSharedPreferences("bonsaidroid_prefs", Context.MODE_PRIVATE)
-
-    val aiResult = MutableStateFlow<String?>(null)
-    val aiLoading = MutableStateFlow<Boolean>(false)
-    val aiError = MutableStateFlow<String?>(null)
-
-    fun getGeminiApiKey(): String {
-        return sharedPrefs.getString("gemini_api_key", "") ?: ""
+    // --- Plant Photos Evolution Support ---
+    fun getPhotosForPlant(plantId: Int): kotlinx.coroutines.flow.Flow<List<PlantPhoto>> {
+        return repository.getPhotosByPlant(plantId)
     }
 
-    fun setGeminiApiKey(key: String) {
-        sharedPrefs.edit().putString("gemini_api_key", key).apply()
-    }
-
-    fun isGeminiEnabled(): Boolean {
-        return sharedPrefs.getBoolean("gemini_enabled", false)
-    }
-
-    fun setGeminiEnabled(enabled: Boolean) {
-        sharedPrefs.edit().putBoolean("gemini_enabled", enabled).apply()
-    }
-
-    fun clearAiState() {
-        aiResult.value = null
-        aiLoading.value = false
-        aiError.value = null
-    }
-
-    fun generateCareAdvice(plant: Plant, recentLogs: List<PlantWorkLog>) {
-        val key = getGeminiApiKey()
-        if (key.isBlank()) {
-            aiError.value = "La clave API de Gemini no está configurada."
-            return
-        }
-
+    fun addPlantPhoto(plantId: Int, imageUri: String, notes: String) {
         viewModelScope.launch {
-            aiLoading.value = true
-            aiError.value = null
-            aiResult.value = null
-            try {
-                val model = GenerativeModel(
-                    modelName = "gemini-1.5-flash",
-                    apiKey = key
+            repository.insertPlantPhoto(
+                PlantPhoto(
+                    plantId = plantId,
+                    imageUri = imageUri,
+                    notes = notes.trim()
                 )
+            )
+        }
+    }
 
-                val logsSummary = if (recentLogs.isEmpty()) {
-                    "No hay registros previos de trabajos en la bitácora."
-                } else {
-                    recentLogs.take(5).joinToString("\n") { log ->
-                        val formattedDate = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(log.workDate))
-                        "- $formattedDate: ${log.taskType} (Salud: ${log.rating}/5) - ${log.notes}"
-                    }
-                }
-
-                val systemLanguage = Locale.getDefault().displayLanguage
-
-                val prompt = """
-                    You are a botany expert and bonsai master.
-                    I want to get a diagnosis and specific care advice for my plant:
-                    - Name: ${plant.name}
-                    - Species/Variety: ${if (plant.type.isBlank()) "No especificada" else plant.type}
-                    - Location: ${if (plant.location.isBlank()) "No especificada" else plant.location}
-                    - Owner's notes: ${plant.notes}
-
-                    Last recorded tasks in the logbook:
-                    $logsSummary
-
-                    Please, respond in the user's system language, which is: $systemLanguage.
-                    Format the response concisely and structured:
-                    1. **Quick Diagnosis** (or translated equivalent in $systemLanguage): A short analysis of its current state based on history.
-                    2. **Specific watering, fertilization, or pruning advice** (or translated equivalent in $systemLanguage): What to do next.
-                    3. **A tip/curiosity** (or translated equivalent in $systemLanguage): An interesting fact about this species to help care for it better.
-
-                    Keep the response friendly, short, professional, and optimized for a mobile card. Use clear bullet points.
-                """.trimIndent()
-
-                val response = model.generateContent(prompt)
-                aiResult.value = response.text
-            } catch (e: Exception) {
-                aiError.value = e.localizedMessage ?: "Error al conectar con Gemini"
-            } finally {
-                aiLoading.value = false
-            }
+    fun deletePlantPhoto(photoId: Int) {
+        viewModelScope.launch {
+            repository.deletePlantPhoto(photoId)
         }
     }
 }

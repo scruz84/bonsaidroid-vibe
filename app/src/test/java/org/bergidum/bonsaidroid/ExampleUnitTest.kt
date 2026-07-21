@@ -1,4 +1,4 @@
-package com.example
+package org.bergidum.bonsaidroid
 
 import org.junit.Assert.*
 import org.junit.Test

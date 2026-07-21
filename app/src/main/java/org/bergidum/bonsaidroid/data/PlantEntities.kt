@@ -1,4 +1,4 @@
-package com.example.data
+package org.bergidum.bonsaidroid.data
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
@@ -24,3 +24,13 @@ data class PlantWorkLog(
     val notes: String = "",
     val rating: Int = 5 // 1-5 health level
 )
+
+@Entity(tableName = "plant_photos")
+data class PlantPhoto(
+    @PrimaryKey(autoGenerate = true) val id: Int = 0,
+    val plantId: Int,
+    val imageUri: String, // Path or URI of the photo
+    val notes: String = "", // Evolution notes
+    val addedDate: Long = System.currentTimeMillis()
+)
+

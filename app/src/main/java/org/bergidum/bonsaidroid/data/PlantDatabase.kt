@@ -1,11 +1,11 @@
-package com.example.data
+package org.bergidum.bonsaidroid.data
 
 import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-@Database(entities = [Plant::class, PlantWorkLog::class], version = 1, exportSchema = false)
+@Database(entities = [Plant::class, PlantWorkLog::class, PlantPhoto::class], version = 2, exportSchema = false)
 abstract class PlantDatabase : RoomDatabase() {
     abstract fun plantDao(): PlantDao
 

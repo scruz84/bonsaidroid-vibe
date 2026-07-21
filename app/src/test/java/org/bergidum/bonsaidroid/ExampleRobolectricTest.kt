@@ -1,5 +1,6 @@
-package com.example
+package org.bergidum.bonsaidroid
 
+import org.bergidum.bonsaidroid.R
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals

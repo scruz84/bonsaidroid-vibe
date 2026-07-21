@@ -1,4 +1,4 @@
-package com.example.data
+package org.bergidum.bonsaidroid.data
 
 import androidx.room.Dao
 import androidx.room.Insert
@@ -40,4 +40,19 @@ interface PlantDao {
 
     @Query("DELETE FROM work_logs")
     suspend fun deleteAllWorkLogs()
+
+    @Query("SELECT * FROM plant_photos WHERE plantId = :plantId ORDER BY addedDate DESC")
+    fun getPhotosByPlant(plantId: Int): Flow<List<PlantPhoto>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertPlantPhoto(photo: PlantPhoto): Long
+
+    @Query("DELETE FROM plant_photos WHERE id = :id")
+    suspend fun deletePlantPhotoById(id: Int)
+
+    @Query("DELETE FROM plant_photos WHERE plantId = :plantId")
+    suspend fun deletePhotosByPlant(plantId: Int)
+
+    @Query("DELETE FROM plant_photos")
+    suspend fun deleteAllPlantPhotos()
 }
