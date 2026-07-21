@@ -1,0 +1,35 @@
+package com.example.data
+
+import kotlinx.coroutines.flow.Flow
+
+class PlantRepository(private val plantDao: PlantDao) {
+    val allPlants: Flow<List<Plant>> = plantDao.getAllPlants()
+    val allWorkLogs: Flow<List<PlantWorkLog>> = plantDao.getAllWorkLogs()
+
+    suspend fun getPlantById(id: Int): Plant? {
+        return plantDao.getPlantById(id)
+    }
+
+    suspend fun insertPlant(plant: Plant): Long {
+        return plantDao.insertPlant(plant)
+    }
+
+    suspend fun deletePlant(id: Int) {
+        // Cascade delete work logs
+        plantDao.deleteWorkLogsByPlant(id)
+        plantDao.deletePlantById(id)
+    }
+
+    suspend fun insertWorkLog(log: PlantWorkLog): Long {
+        return plantDao.insertWorkLog(log)
+    }
+
+    suspend fun deleteWorkLog(id: Int) {
+        plantDao.deleteWorkLogById(id)
+    }
+
+    suspend fun clearAllData() {
+        plantDao.deleteAllWorkLogs()
+        plantDao.deleteAllPlants()
+    }
+}

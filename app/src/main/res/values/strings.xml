@@ -1,0 +1,128 @@
+<resources>
+    <string name="app_name">Trabajos de Plantas</string>
+    
+    <!-- Navigation and Headers -->
+    <string name="title_logbook">Bitácora</string>
+    <string name="subtitle_logbook">Resumen de trabajos realizados</string>
+    <string name="title_plants">Mis Plantas</string>
+    <string name="subtitle_plants">Colección de plantas de tu jardín</string>
+    <string name="title_settings">Ajustes</string>
+    <string name="subtitle_settings">Gestión y copia de seguridad de tus datos</string>
+    <string name="tab_home">Inicio</string>
+    <string name="tab_plants">Plantas</string>
+    <string name="tab_settings">Ajustes</string>
+
+    <!-- Content Sections -->
+    <string name="title_recents">RECIENTES</string>
+    <string name="title_weekly_progress">PROGRESO SEMANAL</string>
+    <string name="title_filter_jobs">FILTRAR TRABAJOS</string>
+    <string name="filter_all">Todos</string>
+    <string name="title_quick_register">REGISTRO RÁPIDO</string>
+
+    <!-- Search and Actions -->
+    <string name="search_placeholder">Buscar por planta o notas...</string>
+    <string name="btn_cancel">Cancelar</string>
+    <string name="btn_save_plant">Guardar Planta</string>
+    <string name="btn_register">Registrar</string>
+    <string name="btn_advanced_details">Ficha Avanzada</string>
+    
+    <!-- Empty States -->
+    <string name="empty_logs_title">No hay trabajos registrados</string>
+    <string name="empty_logs_desc_has_plants">Registra tu primer riego, abonado o poda para llevar la bitácora de tus plantas al día.</string>
+    <string name="empty_logs_desc_no_plants">Primero debes registrar alguna planta para empezar a anotar trabajos sobre ella.</string>
+    <string name="btn_register_first_job">Registrar Primer Trabajo</string>
+    <string name="btn_add_first_plant">Añadir Mi Primera Planta</string>
+    <string name="empty_plants_title">Tu jardín está vacío</string>
+    <string name="empty_plants_desc">Agrega tus plantas para llevar un control estricto de sus riegos, abonos y podas.</string>
+    <string name="btn_add_plant">Añadir Planta</string>
+
+    <!-- Dialog Add Plant -->
+    <string name="dialog_add_plant_title">Añadir Nueva Planta</string>
+    <string name="dialog_add_plant_emoji_label">Selecciona un Icono / Emoji</string>
+    <string name="dialog_add_plant_name_label">Nombre (ej. Monstera del Salón)</string>
+    <string name="dialog_add_plant_name_placeholder">Ficus, Aloe, etc.</string>
+    <string name="dialog_add_plant_type_label">Especie/Variedad (ej. Monstera Deliciosa)</string>
+    <string name="dialog_add_plant_location_label">Ubicación (ej. Terraza, Interior, Balcón)</string>
+    <string name="dialog_add_plant_notes_label">Notas iniciales (ej. Cuidados especiales)</string>
+
+    <!-- Dialog Add Log -->
+    <string name="dialog_add_log_title">Registrar Trabajo</string>
+    <string name="dialog_add_log_plant_label">Selecciona la Planta</string>
+    <string name="dialog_add_log_type_label">Tipo de Trabajo</string>
+    <string name="dialog_add_log_health_label">Estado de salud de la planta</string>
+    <string name="dialog_add_log_notes_label">Notas / Detalles del trabajo</string>
+    <string name="dialog_add_log_notes_placeholder">ej. Añadido abono, regado abundante.</string>
+
+    <!-- Card Attributes -->
+    <string name="plant_no_type">Especie no especificada</string>
+    <string name="plant_no_location">Sin ubicación</string>
+
+    <!-- Accessibility Descriptions -->
+    <string name="accessibility_delete_log">Borrar registro</string>
+    <string name="accessibility_delete_plant">Eliminar planta</string>
+    <string name="accessibility_view_history">Ver historial</string>
+    <string name="accessibility_new_element">Nuevo elemento</string>
+    <string name="accessibility_search">Buscar</string>
+    <string name="accessibility_clear">Limpiar</string>
+    <string name="accessibility_close_filter">Quitar filtro de planta</string>
+    <string name="accessibility_dropdown_arrow">Desplegar lista de plantas</string>
+    <string name="accessibility_star_rating">Puntuar %1$d estrellas</string>
+
+    <!-- Settings Screen -->
+    <string name="settings_section_data">Gestión de Datos (Migración)</string>
+    <string name="settings_btn_export_file">Exportar a Archivo</string>
+    <string name="settings_desc_export_file">Guarda un archivo JSON en tu dispositivo para transferirlo a otro móvil</string>
+    <string name="settings_btn_import_file">Importar desde Archivo</string>
+    <string name="settings_desc_import_file">Selecciona un archivo JSON previamente exportado para recuperar tus datos</string>
+    <string name="settings_btn_export_clipboard">Copiar al Portapapeles</string>
+    <string name="settings_desc_export_clipboard">Copia la copia de seguridad completa como texto para pegarla donde quieras</string>
+    <string name="settings_btn_import_clipboard">Pegar e Importar</string>
+    <string name="settings_desc_import_clipboard">Importa datos directamente desde el texto guardado en tu portapapeles</string>
+    <string name="settings_btn_clear_all">Borrar Toda la Base de Datos</string>
+    <string name="settings_desc_clear_all">Elimina de forma permanente todas las plantas y registros de tu teléfono</string>
+
+    <!-- Dialog Clear Confirmation -->
+    <string name="dialog_clear_confirm_title">¿Borrar todos los datos?</string>
+    <string name="dialog_clear_confirm_message">Esta acción es irreversible. Se eliminarán permanentemente todas las plantas registradas y sus respectivos historiales de trabajo.</string>
+    <string name="btn_delete_all_confirm">Sí, Borrar Todo</string>
+
+    <!-- Dialog Import Clipboard -->
+    <string name="dialog_import_clipboard_title">Importar desde Portapapeles</string>
+    <string name="dialog_import_clipboard_desc">Pega el texto JSON de la copia de seguridad aquí abajo para restaurar los datos:</string>
+    <string name="dialog_import_clipboard_placeholder">Pega el JSON aquí...</string>
+    <string name="btn_import">Importar Datos</string>
+
+    <!-- Toast Notifications -->
+    <string name="toast_plant_added">Planta \"%1$s\" añadida con éxito</string>
+    <string name="toast_log_added">Trabajo registrado para %1$s</string>
+    <string name="toast_quick_action_success">¡Registrado: %1$s para %2$s! 💚</string>
+    <string name="toast_need_plant_first">Añade una planta primero antes de registrar un trabajo</string>
+    <string name="toast_export_success">Copia de seguridad guardada con éxito</string>
+    <string name="toast_export_clipboard_success">Copia de seguridad copiada al portapapeles 📋</string>
+    <string name="toast_import_success">¡Copia de seguridad importada con éxito! 🎉</string>
+    <string name="toast_clear_success">Base de datos restablecida correctamente</string>
+    <string name="toast_error_prefix">Error: %1$s</string>
+    <string name="toast_invalid_json">El texto ingresado no es una copia de seguridad válida</string>
+    <string name="toast_clipboard_empty">El portapapeles está vacío o no contiene texto</string>
+
+    <!-- Gemini AI Assistant -->
+    <string name="settings_section_gemini">Asistente de Cuidado IA (Gemini)</string>
+    <string name="settings_desc_gemini">Configura tu propia API Key de Gemini para activar consejos botánicos inteligentes personalizados para tus plantas.</string>
+    <string name="settings_btn_configure_gemini">Configurar Asistente IA</string>
+    <string name="settings_gemini_status_enabled">Asistente IA: Activado 🤖</string>
+    <string name="settings_gemini_status_disabled">Asistente IA: Desactivado 🔌</string>
+    <string name="dialog_gemini_title">Configuración Asistente IA</string>
+    <string name="dialog_gemini_desc">Introduce tu clave API de Google AI Studio para activar consejos personalizados de cuidado basados en Gemini 1.5 Flash.</string>
+    <string name="dialog_gemini_key_label">API Key de Gemini</string>
+    <string name="dialog_gemini_key_placeholder">Pega tu API Key de Gemini aquí...</string>
+    <string name="dialog_gemini_enable_label">Habilitar Asistente IA</string>
+    <string name="dialog_gemini_get_key_link">Obtener clave API gratuita en Google AI Studio</string>
+    <string name="dialog_gemini_btn_save">Guardar y Activar</string>
+    <string name="btn_ai_advice">Asistente IA 🤖</string>
+    <string name="dialog_ai_advice_title">Consejo Experto IA 🤖</string>
+    <string name="dialog_ai_advice_subtitle">Análisis botánico inteligente personalizado</string>
+    <string name="ai_advice_loading">Analizando el historial de tu planta y consultando al experto botánico...</string>
+    <string name="ai_advice_error_prefix">Error al generar consejos: %1$s</string>
+    <string name="ai_advice_btn_copy">Copiar Consejos</string>
+    <string name="toast_ai_advice_copied">Consejos copiados al portapapeles 📋</string>
+</resources>

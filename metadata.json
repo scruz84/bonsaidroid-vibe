@@ -1,0 +1,8 @@
+{
+  "name": "Bonsaidroid vibe",
+  "description": "Un bloc de trabajos para registrar el cuidado, riego y mantenimiento de tus plantas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
