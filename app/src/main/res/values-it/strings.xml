@@ -43,19 +43,26 @@
     <string name="dialog_add_plant_name_placeholder">Ficus, Aloe, ecc.</string>
     <string name="dialog_add_plant_type_label">Specie/Varietà (es. Monstera Deliciosa)</string>
     <string name="dialog_add_plant_location_label">Ubicazione (es. Terrazzo, Interno, Balcone)</string>
+    <string name="dialog_add_plant_acquired_date_label">Data di acquisizione (GG/MM/AAAA)</string>
     <string name="dialog_add_plant_notes_label">Note iniziali (es. Cure speciali)</string>
 
     <!-- Dialog Add Log -->
     <string name="dialog_add_log_title">Registra lavoro</string>
     <string name="dialog_add_log_plant_label">Seleziona la pianta</string>
+    <string name="dialog_add_log_plants_label">Seleziona una o più piante</string>
     <string name="dialog_add_log_type_label">Tipo di lavoro</string>
+    <string name="dialog_add_log_date_label">Data del lavoro (GG/MM/AAAA)</string>
     <string name="dialog_add_log_health_label">Stato di salute della pianta</string>
     <string name="dialog_add_log_notes_label">Note / Dettagli del lavoro</string>
     <string name="dialog_add_log_notes_placeholder">es. Aggiunto concime, annaffiato abbondantemente.</string>
+    <string name="dialog_add_log_select_all">Tutte (%1$d)</string>
+    <string name="dialog_add_log_deselect_all">Deseleziona tutte</string>
+    <string name="dialog_add_log_selected_count">%1$d piante selezionate</string>
 
     <!-- Card Attributes -->
     <string name="plant_no_type">Specie non specificata</string>
     <string name="plant_no_location">Nessuna ubicazione</string>
+    <string name="plant_acquired_date_format">Acquisito: %1$s</string>
 
     <!-- Accessibility Descriptions -->
     <string name="accessibility_delete_log">Elimina registro</string>
@@ -82,6 +89,13 @@
     <string name="settings_desc_clear_all">Elimina in modo permanente tutte le piante e i registri dal tuo telefono</string>
 
     <!-- Dialog Clear Confirmation -->
+    <string name="btn_delete">Elimina</string>
+    <string name="dialog_delete_plant_title">Eliminare la pianta?</string>
+    <string name="dialog_delete_plant_message">Sei sicuro di voler eliminare la pianta \"%1$s\"? Verranno eliminati permanentemente i registri di lavoro e la cronologia delle foto.</string>
+    <string name="dialog_delete_log_title">Eliminare il lavoro?</string>
+    <string name="dialog_delete_log_message">Sei sicuro di voler eliminare questo registro di lavoro per %1$s?</string>
+    <string name="dialog_delete_photo_title">Eliminare la foto?</string>
+    <string name="dialog_delete_photo_message">Sei sicuro di voler eliminare questa foto dell\'evoluzione?</string>
     <string name="dialog_clear_confirm_title">Cancellare tutti i dati?</string>
     <string name="dialog_clear_confirm_message">Questa azione è irreversibile. Tutte le piante registrate e le rispettive cronologie di lavoro verranno eliminate in modo permanente.</string>
     <string name="btn_delete_all_confirm">Sì, cancella tutto</string>
@@ -95,6 +109,7 @@
     <!-- Toast Notifications -->
     <string name="toast_plant_added">Pianta \"%1$s\" aggiunta con successo</string>
     <string name="toast_log_added">Lavoro registrato per %1$s</string>
+    <string name="toast_multiple_logs_added">Lavoro registrato per %1$d piante</string>
     <string name="toast_quick_action_success">Registrato: %1$s per %2$s! 💚</string>
     <string name="toast_need_plant_first">Aggiungi prima una pianta prima di registrare un lavoro</string>
     <string name="toast_export_success">Backup salvato con successo</string>
@@ -118,5 +133,31 @@
     <string name="toast_photo_deleted">Foto di evoluzione eliminata</string>
     <string name="accessibility_delete_photo">Elimina foto di evoluzione</string>
     <string name="empty_photos_desc">Nessuna foto di evoluzione registrata. Aggiungine una per iniziare a documentare visivamente lo sviluppo del tuo bonsai.</string>
+
+    <!-- Plant Detail Redesign -->
+    <string name="plant_detail_title">Dettaglio Pianta</string>
+    <string name="tab_summary">Riepilogo</string>
+    <string name="tab_chronology">Cronologia</string>
+    <string name="tab_photos">Foto</string>
+    <string name="plant_profile_photo">Foto del profilo</string>
+    <string name="change_profile_photo">Cambia foto del profilo</string>
+    <string name="set_as_profile_photo">Imposta come profilo</string>
+    <string name="toast_profile_photo_updated">Foto del profilo aggiornata 🖼️</string>
+    <string name="last_work_by_type">Ultimi lavori per categoria</string>
+    <string name="no_work_recorded">Nessun registro ancora</string>
+    <string name="edit_log_title">Modifica Lavoro</string>
+    <string name="edit_photo_title">Modifica Foto</string>
+    <string name="edit_plant_title">Modifica Pianta</string>
+    <string name="btn_save">Salva Modifiche</string>
+    <string name="btn_edit">Modifica</string>
+    <string name="toast_log_updated">Lavoro aggiornato con successo</string>
+    <string name="toast_photo_updated">Foto aggiornata con successo</string>
+    <string name="toast_plant_updated">Pianta aggiornata con successo</string>
+    <string name="view_details">Vedi dettagli</string>
     <string name="btn_close_details">Chiudi scheda</string>
+    <!-- Help Progress Percentage Dialog -->
+    <string name="help_progress_percentage_title">Cosa significa questa percentuale?</string>
+    <string name="help_progress_percentage_desc">Questa percentuale calcola la proporzione di attività di cura e manutenzione registrate con un’ottima valutazione della salute (4 o 5 stelle) sul totale dei lavori nel tuo registro.\n\nServe come indicatore rapido dello stato di salute generale e della qualità delle cure applicate alla tua collezione di piante.</string>
+    <string name="btn_understood">Ho capito</string>
+    <string name="accessibility_help_progress">Aiuto sulla percentuale di progresso</string>
 </resources>

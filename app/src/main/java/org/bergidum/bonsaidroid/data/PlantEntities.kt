@@ -11,6 +11,8 @@ data class Plant(
     val location: String,
     val emoji: String,
     val addedDate: Long = System.currentTimeMillis(),
+    val acquiredDate: Long = System.currentTimeMillis(),
+    val profileImageUri: String? = null,
     val notes: String = ""
 )
 

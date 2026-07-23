@@ -44,12 +44,22 @@ private val LightColorScheme =
     onPrimaryContainer = PolishOnAccent
   )
 
+enum class ThemeMode {
+  SYSTEM, LIGHT, DARK
+}
+
 @Composable
 fun MyApplicationTheme(
-  darkTheme: Boolean = isSystemInDarkTheme(),
-  dynamicColor: Boolean = false, // Set to false to prioritize our gorgeous organic theme
+  themeMode: ThemeMode = ThemeMode.SYSTEM,
+  dynamicColor: Boolean = false, // Set to false to prioritize our organic theme
   content: @Composable () -> Unit,
 ) {
+  val darkTheme = when (themeMode) {
+    ThemeMode.LIGHT -> false
+    ThemeMode.DARK -> true
+    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+  }
+
   val colorScheme =
     when {
       dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {

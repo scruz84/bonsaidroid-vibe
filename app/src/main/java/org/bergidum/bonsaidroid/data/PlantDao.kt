@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -17,6 +18,9 @@ interface PlantDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPlant(plant: Plant): Long
 
+    @Update
+    suspend fun updatePlant(plant: Plant)
+
     @Query("DELETE FROM plants WHERE id = :id")
     suspend fun deletePlantById(id: Int)
 
@@ -28,6 +32,9 @@ interface PlantDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertWorkLog(log: PlantWorkLog): Long
+
+    @Update
+    suspend fun updateWorkLog(log: PlantWorkLog)
 
     @Query("DELETE FROM work_logs WHERE id = :id")
     suspend fun deleteWorkLogById(id: Int)
@@ -46,6 +53,9 @@ interface PlantDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertPlantPhoto(photo: PlantPhoto): Long
+
+    @Update
+    suspend fun updatePlantPhoto(photo: PlantPhoto)
 
     @Query("DELETE FROM plant_photos WHERE id = :id")
     suspend fun deletePlantPhotoById(id: Int)

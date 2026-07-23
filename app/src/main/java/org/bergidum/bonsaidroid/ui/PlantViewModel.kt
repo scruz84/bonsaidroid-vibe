@@ -20,12 +20,31 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
+import org.bergidum.bonsaidroid.ui.theme.ThemeMode
 
 class PlantViewModel(application: Application) : AndroidViewModel(application) {
     private val repository: PlantRepository
+    private val prefs = application.getSharedPreferences("bonsaidroid_settings", Context.MODE_PRIVATE)
 
     val allPlants: StateFlow<List<Plant>>
     val allWorkLogs: StateFlow<List<PlantWorkLog>>
+
+    // App Theme State
+    val themeMode = MutableStateFlow(getSavedThemeMode())
+
+    private fun getSavedThemeMode(): ThemeMode {
+        val saved = prefs.getString("key_theme_mode", ThemeMode.SYSTEM.name)
+        return try {
+            ThemeMode.valueOf(saved ?: ThemeMode.SYSTEM.name)
+        } catch (e: Exception) {
+            ThemeMode.SYSTEM
+        }
+    }
+
+    fun setThemeMode(mode: ThemeMode) {
+        themeMode.value = mode
+        prefs.edit().putString("key_theme_mode", mode.name).apply()
+    }
 
     // Search and filter queries
     val searchQuery = MutableStateFlow("")
@@ -72,7 +91,14 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
         initialValue = emptyList()
     )
 
-    fun addPlant(name: String, type: String, location: String, emoji: String, notes: String) {
+    fun addPlant(
+        name: String,
+        type: String,
+        location: String,
+        emoji: String,
+        acquiredDate: Long = System.currentTimeMillis(),
+        notes: String
+    ) {
         viewModelScope.launch {
             repository.insertPlant(
                 Plant(
@@ -80,9 +106,37 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
                     type = type.trim(),
                     location = location.trim(),
                     emoji = emoji.ifBlank { "🪴" },
+                    acquiredDate = acquiredDate,
                     notes = notes.trim()
                 )
             )
+        }
+    }
+
+    fun updatePlant(plant: Plant) {
+        viewModelScope.launch {
+            repository.updatePlant(plant)
+        }
+    }
+
+    fun updatePlantProfilePhoto(plantId: Int, imageUri: String?) {
+        viewModelScope.launch {
+            val currentPlant = repository.getPlantById(plantId)
+            if (currentPlant != null) {
+                repository.updatePlant(currentPlant.copy(profileImageUri = imageUri))
+            }
+        }
+    }
+
+    fun updateWorkLog(log: PlantWorkLog) {
+        viewModelScope.launch {
+            repository.updateWorkLog(log)
+        }
+    }
+
+    fun updatePlantPhoto(photo: PlantPhoto) {
+        viewModelScope.launch {
+            repository.updatePlantPhoto(photo)
         }
     }
 
@@ -96,17 +150,48 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun addWorkLog(plantId: Int, plantName: String, taskType: String, notes: String, rating: Int) {
+    fun addWorkLog(
+        plantId: Int,
+        plantName: String,
+        taskType: String,
+        notes: String,
+        rating: Int,
+        workDate: Long = System.currentTimeMillis()
+    ) {
         viewModelScope.launch {
             repository.insertWorkLog(
                 PlantWorkLog(
                     plantId = plantId,
                     plantName = plantName,
                     taskType = taskType,
+                    workDate = workDate,
                     notes = notes.trim(),
                     rating = rating
                 )
             )
+        }
+    }
+
+    fun addWorkLogsForPlants(
+        plants: List<Plant>,
+        taskType: String,
+        notes: String,
+        rating: Int,
+        workDate: Long = System.currentTimeMillis()
+    ) {
+        viewModelScope.launch {
+            plants.forEach { plant ->
+                repository.insertWorkLog(
+                    PlantWorkLog(
+                        plantId = plant.id,
+                        plantName = plant.name,
+                        taskType = taskType,
+                        workDate = workDate,
+                        notes = notes.trim(),
+                        rating = rating
+                    )
+                )
+            }
         }
     }
 
@@ -139,6 +224,10 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
             p.put("location", plant.location)
             p.put("emoji", plant.emoji)
             p.put("addedDate", plant.addedDate)
+            p.put("acquiredDate", plant.acquiredDate)
+            if (plant.profileImageUri != null) {
+                p.put("profileImageUri", plant.profileImageUri)
+            }
             p.put("notes", plant.notes)
             plantsArray.put(p)
         }
@@ -179,6 +268,8 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
                     val location = p.optString("location", "")
                     val emoji = p.optString("emoji", "🪴")
                     val addedDate = p.optLong("addedDate", System.currentTimeMillis())
+                    val acquiredDate = p.optLong("acquiredDate", addedDate)
+                    val profileImageUri = if (p.has("profileImageUri") && !p.isNull("profileImageUri")) p.getString("profileImageUri") else null
                     val notes = p.optString("notes", "")
                     
                     val newId = repository.insertPlant(
@@ -188,6 +279,8 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
                             location = location,
                             emoji = emoji,
                             addedDate = addedDate,
+                            acquiredDate = acquiredDate,
+                            profileImageUri = profileImageUri,
                             notes = notes
                         )
                     )

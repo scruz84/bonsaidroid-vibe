@@ -45,9 +45,11 @@ import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import org.bergidum.bonsaidroid.data.Plant
+import org.bergidum.bonsaidroid.data.PlantPhoto
 import org.bergidum.bonsaidroid.data.PlantWorkLog
 import org.bergidum.bonsaidroid.ui.PlantViewModel
 import org.bergidum.bonsaidroid.ui.theme.MyApplicationTheme
+import org.bergidum.bonsaidroid.ui.theme.ThemeMode
 import org.bergidum.bonsaidroid.ui.theme.PolishAccent
 import org.bergidum.bonsaidroid.ui.theme.PolishOnAccent
 import org.bergidum.bonsaidroid.ui.theme.PolishPrimary
@@ -55,6 +57,7 @@ import org.bergidum.bonsaidroid.ui.theme.PolishSecondary
 import org.bergidum.bonsaidroid.ui.theme.PolishTerracotta
 import org.bergidum.bonsaidroid.ui.theme.SoftGray
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -63,11 +66,15 @@ class MainActivity : ComponentActivity() {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
     setContent {
-      MyApplicationTheme {
+      val viewModel: PlantViewModel = viewModel()
+      val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+
+      MyApplicationTheme(themeMode = themeMode) {
         Scaffold(
           modifier = Modifier.fillMaxSize()
         ) { innerPadding ->
           PlantAppScreen(
+            viewModel = viewModel,
             modifier = Modifier
               .fillMaxSize()
               .padding(innerPadding)
@@ -97,11 +104,15 @@ fun PlantAppScreen(
   // App dialog visible states
   var showAddPlantDialog by remember { mutableStateOf(false) }
   var showAddLogDialog by remember { mutableStateOf(false) }
-  var showClipboardImportDialog by remember { mutableStateOf(false) }
   var showClearConfirmDialog by remember { mutableStateOf(false) }
+  var showHelpProgressDialog by remember { mutableStateOf(false) }
   var showBonsaiPhotosDialog by remember { mutableStateOf(false) }
   var selectedPlantForPhotos by remember { mutableStateOf<Plant?>(null) }
+  var selectedPlantForDetail by remember { mutableStateOf<Plant?>(null) }
   var preselectedPlantForLog by remember { mutableStateOf<Plant?>(null) }
+  var plantToDelete by remember { mutableStateOf<Plant?>(null) }
+  var logToDelete by remember { mutableStateOf<PlantWorkLog?>(null) }
+  var editingLog by remember { mutableStateOf<PlantWorkLog?>(null) }
 
   // Tabs state: 0 = Historial/Inicio, 1 = Mis Plantas, 2 = Ajustes (Data management)
   var selectedTab by remember { mutableStateOf(0) }
@@ -289,7 +300,8 @@ fun PlantAppScreen(
       if (selectedTab == 0) {
         WeeklyProgressCard(
           tasksText = tasksCountText,
-          percentage = progressPercent
+          percentage = progressPercent,
+          onHelpClick = { showHelpProgressDialog = true }
         )
       }
 
@@ -436,7 +448,8 @@ fun PlantAppScreen(
               items(logs, key = { it.id }) { log ->
                 WorkLogCard(
                   log = log,
-                  onDelete = { viewModel.deleteWorkLog(log.id) }
+                  onDelete = { logToDelete = log },
+                  onEdit = { editingLog = log }
                 )
               }
             }
@@ -467,7 +480,7 @@ fun PlantAppScreen(
               items(plants, key = { it.id }) { plant ->
                 PlantCard(
                   plant = plant,
-                  onDelete = { viewModel.deletePlant(plant.id) },
+                  onDelete = { plantToDelete = plant },
                   onFilter = {
                     // Filter logs by this plant and switch to Historial tab
                     viewModel.filterPlantId.value = plant.id
@@ -489,8 +502,10 @@ fun PlantAppScreen(
                     showAddLogDialog = true
                   },
                   onViewPhotos = {
-                    selectedPlantForPhotos = plant
-                    showBonsaiPhotosDialog = true
+                    selectedPlantForDetail = plant
+                  },
+                  onOpenDetail = {
+                    selectedPlantForDetail = plant
                   }
                 )
               }
@@ -502,7 +517,6 @@ fun PlantAppScreen(
           // ---------------- SETTINGS TAB (FULL MANAGEMENT) ----------------
           SettingsScreen(
             viewModel = viewModel,
-            onShowClipboardImportDialog = { showClipboardImportDialog = true },
             onShowClearConfirmDialog = { showClearConfirmDialog = true },
             onCreateFileBackup = {
               val backupFilename = "trabajo_plantas_backup_${System.currentTimeMillis()}.json"
@@ -524,8 +538,8 @@ fun PlantAppScreen(
   if (showAddPlantDialog) {
     AddPlantDialog(
       onDismiss = { showAddPlantDialog = false },
-      onConfirm = { name, type, location, emoji, notes ->
-        viewModel.addPlant(name, type, location, emoji, notes)
+      onConfirm = { name, type, location, emoji, acquiredDate, notes ->
+        viewModel.addPlant(name, type, location, emoji, acquiredDate, notes)
         showAddPlantDialog = false
         val msg = context.getString(R.string.toast_plant_added, name)
         Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
@@ -538,46 +552,141 @@ fun PlantAppScreen(
       plants = plants,
       preselectedPlant = preselectedPlantForLog,
       onDismiss = { showAddLogDialog = false },
-      onConfirm = { selectedPlant, taskType, notes, rating ->
-        viewModel.addWorkLog(
-          plantId = selectedPlant.id,
-          plantName = selectedPlant.name,
+      onConfirm = { selectedPlants, taskType, notes, rating, workDate ->
+        viewModel.addWorkLogsForPlants(
+          plants = selectedPlants,
           taskType = taskType,
           notes = notes,
-          rating = rating
+          rating = rating,
+          workDate = workDate
         )
         showAddLogDialog = false
-        val msg = context.getString(R.string.toast_log_added, selectedPlant.name)
+        val msg = if (selectedPlants.size == 1) {
+          context.getString(R.string.toast_log_added, selectedPlants.first().name)
+        } else {
+          context.getString(R.string.toast_multiple_logs_added, selectedPlants.size)
+        }
         Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
       }
     )
   }
 
-  if (showClipboardImportDialog) {
-    ImportClipboardDialog(
-      onDismiss = { showClipboardImportDialog = false },
-      onConfirm = { pastedJson ->
-        if (pastedJson.isBlank()) {
-          Toast.makeText(context, context.getString(R.string.toast_clipboard_empty), Toast.LENGTH_SHORT).show()
-        } else {
-          viewModel.importBackup(
-            jsonString = pastedJson,
-            onSuccess = {
-              showClipboardImportDialog = false
-              Toast.makeText(context, context.getString(R.string.toast_import_success), Toast.LENGTH_SHORT).show()
-            },
-            onError = { error ->
-              Toast.makeText(context, context.getString(R.string.toast_invalid_json) + ": " + error, Toast.LENGTH_LONG).show()
-            }
+  if (showHelpProgressDialog) {
+    AlertDialog(
+      onDismissRequest = { showHelpProgressDialog = false },
+      icon = {
+        Icon(
+          imageVector = Icons.Default.HelpOutline,
+          contentDescription = null,
+          tint = PolishPrimary
+        )
+      },
+      title = {
+        Text(
+          text = stringResource(id = R.string.help_progress_percentage_title),
+          fontWeight = FontWeight.Bold,
+          textAlign = TextAlign.Center
+        )
+      },
+      text = {
+        Text(
+          text = stringResource(id = R.string.help_progress_percentage_desc),
+          fontSize = 14.sp,
+          color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+      },
+      confirmButton = {
+        Button(
+          onClick = { showHelpProgressDialog = false },
+          colors = ButtonDefaults.buttonColors(containerColor = PolishPrimary),
+          modifier = Modifier.testTag("dialog_help_progress_ok_btn")
+        ) {
+          Text(
+            text = stringResource(id = R.string.btn_understood),
+            color = Color.White
           )
         }
-      }
+      },
+      shape = RoundedCornerShape(24.dp)
+    )
+  }
+
+  if (plantToDelete != null) {
+    val plant = plantToDelete!!
+    AlertDialog(
+      onDismissRequest = { plantToDelete = null },
+      icon = {
+        Icon(
+          imageVector = Icons.Default.Warning,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.error
+        )
+      },
+      title = { Text(stringResource(id = R.string.dialog_delete_plant_title)) },
+      text = { Text(stringResource(id = R.string.dialog_delete_plant_message, plant.name)) },
+      confirmButton = {
+        Button(
+          onClick = {
+            viewModel.deletePlant(plant.id)
+            plantToDelete = null
+          },
+          colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+        ) {
+          Text(stringResource(id = R.string.btn_delete))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { plantToDelete = null }) {
+          Text(stringResource(id = R.string.btn_cancel))
+        }
+      },
+      shape = RoundedCornerShape(24.dp)
+    )
+  }
+
+  if (logToDelete != null) {
+    val log = logToDelete!!
+    AlertDialog(
+      onDismissRequest = { logToDelete = null },
+      icon = {
+        Icon(
+          imageVector = Icons.Default.Warning,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.error
+        )
+      },
+      title = { Text(stringResource(id = R.string.dialog_delete_log_title)) },
+      text = { Text(stringResource(id = R.string.dialog_delete_log_message, log.plantName)) },
+      confirmButton = {
+        Button(
+          onClick = {
+            viewModel.deleteWorkLog(log.id)
+            logToDelete = null
+          },
+          colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+        ) {
+          Text(stringResource(id = R.string.btn_delete))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { logToDelete = null }) {
+          Text(stringResource(id = R.string.btn_cancel))
+        }
+      },
+      shape = RoundedCornerShape(24.dp)
     )
   }
 
   if (showClearConfirmDialog) {
     AlertDialog(
       onDismissRequest = { showClearConfirmDialog = false },
+      icon = {
+        Icon(
+          imageVector = Icons.Default.Warning,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.error
+        )
+      },
       title = { Text(stringResource(id = R.string.dialog_clear_confirm_title)) },
       text = { Text(stringResource(id = R.string.dialog_clear_confirm_message)) },
       confirmButton = {
@@ -602,18 +711,29 @@ fun PlantAppScreen(
     )
   }
 
-  if (showBonsaiPhotosDialog) {
-    val plant = selectedPlantForPhotos
-    if (plant != null) {
-      BonsaiEvolutionDialog(
-        plant = plant,
-        viewModel = viewModel,
-        onDismiss = {
-          showBonsaiPhotosDialog = false
-          selectedPlantForPhotos = null
-        }
-      )
-    }
+  if (editingLog != null) {
+    EditWorkLogDialog(
+      log = editingLog!!,
+      onDismiss = { editingLog = null },
+      onConfirm = { updatedLog ->
+        viewModel.updateWorkLog(updatedLog)
+        Toast.makeText(context, context.getString(R.string.toast_log_updated), Toast.LENGTH_SHORT).show()
+        editingLog = null
+      }
+    )
+  }
+
+  if (selectedPlantForDetail != null) {
+    val currentPlant = plants.find { it.id == selectedPlantForDetail?.id } ?: selectedPlantForDetail!!
+    PlantDetailDialog(
+      plant = currentPlant,
+      viewModel = viewModel,
+      onDismiss = { selectedPlantForDetail = null },
+      onDeletePlant = { plant ->
+        selectedPlantForDetail = null
+        plantToDelete = plant
+      }
+    )
   }
 }
 
@@ -622,20 +742,138 @@ fun PlantAppScreen(
 @Composable
 fun SettingsScreen(
   viewModel: PlantViewModel,
-  onShowClipboardImportDialog: () -> Unit,
   onShowClearConfirmDialog: () -> Unit,
   onCreateFileBackup: () -> Unit,
   onOpenFileBackup: () -> Unit,
   modifier: Modifier = Modifier
 ) {
-  val context = LocalContext.current
-  val clipboardManager = LocalClipboardManager.current
-
   LazyColumn(
     modifier = modifier,
     contentPadding = PaddingValues(16.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp)
   ) {
+    // ---------------- THEME SECTION ----------------
+    item {
+      Text(
+        text = stringResource(id = R.string.settings_section_theme).uppercase(Locale.getDefault()),
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        color = SoftGray,
+        letterSpacing = 1.sp,
+        modifier = Modifier.padding(bottom = 8.dp)
+      )
+    }
+
+    item {
+      val currentThemeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+
+      Card(
+        modifier = Modifier
+          .fillMaxWidth()
+          .border(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+            shape = RoundedCornerShape(20.dp)
+          ),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+      ) {
+        Column(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+        ) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically
+          ) {
+            Box(
+              modifier = Modifier
+                .size(44.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(PolishPrimary.copy(alpha = 0.12f)),
+              contentAlignment = Alignment.Center
+            ) {
+              Icon(
+                imageVector = Icons.Default.Palette,
+                contentDescription = null,
+                tint = PolishPrimary,
+                modifier = Modifier.size(24.dp)
+              )
+            }
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            Column {
+              Text(
+                text = stringResource(id = R.string.settings_theme_title),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+              )
+              Text(
+                text = stringResource(id = R.string.settings_theme_desc),
+                fontSize = 12.sp,
+                color = SoftGray
+              )
+            }
+          }
+
+          Spacer(modifier = Modifier.height(16.dp))
+
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+          ) {
+            val themeOptions = listOf(
+              Triple(ThemeMode.LIGHT, stringResource(id = R.string.theme_option_light), Icons.Default.WbSunny),
+              Triple(ThemeMode.DARK, stringResource(id = R.string.theme_option_dark), Icons.Default.NightsStay),
+              Triple(ThemeMode.SYSTEM, stringResource(id = R.string.theme_option_system), Icons.Default.SettingsSuggest)
+            )
+
+            themeOptions.forEach { (mode, label, icon) ->
+              val isSelected = currentThemeMode == mode
+
+              Surface(
+                onClick = { viewModel.setThemeMode(mode) },
+                shape = RoundedCornerShape(12.dp),
+                color = if (isSelected) PolishPrimary else MaterialTheme.colorScheme.surface,
+                border = BorderStroke(
+                  width = 1.dp,
+                  color = if (isSelected) PolishPrimary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                ),
+                modifier = Modifier
+                  .weight(1f)
+                  .testTag("theme_option_${mode.name.lowercase()}")
+              ) {
+                Row(
+                  modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
+                  horizontalArrangement = Arrangement.Center,
+                  verticalAlignment = Alignment.CenterVertically
+                ) {
+                  Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.size(16.dp)
+                  )
+                  Spacer(modifier = Modifier.width(4.dp))
+                  Text(
+                    text = label,
+                    fontSize = 12.sp,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                  )
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // ---------------- DATA MANAGEMENT SECTION ----------------
     item {
       Text(
         text = stringResource(id = R.string.settings_section_data).uppercase(Locale.getDefault()),
@@ -643,7 +881,7 @@ fun SettingsScreen(
         fontWeight = FontWeight.Bold,
         color = SoftGray,
         letterSpacing = 1.sp,
-        modifier = Modifier.padding(bottom = 8.dp)
+        modifier = Modifier.padding(top = 8.dp, bottom = 8.dp)
       )
     }
 
@@ -669,33 +907,7 @@ fun SettingsScreen(
       )
     }
 
-    // 3. Export Clipboard
-    item {
-      SettingsItemCard(
-        title = stringResource(id = R.string.settings_btn_export_clipboard),
-        description = stringResource(id = R.string.settings_desc_export_clipboard),
-        icon = Icons.Default.ContentCopy,
-        color = PolishSecondary,
-        onClick = {
-          val json = viewModel.exportBackup()
-          clipboardManager.setText(AnnotatedString(json))
-          Toast.makeText(context, context.getString(R.string.toast_export_clipboard_success), Toast.LENGTH_SHORT).show()
-        }
-      )
-    }
-
-    // 4. Import Clipboard
-    item {
-      SettingsItemCard(
-        title = stringResource(id = R.string.settings_btn_import_clipboard),
-        description = stringResource(id = R.string.settings_desc_import_clipboard),
-        icon = Icons.Default.AssignmentReturned,
-        color = PolishPrimary,
-        onClick = onShowClipboardImportDialog
-      )
-    }
-
-    // 5. Clear Database
+    // 3. Clear Database
     item {
       Spacer(modifier = Modifier.height(8.dp))
       SettingsItemCard(
@@ -881,7 +1093,8 @@ fun HeaderSection(
 @Composable
 fun WeeklyProgressCard(
   tasksText: String,
-  percentage: Int
+  percentage: Int,
+  onHelpClick: () -> Unit
 ) {
   Card(
     modifier = Modifier
@@ -918,20 +1131,41 @@ fun WeeklyProgressCard(
         )
       }
 
-      // Elegant Circle display of progress metric
-      Box(
-        modifier = Modifier
-          .size(56.dp)
-          .clip(CircleShape)
-          .background(PolishPrimary),
-        contentAlignment = Alignment.Center
+      // Elegant Circle display of progress metric with help click trigger
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
       ) {
-        Text(
-          text = "$percentage%",
-          fontSize = 14.sp,
-          fontWeight = FontWeight.Bold,
-          color = Color.White
-        )
+        Box(
+          modifier = Modifier
+            .size(56.dp)
+            .clip(CircleShape)
+            .background(PolishPrimary)
+            .clickable { onHelpClick() }
+            .testTag("progress_percentage_circle"),
+          contentAlignment = Alignment.Center
+        ) {
+          Text(
+            text = "$percentage%",
+            fontSize = 14.sp,
+            fontWeight = FontWeight.Bold,
+            color = Color.White
+          )
+        }
+
+        IconButton(
+          onClick = onHelpClick,
+          modifier = Modifier
+            .size(36.dp)
+            .testTag("progress_percentage_help_btn")
+        ) {
+          Icon(
+            imageVector = Icons.Default.HelpOutline,
+            contentDescription = stringResource(id = R.string.accessibility_help_progress),
+            tint = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+            modifier = Modifier.size(22.dp)
+          )
+        }
       }
     }
   }
@@ -1126,7 +1360,8 @@ fun EmptyPlantsState(
 @Composable
 fun WorkLogCard(
   log: PlantWorkLog,
-  onDelete: () -> Unit
+  onDelete: () -> Unit,
+  onEdit: (() -> Unit)? = null
 ) {
   // Refined organic category colors
   val iconInfo = remember(log.taskType) {
@@ -1189,6 +1424,19 @@ fun WorkLogCard(
             color = MaterialTheme.colorScheme.onSurface
           )
           
+          val formattedDate = remember(log.workDate) {
+            val now = Calendar.getInstance()
+            val logCal = Calendar.getInstance().apply { timeInMillis = log.workDate }
+            val isToday = now.get(Calendar.YEAR) == logCal.get(Calendar.YEAR) &&
+                now.get(Calendar.DAY_OF_YEAR) == logCal.get(Calendar.DAY_OF_YEAR)
+            val isYesterday = now.get(Calendar.YEAR) == logCal.get(Calendar.YEAR) &&
+                now.get(Calendar.DAY_OF_YEAR) - logCal.get(Calendar.DAY_OF_YEAR) == 1
+
+            if (isToday) "Hoy"
+            else if (isYesterday) "Ayer"
+            else SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(log.workDate))
+          }
+
           // Custom Pill shape for the date
           Box(
             modifier = Modifier
@@ -1197,7 +1445,7 @@ fun WorkLogCard(
               .padding(horizontal = 8.dp, vertical = 3.dp)
           ) {
             Text(
-              text = "Hoy",
+              text = formattedDate,
               fontSize = 10.sp,
               fontWeight = FontWeight.Bold,
               color = PolishPrimary
@@ -1248,16 +1496,32 @@ fun WorkLogCard(
 
       Spacer(modifier = Modifier.width(4.dp))
 
-      IconButton(
-        onClick = onDelete,
-        modifier = Modifier.size(32.dp)
-      ) {
-        Icon(
-          imageVector = Icons.Default.Delete,
-          contentDescription = stringResource(id = R.string.accessibility_delete_log),
-          tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f),
-          modifier = Modifier.size(18.dp)
-        )
+      Row {
+        if (onEdit != null) {
+          IconButton(
+            onClick = onEdit,
+            modifier = Modifier.size(32.dp)
+          ) {
+            Icon(
+              imageVector = Icons.Default.Edit,
+              contentDescription = stringResource(id = R.string.btn_edit),
+              tint = PolishPrimary,
+              modifier = Modifier.size(18.dp)
+            )
+          }
+        }
+
+        IconButton(
+          onClick = onDelete,
+          modifier = Modifier.size(32.dp)
+        ) {
+          Icon(
+            imageVector = Icons.Default.Delete,
+            contentDescription = stringResource(id = R.string.accessibility_delete_log),
+            tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f),
+            modifier = Modifier.size(18.dp)
+          )
+        }
       }
     }
   }
@@ -1270,7 +1534,8 @@ fun PlantCard(
   onFilter: () -> Unit,
   onQuickAction: (String) -> Unit,
   onAddCustomLog: () -> Unit,
-  onViewPhotos: () -> Unit
+  onViewPhotos: () -> Unit,
+  onOpenDetail: () -> Unit
 ) {
   Card(
     modifier = Modifier
@@ -1280,6 +1545,7 @@ fun PlantCard(
         color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
         shape = RoundedCornerShape(24.dp)
       )
+      .clickable { onOpenDetail() }
       .testTag("plant_card_${plant.id}"),
     shape = RoundedCornerShape(24.dp),
     colors = CardDefaults.cardColors(
@@ -1296,15 +1562,27 @@ fun PlantCard(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth()
       ) {
-        // Plant emoji circle badge
-        Box(
-          modifier = Modifier
-            .size(54.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(PolishAccent),
-          contentAlignment = Alignment.Center
-        ) {
-          Text(plant.emoji, fontSize = 28.sp)
+        // Plant profile image or emoji badge
+        if (!plant.profileImageUri.isNullOrEmpty()) {
+          AsyncImage(
+            model = plant.profileImageUri,
+            contentDescription = plant.name,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            modifier = Modifier
+              .size(54.dp)
+              .clip(RoundedCornerShape(16.dp))
+              .border(1.5.dp, PolishPrimary, RoundedCornerShape(16.dp))
+          )
+        } else {
+          Box(
+            modifier = Modifier
+              .size(54.dp)
+              .clip(RoundedCornerShape(16.dp))
+              .background(PolishAccent),
+            contentAlignment = Alignment.Center
+          ) {
+            Text(plant.emoji, fontSize = 28.sp)
+          }
         }
 
         Spacer(modifier = Modifier.width(14.dp))
@@ -1331,21 +1609,45 @@ fun PlantCard(
 
           Spacer(modifier = Modifier.height(4.dp))
 
-          Row(
-            verticalAlignment = Alignment.CenterVertically
+          Column(
+            verticalArrangement = Arrangement.spacedBy(2.dp)
           ) {
-            Icon(
-              imageVector = Icons.Default.Place,
-              contentDescription = null,
-              tint = PolishPrimary,
-              modifier = Modifier.size(14.dp)
-            )
-            Spacer(modifier = Modifier.width(3.dp))
-            Text(
-              text = plant.location.ifBlank { stringResource(id = R.string.plant_no_location) },
-              fontSize = 12.sp,
-              color = SoftGray
-            )
+            Row(
+              verticalAlignment = Alignment.CenterVertically
+            ) {
+              Icon(
+                imageVector = Icons.Default.Place,
+                contentDescription = null,
+                tint = PolishPrimary,
+                modifier = Modifier.size(13.dp)
+              )
+              Spacer(modifier = Modifier.width(3.dp))
+              Text(
+                text = plant.location.ifBlank { stringResource(id = R.string.plant_no_location) },
+                fontSize = 12.sp,
+                color = SoftGray
+              )
+            }
+
+            Row(
+              verticalAlignment = Alignment.CenterVertically
+            ) {
+              Icon(
+                imageVector = Icons.Default.CalendarToday,
+                contentDescription = null,
+                tint = PolishPrimary,
+                modifier = Modifier.size(12.dp)
+              )
+              Spacer(modifier = Modifier.width(4.dp))
+              val acquiredDateStr = remember(plant.acquiredDate) {
+                SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(plant.acquiredDate))
+              }
+              Text(
+                text = stringResource(id = R.string.plant_acquired_date_format, acquiredDateStr),
+                fontSize = 12.sp,
+                color = SoftGray
+              )
+            }
           }
         }
 
@@ -1425,27 +1727,17 @@ fun PlantCard(
           horizontalArrangement = Arrangement.spacedBy(4.dp),
           verticalAlignment = Alignment.CenterVertically
         ) {
-          // Fotos Evolución Button
-          TextButton(
-            onClick = onViewPhotos,
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-            colors = ButtonDefaults.textButtonColors(contentColor = PolishPrimary),
-            modifier = Modifier.testTag("view_photos_button_${plant.id}")
+          // Ver Ficha Completa / Detail Screen Button
+          Button(
+            onClick = onOpenDetail,
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+            shape = RoundedCornerShape(10.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = PolishPrimary),
+            modifier = Modifier.testTag("open_detail_button_${plant.id}")
           ) {
-            Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(14.dp))
+            Icon(Icons.Default.Info, contentDescription = null, modifier = Modifier.size(14.dp))
             Spacer(modifier = Modifier.width(4.dp))
-            Text(stringResource(id = R.string.title_bonsai_photos), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-          }
-
-          // Action button for Custom work logging
-          TextButton(
-            onClick = onAddCustomLog,
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp),
-            colors = ButtonDefaults.textButtonColors(contentColor = PolishPrimary)
-          ) {
-            Icon(Icons.Default.Assignment, contentDescription = null, modifier = Modifier.size(14.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(stringResource(id = R.string.btn_advanced_details), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(id = R.string.view_details), fontSize = 11.sp, fontWeight = FontWeight.Bold)
           }
         }
       }
@@ -1476,11 +1768,12 @@ fun QuickActionButton(
 @Composable
 fun AddPlantDialog(
   onDismiss: () -> Unit,
-  onConfirm: (String, String, String, String, String) -> Unit
+  onConfirm: (String, String, String, String, Long, String) -> Unit
 ) {
   var name by remember { mutableStateOf("") }
   var type by remember { mutableStateOf("") }
   var location by remember { mutableStateOf("") }
+  var acquiredDateText by remember { mutableStateOf(SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())) }
   var notes by remember { mutableStateOf("") }
   var selectedEmoji by remember { mutableStateOf("🪴") }
 
@@ -1590,6 +1883,20 @@ fun AddPlantDialog(
         )
 
         OutlinedTextField(
+          value = acquiredDateText,
+          onValueChange = { acquiredDateText = it },
+          label = { Text(stringResource(id = R.string.dialog_add_plant_acquired_date_label), fontSize = 13.sp) },
+          leadingIcon = { Icon(Icons.Default.CalendarToday, contentDescription = null, tint = PolishPrimary, modifier = Modifier.size(18.dp)) },
+          singleLine = true,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier.fillMaxWidth(),
+          colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = PolishPrimary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+          )
+        )
+
+        OutlinedTextField(
           value = notes,
           onValueChange = { notes = it },
           label = { Text(stringResource(id = R.string.dialog_add_plant_notes_label), fontSize = 13.sp) },
@@ -1616,7 +1923,12 @@ fun AddPlantDialog(
           Button(
             onClick = {
               if (name.isNotBlank()) {
-                onConfirm(name, type, location, selectedEmoji, notes)
+                val parsedDate = try {
+                  SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).parse(acquiredDateText)?.time ?: System.currentTimeMillis()
+                } catch (e: Exception) {
+                  System.currentTimeMillis()
+                }
+                onConfirm(name, type, location, selectedEmoji, parsedDate, notes)
               }
             },
             enabled = name.isNotBlank(),
@@ -1636,14 +1948,19 @@ fun AddLogDialog(
   plants: List<Plant>,
   preselectedPlant: Plant?,
   onDismiss: () -> Unit,
-  onConfirm: (Plant, String, String, Int) -> Unit
+  onConfirm: (List<Plant>, String, String, Int, Long) -> Unit
 ) {
-  var selectedPlant by remember { mutableStateOf(preselectedPlant ?: plants.firstOrNull()) }
+  var selectedPlantIds by remember {
+    mutableStateOf(
+      if (preselectedPlant != null) setOf(preselectedPlant.id)
+      else if (plants.isNotEmpty()) setOf(plants.first().id)
+      else emptySet()
+    )
+  }
   var selectedTask by remember { mutableStateOf("Riego 💧") }
+  var workDateText by remember { mutableStateOf(SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())) }
   var notes by remember { mutableStateOf("") }
   var rating by remember { mutableIntStateOf(5) } // Star health level
-
-  var expandedPlantDropdown by remember { mutableStateOf(false) }
 
   val tasks = listOf("Riego 💧", "Abonado 🧪", "Poda ✂️", "Transplante 🪴", "Limpieza 🧼", "Otro 📝")
 
@@ -1670,51 +1987,96 @@ fun AddLogDialog(
           modifier = Modifier.padding(bottom = 4.dp)
         )
 
-        // 1. Plant Selector
+        // 1. Plant Selector (Multi-selection)
         Column {
-          Text(
-            text = stringResource(id = R.string.dialog_add_log_plant_label),
-            fontSize = 12.sp,
-            color = SoftGray,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(bottom = 4.dp)
-          )
-
-          Box(modifier = Modifier.fillMaxWidth()) {
-            OutlinedTextField(
-              value = selectedPlant?.let { "${it.emoji} ${it.name}" } ?: "Selecciona una planta",
-              onValueChange = {},
-              readOnly = true,
-              trailingIcon = { 
-                Icon(
-                  imageVector = Icons.Default.ArrowDropDown, 
-                  contentDescription = stringResource(id = R.string.accessibility_dropdown_arrow),
-                  modifier = Modifier.clickable { expandedPlantDropdown = true }
-                ) 
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+          ) {
+            Text(
+              text = stringResource(id = R.string.dialog_add_log_plants_label),
+              fontSize = 12.sp,
+              color = SoftGray,
+              fontWeight = FontWeight.SemiBold
+            )
+            val allSelected = selectedPlantIds.size == plants.size && plants.isNotEmpty()
+            TextButton(
+              onClick = {
+                selectedPlantIds = if (allSelected) emptySet() else plants.map { it.id }.toSet()
               },
-              shape = RoundedCornerShape(12.dp),
+              contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp)
+            ) {
+              Text(
+                text = if (allSelected) 
+                  stringResource(id = R.string.dialog_add_log_deselect_all) 
+                else 
+                  stringResource(id = R.string.dialog_add_log_select_all, plants.size),
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = PolishPrimary
+              )
+            }
+          }
+
+          Spacer(modifier = Modifier.height(4.dp))
+
+          Card(
+            shape = RoundedCornerShape(12.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
+            modifier = Modifier.fillMaxWidth()
+          ) {
+            LazyColumn(
               modifier = Modifier
                 .fillMaxWidth()
-                .clickable { expandedPlantDropdown = true },
-              colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = PolishPrimary,
-                unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
-              )
-            )
-            
-            DropdownMenu(
-              expanded = expandedPlantDropdown,
-              onDismissRequest = { expandedPlantDropdown = false },
-              modifier = Modifier.fillMaxWidth()
+                .heightIn(max = 130.dp)
+                .padding(vertical = 4.dp),
+              verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
-              plants.forEach { plant ->
-                DropdownMenuItem(
-                  text = { Text("${plant.emoji} ${plant.name}") },
-                  onClick = {
-                    selectedPlant = plant
-                    expandedPlantDropdown = false
+              items(plants) { plant ->
+                val isChecked = plant.id in selectedPlantIds
+                Row(
+                  verticalAlignment = Alignment.CenterVertically,
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                      selectedPlantIds = if (isChecked) {
+                        selectedPlantIds - plant.id
+                      } else {
+                        selectedPlantIds + plant.id
+                      }
+                    }
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                  Checkbox(
+                    checked = isChecked,
+                    onCheckedChange = { checked ->
+                      selectedPlantIds = if (checked == true) {
+                        selectedPlantIds + plant.id
+                      } else {
+                        selectedPlantIds - plant.id
+                      }
+                    },
+                    colors = CheckboxDefaults.colors(checkedColor = PolishPrimary),
+                    modifier = Modifier.size(20.dp)
+                  )
+                  Spacer(modifier = Modifier.width(10.dp))
+                  Text(
+                    text = "${plant.emoji} ${plant.name}",
+                    fontSize = 13.sp,
+                    fontWeight = if (isChecked) FontWeight.Bold else FontWeight.Normal,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                  )
+                  if (plant.type.isNotBlank()) {
+                    Text(
+                      text = plant.type,
+                      fontSize = 11.sp,
+                      color = SoftGray
+                    )
                   }
-                )
+                }
               }
             }
           }
@@ -1759,7 +2121,29 @@ fun AddLogDialog(
           }
         }
 
-        // 3. Health rating selector
+        // 3. Work Date Input
+        OutlinedTextField(
+          value = workDateText,
+          onValueChange = { workDateText = it },
+          label = { Text(stringResource(id = R.string.dialog_add_log_date_label), fontSize = 13.sp) },
+          leadingIcon = {
+            Icon(
+              imageVector = Icons.Default.CalendarToday,
+              contentDescription = null,
+              tint = PolishPrimary,
+              modifier = Modifier.size(18.dp)
+            )
+          },
+          singleLine = true,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier.fillMaxWidth(),
+          colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = PolishPrimary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+          )
+        )
+
+        // 4. Health rating selector
         Column {
           Text(
             text = stringResource(id = R.string.dialog_add_log_health_label),
@@ -1791,7 +2175,7 @@ fun AddLogDialog(
           }
         }
 
-        // 4. Notes Input
+        // 5. Notes Input
         OutlinedTextField(
           value = notes,
           onValueChange = { notes = it },
@@ -1819,11 +2203,17 @@ fun AddLogDialog(
           Spacer(modifier = Modifier.width(12.dp))
           Button(
             onClick = {
-              selectedPlant?.let {
-                onConfirm(it, selectedTask, notes, rating)
+              val selectedPlants = plants.filter { it.id in selectedPlantIds }
+              if (selectedPlants.isNotEmpty()) {
+                val parsedWorkDate = try {
+                  SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).parse(workDateText)?.time ?: System.currentTimeMillis()
+                } catch (e: Exception) {
+                  System.currentTimeMillis()
+                }
+                onConfirm(selectedPlants, selectedTask, notes, rating, parsedWorkDate)
               }
             },
-            enabled = selectedPlant != null,
+            enabled = selectedPlantIds.isNotEmpty(),
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(containerColor = PolishPrimary)
           ) {
@@ -2035,228 +2425,1328 @@ fun AddPhotoDialog(
   }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BonsaiEvolutionDialog(
+fun PlantDetailDialog(
   plant: Plant,
   viewModel: PlantViewModel,
-  onDismiss: () -> Unit
+  onDismiss: () -> Unit,
+  onDeletePlant: (Plant) -> Unit
 ) {
   val context = LocalContext.current
-  val photos by viewModel.getPhotosForPlant(plant.id).collectAsStateWithLifecycle(emptyList())
+  var selectedTab by remember { mutableIntStateOf(0) } // 0 = Resumen, 1 = Cronología, 2 = Fotos
+  
+  var showEditPlantDialog by remember { mutableStateOf(false) }
+  var showChangeProfilePhotoDialog by remember { mutableStateOf(false) }
+  var editingLog by remember { mutableStateOf<PlantWorkLog?>(null) }
+  var editingPhoto by remember { mutableStateOf<PlantPhoto?>(null) }
   var showAddPhotoDialog by remember { mutableStateOf(false) }
+  var showAddLogDialog by remember { mutableStateOf(false) }
+  
+  var logToDelete by remember { mutableStateOf<PlantWorkLog?>(null) }
+  var photoToDelete by remember { mutableStateOf<PlantPhoto?>(null) }
 
-  Dialog(onDismissRequest = onDismiss) {
-    Card(
-      shape = RoundedCornerShape(24.dp),
-      colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+  val plantLogs by viewModel.allWorkLogs.collectAsStateWithLifecycle()
+  val filteredLogs = remember(plantLogs, plant.id) {
+    plantLogs.filter { it.plantId == plant.id }
+  }
+  val plantPhotos by viewModel.getPhotosForPlant(plant.id).collectAsStateWithLifecycle(initialValue = emptyList())
+
+  Dialog(
+    onDismissRequest = onDismiss,
+    properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+  ) {
+    Surface(
       modifier = Modifier
-        .fillMaxWidth()
-        .fillMaxHeight(0.85f)
-        .padding(16.dp)
-        .testTag("bonsai_evolution_dialog")
+        .fillMaxSize()
+        .testTag("plant_detail_screen"),
+      color = MaterialTheme.colorScheme.background
     ) {
-      Column(
-        modifier = Modifier
-          .fillMaxSize()
-          .padding(20.dp)
-      ) {
-        // Plant profile header inside sheet
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          modifier = Modifier.fillMaxWidth()
-        ) {
-          Box(
-            modifier = Modifier
-              .size(50.dp)
-              .clip(RoundedCornerShape(12.dp))
-              .background(PolishAccent),
-            contentAlignment = Alignment.Center
-          ) {
-            Text(plant.emoji, fontSize = 26.sp)
-          }
-          Spacer(modifier = Modifier.width(12.dp))
-          Column(modifier = Modifier.weight(1f)) {
-            Text(
-              text = plant.name,
-              fontSize = 18.sp,
-              fontWeight = FontWeight.Bold,
-              color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-              text = plant.type.ifBlank { stringResource(id = R.string.plant_no_type) },
-              fontSize = 13.sp,
-              color = SoftGray
-            )
-          }
-          IconButton(onClick = onDismiss) {
-            Icon(Icons.Default.Close, contentDescription = "Cerrar")
-          }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Photos title and record button
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          horizontalArrangement = Arrangement.SpaceBetween,
-          verticalAlignment = Alignment.CenterVertically
-        ) {
-          Text(
-            text = stringResource(id = R.string.title_bonsai_photos).uppercase(Locale.getDefault()),
-            fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
-            color = SoftGray,
-            letterSpacing = 1.sp
-          )
-
-          Button(
-            onClick = { showAddPhotoDialog = true },
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = PolishPrimary),
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-          ) {
-            Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(14.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(stringResource(id = R.string.btn_add_photo), fontSize = 11.sp)
-          }
-        }
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        // History Gallery Flow
-        if (photos.isEmpty()) {
-          Box(
-            modifier = Modifier
-              .fillMaxWidth()
-              .weight(1f),
-            contentAlignment = Alignment.Center
-          ) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-              Icon(
-                imageVector = Icons.Default.PhotoLibrary,
-                contentDescription = null,
-                tint = SoftGray.copy(alpha = 0.4f),
-                modifier = Modifier.size(48.dp)
-              )
-              Spacer(modifier = Modifier.height(8.dp))
-              Text(
-                text = stringResource(id = R.string.empty_photos_desc),
-                fontSize = 13.sp,
-                color = SoftGray,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(horizontal = 16.dp)
-              )
-            }
-          }
-        } else {
-          LazyColumn(
-            modifier = Modifier
-              .fillMaxWidth()
-              .weight(1f),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(vertical = 8.dp)
-          ) {
-            items(photos, key = { it.id }) { photo ->
-              val formattedDate = remember(photo.addedDate) {
-                SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(photo.addedDate))
-              }
-              Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
-              ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
-                  Box(
+      Scaffold(
+        topBar = {
+          TopAppBar(
+            title = {
+              Row(verticalAlignment = Alignment.CenterVertically) {
+                if (!plant.profileImageUri.isNullOrEmpty()) {
+                  AsyncImage(
+                    model = plant.profileImageUri,
+                    contentDescription = plant.name,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                     modifier = Modifier
-                      .fillMaxWidth()
-                      .height(160.dp)
-                  ) {
-                    AsyncImage(
-                      model = photo.imageUri,
-                      contentDescription = "Bonsai Photo",
-                      modifier = Modifier.fillMaxSize(),
-                      contentScale = androidx.compose.ui.layout.ContentScale.Crop
-                    )
-
-                    IconButton(
-                      onClick = {
-                        viewModel.deletePlantPhoto(photo.id)
-                        Toast.makeText(context, context.getString(R.string.toast_photo_deleted), Toast.LENGTH_SHORT).show()
-                      },
-                      modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(6.dp)
-                        .background(Color.Black.copy(alpha = 0.6f), CircleShape)
-                        .size(28.dp)
-                    ) {
-                      Icon(
-                        imageVector = Icons.Default.Delete,
-                        contentDescription = stringResource(id = R.string.accessibility_delete_photo),
-                        tint = Color.White,
-                        modifier = Modifier.size(14.dp)
-                      )
-                    }
-
-                    // Date banner
-                    Box(
-                      modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(8.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(Color.Black.copy(alpha = 0.6f))
-                        .padding(horizontal = 8.dp, vertical = 3.dp)
-                    ) {
-                      Text(
-                        text = formattedDate,
-                        fontSize = 11.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color.White
-                      )
-                    }
-                  }
-
-                  if (photo.notes.isNotEmpty()) {
-                    Text(
-                      text = photo.notes,
-                      fontSize = 13.sp,
-                      color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
-                      modifier = Modifier.padding(12.dp)
-                    )
-                  }
+                      .size(36.dp)
+                      .clip(CircleShape)
+                      .border(1.dp, PolishPrimary, CircleShape)
+                  )
+                  Spacer(modifier = Modifier.width(8.dp))
+                } else {
+                  Text(plant.emoji, fontSize = 20.sp)
+                  Spacer(modifier = Modifier.width(8.dp))
+                }
+                Column {
+                  Text(
+                    text = plant.name,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                  )
+                  Text(
+                    text = plant.type.ifBlank { stringResource(id = R.string.plant_no_type) },
+                    fontSize = 11.sp,
+                    color = SoftGray,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                  )
                 }
               }
+            },
+            navigationIcon = {
+              IconButton(onClick = onDismiss, modifier = Modifier.testTag("close_detail_button")) {
+                Icon(
+                  imageVector = Icons.Default.ArrowBack,
+                  contentDescription = stringResource(id = R.string.btn_close_details)
+                )
+              }
+            },
+            actions = {
+              IconButton(
+                onClick = { showEditPlantDialog = true },
+                modifier = Modifier.testTag("edit_plant_button")
+              ) {
+                Icon(
+                  imageVector = Icons.Default.Edit,
+                  contentDescription = stringResource(id = R.string.edit_plant_title),
+                  tint = PolishPrimary
+                )
+              }
+              IconButton(
+                onClick = { onDeletePlant(plant) },
+                modifier = Modifier.testTag("delete_plant_button")
+              ) {
+                Icon(
+                  imageVector = Icons.Default.Delete,
+                  contentDescription = stringResource(id = R.string.accessibility_delete_plant),
+                  tint = MaterialTheme.colorScheme.error
+                )
+              }
+            },
+            colors = TopAppBarDefaults.topAppBarColors(
+              containerColor = MaterialTheme.colorScheme.surface
+            )
+          )
+        }
+      ) { paddingValues ->
+        Column(
+          modifier = Modifier
+            .fillMaxSize()
+            .padding(paddingValues)
+        ) {
+          // Tab bar
+          TabRow(
+            selectedTabIndex = selectedTab,
+            containerColor = MaterialTheme.colorScheme.surface,
+            contentColor = PolishPrimary
+          ) {
+            Tab(
+              selected = selectedTab == 0,
+              onClick = { selectedTab = 0 },
+              modifier = Modifier.testTag("tab_summary"),
+              text = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                  Icon(Icons.Default.Info, contentDescription = null, modifier = Modifier.size(16.dp))
+                  Spacer(modifier = Modifier.width(6.dp))
+                  Text(stringResource(id = R.string.tab_summary), fontWeight = FontWeight.Bold)
+                }
+              }
+            )
+            Tab(
+              selected = selectedTab == 1,
+              onClick = { selectedTab = 1 },
+              modifier = Modifier.testTag("tab_chronology"),
+              text = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                  Icon(Icons.Default.History, contentDescription = null, modifier = Modifier.size(16.dp))
+                  Spacer(modifier = Modifier.width(6.dp))
+                  Text(stringResource(id = R.string.tab_chronology), fontWeight = FontWeight.Bold)
+                }
+              }
+            )
+            Tab(
+              selected = selectedTab == 2,
+              onClick = { selectedTab = 2 },
+              modifier = Modifier.testTag("tab_photos"),
+              text = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                  Icon(Icons.Default.PhotoLibrary, contentDescription = null, modifier = Modifier.size(16.dp))
+                  Spacer(modifier = Modifier.width(6.dp))
+                  Text(stringResource(id = R.string.tab_photos), fontWeight = FontWeight.Bold)
+                }
+              }
+            )
+          }
+
+          // Content area per tab
+          Box(
+            modifier = Modifier
+              .fillMaxWidth()
+              .weight(1f)
+          ) {
+            when (selectedTab) {
+              0 -> {
+                PlantSummaryTabContent(
+                  plant = plant,
+                  viewModel = viewModel,
+                  plantLogs = filteredLogs,
+                  onChangeProfilePhoto = { showChangeProfilePhotoDialog = true },
+                  onEditPlant = { showEditPlantDialog = true },
+                  onQuickLogForTask = { taskType ->
+                    viewModel.addWorkLog(
+                      plantId = plant.id,
+                      plantName = plant.name,
+                      taskType = taskType,
+                      notes = "Registro desde ficha de detalle",
+                      rating = 5
+                    )
+                    Toast.makeText(
+                      context,
+                      context.getString(R.string.toast_quick_action_success, taskType, plant.name),
+                      Toast.LENGTH_SHORT
+                    ).show()
+                  }
+                )
+              }
+              1 -> {
+                PlantChronologyTabContent(
+                  logs = filteredLogs,
+                  onAddLog = { showAddLogDialog = true },
+                  onEditLog = { editingLog = it },
+                  onDeleteLog = { logToDelete = it }
+                )
+              }
+              2 -> {
+                PlantPhotosTabContent(
+                  photos = plantPhotos,
+                  onAddPhoto = { showAddPhotoDialog = true },
+                  onSetAsProfile = { photo ->
+                    viewModel.updatePlantProfilePhoto(plant.id, photo.imageUri)
+                    Toast.makeText(
+                      context,
+                      context.getString(R.string.toast_profile_photo_updated),
+                      Toast.LENGTH_SHORT
+                    ).show()
+                  },
+                  onEditPhoto = { editingPhoto = it },
+                  onDeletePhoto = { photoToDelete = it }
+                )
+              }
             }
           }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Dismiss Sheet Button
-        Button(
-          onClick = onDismiss,
-          shape = RoundedCornerShape(12.dp),
-          colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-          modifier = Modifier.fillMaxWidth()
-        ) {
-          Text(stringResource(id = R.string.btn_close_details))
         }
       }
     }
   }
 
-  if (showAddPhotoDialog) {
-    AddPhotoDialog(
-      onDismiss = { showAddPhotoDialog = false },
-      onConfirm = { uri, notes ->
-        viewModel.addPlantPhoto(plant.id, uri, notes)
-        showAddPhotoDialog = false
-        Toast.makeText(context, context.getString(R.string.toast_photo_added), Toast.LENGTH_SHORT).show()
+  // Supporting Edit / Action Dialogs
+  if (showEditPlantDialog) {
+    EditPlantDialog(
+      plant = plant,
+      onDismiss = { showEditPlantDialog = false },
+      onConfirm = { updated ->
+        viewModel.updatePlant(updated)
+        Toast.makeText(context, context.getString(R.string.toast_plant_updated), Toast.LENGTH_SHORT).show()
+        showEditPlantDialog = false
       }
     )
   }
+
+  if (showChangeProfilePhotoDialog) {
+    ChangeProfilePhotoDialog(
+      plant = plant,
+      evolutionPhotos = plantPhotos,
+      onDismiss = { showChangeProfilePhotoDialog = false },
+      onSelectUri = { newUri ->
+        viewModel.updatePlantProfilePhoto(plant.id, newUri)
+        Toast.makeText(context, context.getString(R.string.toast_profile_photo_updated), Toast.LENGTH_SHORT).show()
+        showChangeProfilePhotoDialog = false
+      }
+    )
+  }
+
+  if (editingLog != null) {
+    EditWorkLogDialog(
+      log = editingLog!!,
+      onDismiss = { editingLog = null },
+      onConfirm = { updatedLog ->
+        viewModel.updateWorkLog(updatedLog)
+        Toast.makeText(context, context.getString(R.string.toast_log_updated), Toast.LENGTH_SHORT).show()
+        editingLog = null
+      }
+    )
+  }
+
+  if (editingPhoto != null) {
+    EditPhotoDialog(
+      photo = editingPhoto!!,
+      onDismiss = { editingPhoto = null },
+      onConfirm = { updatedPhoto ->
+        viewModel.updatePlantPhoto(updatedPhoto)
+        Toast.makeText(context, context.getString(R.string.toast_photo_updated), Toast.LENGTH_SHORT).show()
+        editingPhoto = null
+      }
+    )
+  }
+
+  if (showAddPhotoDialog) {
+    AddPhotoDialog(
+      onDismiss = { showAddPhotoDialog = false },
+      onConfirm = { imageUri, notes ->
+        viewModel.addPlantPhoto(plant.id, imageUri, notes)
+        Toast.makeText(context, context.getString(R.string.toast_photo_added), Toast.LENGTH_SHORT).show()
+        showAddPhotoDialog = false
+      }
+    )
+  }
+
+  if (showAddLogDialog) {
+    AddLogDialog(
+      plants = listOf(plant),
+      preselectedPlant = plant,
+      onDismiss = { showAddLogDialog = false },
+      onConfirm = { selectedPlants, task, notes, rating, workDate ->
+        selectedPlants.forEach { p ->
+          viewModel.addWorkLog(p.id, p.name, task, notes, rating, workDate)
+        }
+        Toast.makeText(context, context.getString(R.string.toast_log_added, plant.name), Toast.LENGTH_SHORT).show()
+        showAddLogDialog = false
+      }
+    )
+  }
+
+  if (logToDelete != null) {
+    val log = logToDelete!!
+    AlertDialog(
+      onDismissRequest = { logToDelete = null },
+      icon = {
+        Icon(
+          imageVector = Icons.Default.Warning,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.error
+        )
+      },
+      title = { Text(stringResource(id = R.string.dialog_delete_log_title)) },
+      text = { Text(stringResource(id = R.string.dialog_delete_log_message, log.plantName)) },
+      confirmButton = {
+        Button(
+          onClick = {
+            viewModel.deleteWorkLog(log.id)
+            logToDelete = null
+          },
+          colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+        ) {
+          Text(stringResource(id = R.string.btn_delete))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { logToDelete = null }) {
+          Text(stringResource(id = R.string.btn_cancel))
+        }
+      },
+      shape = RoundedCornerShape(24.dp)
+    )
+  }
+
+  if (photoToDelete != null) {
+    val photo = photoToDelete!!
+    AlertDialog(
+      onDismissRequest = { photoToDelete = null },
+      icon = {
+        Icon(
+          imageVector = Icons.Default.Warning,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.error
+        )
+      },
+      title = { Text(stringResource(id = R.string.dialog_delete_photo_title)) },
+      text = { Text(stringResource(id = R.string.dialog_delete_photo_message)) },
+      confirmButton = {
+        Button(
+          onClick = {
+            viewModel.deletePlantPhoto(photo.id)
+            Toast.makeText(context, context.getString(R.string.toast_photo_deleted), Toast.LENGTH_SHORT).show()
+            photoToDelete = null
+          },
+          colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+        ) {
+          Text(stringResource(id = R.string.btn_delete))
+        }
+      },
+      dismissButton = {
+        TextButton(onClick = { photoToDelete = null }) {
+          Text(stringResource(id = R.string.btn_cancel))
+        }
+      },
+      shape = RoundedCornerShape(24.dp)
+    )
+  }
+}
+
+@Composable
+fun PlantSummaryTabContent(
+  plant: Plant,
+  viewModel: PlantViewModel,
+  plantLogs: List<PlantWorkLog>,
+  onChangeProfilePhoto: () -> Unit,
+  onEditPlant: () -> Unit,
+  onQuickLogForTask: (String) -> Unit
+) {
+  val scrollState = rememberScrollState()
+
+  Column(
+    modifier = Modifier
+      .fillMaxSize()
+      .verticalScroll(scrollState)
+      .padding(16.dp),
+    verticalArrangement = Arrangement.spacedBy(16.dp)
+  ) {
+    // Hero Card
+    Card(
+      modifier = Modifier.fillMaxWidth(),
+      shape = RoundedCornerShape(24.dp),
+      colors = CardDefaults.cardColors(
+        containerColor = MaterialTheme.colorScheme.surfaceVariant
+      ),
+      elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f))
+    ) {
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+      ) {
+        Box(contentAlignment = Alignment.BottomEnd) {
+          if (!plant.profileImageUri.isNullOrEmpty()) {
+            AsyncImage(
+              model = plant.profileImageUri,
+              contentDescription = plant.name,
+              contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+              modifier = Modifier
+                .size(110.dp)
+                .clip(CircleShape)
+                .border(3.dp, PolishPrimary, CircleShape)
+            )
+          } else {
+            Box(
+              modifier = Modifier
+                .size(110.dp)
+                .clip(CircleShape)
+                .background(PolishAccent)
+                .border(3.dp, PolishPrimary.copy(alpha = 0.5f), CircleShape),
+              contentAlignment = Alignment.Center
+            ) {
+              Text(plant.emoji, fontSize = 56.sp)
+            }
+          }
+
+          IconButton(
+            onClick = onChangeProfilePhoto,
+            modifier = Modifier
+              .size(36.dp)
+              .background(PolishPrimary, CircleShape)
+              .border(2.dp, Color.White, CircleShape)
+              .testTag("change_profile_photo_button")
+          ) {
+            Icon(
+              imageVector = Icons.Default.CameraAlt,
+              contentDescription = stringResource(id = R.string.change_profile_photo),
+              tint = Color.White,
+              modifier = Modifier.size(18.dp)
+            )
+          }
+        }
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Text(
+          text = plant.name,
+          fontSize = 22.sp,
+          fontWeight = FontWeight.Bold,
+          color = MaterialTheme.colorScheme.onSurface,
+          textAlign = TextAlign.Center
+        )
+
+        Text(
+          text = plant.type.ifBlank { stringResource(id = R.string.plant_no_type) },
+          fontSize = 14.sp,
+          color = SoftGray,
+          textAlign = TextAlign.Center
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
+        Spacer(modifier = Modifier.height(12.dp))
+
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+          Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+              Icon(Icons.Default.CalendarToday, contentDescription = null, tint = PolishPrimary, modifier = Modifier.size(14.dp))
+              Spacer(modifier = Modifier.width(4.dp))
+              Text(
+                text = stringResource(id = R.string.plant_acquired_date_label),
+                fontSize = 11.sp,
+                color = SoftGray,
+                fontWeight = FontWeight.SemiBold
+              )
+            }
+            val acquiredDateStr = remember(plant.acquiredDate) {
+              SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(plant.acquiredDate))
+            }
+            Text(
+              text = acquiredDateStr,
+              fontSize = 13.sp,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurface
+            )
+          }
+
+          Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+              Icon(Icons.Default.Place, contentDescription = null, tint = PolishPrimary, modifier = Modifier.size(14.dp))
+              Spacer(modifier = Modifier.width(4.dp))
+              Text(
+                text = stringResource(id = R.string.plant_location_label),
+                fontSize = 11.sp,
+                color = SoftGray,
+                fontWeight = FontWeight.SemiBold
+              )
+            }
+            Text(
+              text = plant.location.ifBlank { stringResource(id = R.string.plant_no_location) },
+              fontSize = 13.sp,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurface
+            )
+          }
+        }
+
+        if (plant.notes.isNotEmpty()) {
+          Spacer(modifier = Modifier.height(12.dp))
+          Text(
+            text = plant.notes,
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+            modifier = Modifier
+              .fillMaxWidth()
+              .clip(RoundedCornerShape(12.dp))
+              .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.6f))
+              .padding(12.dp)
+          )
+        }
+      }
+    }
+
+    Text(
+      text = stringResource(id = R.string.last_work_by_type).uppercase(Locale.getDefault()),
+      fontSize = 11.sp,
+      fontWeight = FontWeight.Bold,
+      color = SoftGray,
+      letterSpacing = 1.sp,
+      modifier = Modifier.padding(horizontal = 4.dp)
+    )
+
+    val taskCategories = listOf(
+      Pair("Riego 💧", Color(0xFF3A6931)),
+      Pair("Abonado 🧪", Color(0xFFC85A32)),
+      Pair("Poda ✂️", Color(0xFFD97706)),
+      Pair("Transplante 🪴", Color(0xFF8B5A2B)),
+      Pair("Limpieza 🧼", Color(0xFF06B6D4)),
+      Pair("Otro 📝", Color(0xFF5E8C71))
+    )
+
+    taskCategories.forEach { (taskType, categoryColor) ->
+      val latestLog = remember(plantLogs, taskType) {
+        plantLogs.filter { it.taskType == taskType }.maxByOrNull { it.workDate }
+      }
+
+      Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+      ) {
+        Row(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(12.dp),
+          verticalAlignment = Alignment.CenterVertically
+        ) {
+          Box(
+            modifier = Modifier
+              .size(40.dp)
+              .clip(RoundedCornerShape(10.dp))
+              .background(categoryColor.copy(alpha = 0.15f)),
+            contentAlignment = Alignment.Center
+          ) {
+            Text(
+              text = when {
+                taskType.contains("Riego") -> "💧"
+                taskType.contains("Abonado") -> "🧪"
+                taskType.contains("Poda") -> "✂️"
+                taskType.contains("Transplante") -> "🪴"
+                taskType.contains("Limpieza") -> "🧼"
+                else -> "📝"
+              },
+              fontSize = 20.sp
+            )
+          }
+
+          Spacer(modifier = Modifier.width(12.dp))
+
+          Column(modifier = Modifier.weight(1f)) {
+            Text(
+              text = taskType,
+              fontSize = 14.sp,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onSurface
+            )
+
+            if (latestLog != null) {
+              val formattedDate = remember(latestLog.workDate) {
+                SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(latestLog.workDate))
+              }
+              Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                  text = formattedDate,
+                  fontSize = 12.sp,
+                  fontWeight = FontWeight.SemiBold,
+                  color = categoryColor
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Row {
+                  repeat(5) { index ->
+                    Icon(
+                      imageVector = if (index < latestLog.rating) Icons.Filled.Star else Icons.Outlined.Star,
+                      contentDescription = null,
+                      tint = if (index < latestLog.rating) PolishTerracotta else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f),
+                      modifier = Modifier.size(10.dp)
+                    )
+                  }
+                }
+              }
+              if (latestLog.notes.isNotEmpty()) {
+                Text(
+                  text = latestLog.notes,
+                  fontSize = 11.sp,
+                  color = SoftGray,
+                  maxLines = 1,
+                  overflow = TextOverflow.Ellipsis
+                )
+              }
+            } else {
+              Text(
+                text = stringResource(id = R.string.no_work_recorded),
+                fontSize = 12.sp,
+                color = SoftGray
+              )
+            }
+          }
+
+          IconButton(
+            onClick = { onQuickLogForTask(taskType) },
+            modifier = Modifier
+              .size(32.dp)
+              .background(categoryColor.copy(alpha = 0.15f), CircleShape)
+          ) {
+            Icon(
+              imageVector = Icons.Default.Add,
+              contentDescription = "Añadir $taskType",
+              tint = categoryColor,
+              modifier = Modifier.size(18.dp)
+            )
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+fun PlantChronologyTabContent(
+  logs: List<PlantWorkLog>,
+  onAddLog: () -> Unit,
+  onEditLog: (PlantWorkLog) -> Unit,
+  onDeleteLog: (PlantWorkLog) -> Unit
+) {
+  Column(
+    modifier = Modifier
+      .fillMaxSize()
+      .padding(16.dp)
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically
+    ) {
+      Text(
+        text = stringResource(id = R.string.title_work_history).uppercase(Locale.getDefault()),
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        color = SoftGray,
+        letterSpacing = 1.sp
+      )
+
+      Button(
+        onClick = onAddLog,
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = PolishPrimary),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+      ) {
+        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(14.dp))
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(stringResource(id = R.string.btn_register_work), fontSize = 11.sp)
+      }
+    }
+
+    Spacer(modifier = Modifier.height(10.dp))
+
+    if (logs.isEmpty()) {
+      Box(
+        modifier = Modifier
+          .fillMaxWidth()
+          .weight(1f),
+        contentAlignment = Alignment.Center
+      ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+          Icon(
+            imageVector = Icons.Default.History,
+            contentDescription = null,
+            tint = SoftGray.copy(alpha = 0.4f),
+            modifier = Modifier.size(48.dp)
+          )
+          Spacer(modifier = Modifier.height(8.dp))
+          Text(
+            text = stringResource(id = R.string.empty_history_desc),
+            fontSize = 13.sp,
+            color = SoftGray,
+            textAlign = TextAlign.Center
+          )
+        }
+      }
+    } else {
+      LazyColumn(
+        modifier = Modifier
+          .fillMaxWidth()
+          .weight(1f),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(vertical = 4.dp)
+      ) {
+        items(logs, key = { it.id }) { log ->
+          WorkLogCard(
+            log = log,
+            onDelete = { onDeleteLog(log) },
+            onEdit = { onEditLog(log) }
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+fun PlantPhotosTabContent(
+  photos: List<PlantPhoto>,
+  onAddPhoto: () -> Unit,
+  onSetAsProfile: (PlantPhoto) -> Unit,
+  onEditPhoto: (PlantPhoto) -> Unit,
+  onDeletePhoto: (PlantPhoto) -> Unit
+) {
+  Column(
+    modifier = Modifier
+      .fillMaxSize()
+      .padding(16.dp)
+  ) {
+    Row(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically
+    ) {
+      Text(
+        text = stringResource(id = R.string.title_bonsai_photos).uppercase(Locale.getDefault()),
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        color = SoftGray,
+        letterSpacing = 1.sp
+      )
+
+      Button(
+        onClick = onAddPhoto,
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = PolishPrimary),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+      ) {
+        Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(14.dp))
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(stringResource(id = R.string.btn_add_photo), fontSize = 11.sp)
+      }
+    }
+
+    Spacer(modifier = Modifier.height(10.dp))
+
+    if (photos.isEmpty()) {
+      Box(
+        modifier = Modifier
+          .fillMaxWidth()
+          .weight(1f),
+        contentAlignment = Alignment.Center
+      ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+          Icon(
+            imageVector = Icons.Default.PhotoLibrary,
+            contentDescription = null,
+            tint = SoftGray.copy(alpha = 0.4f),
+            modifier = Modifier.size(48.dp)
+          )
+          Spacer(modifier = Modifier.height(8.dp))
+          Text(
+            text = stringResource(id = R.string.empty_photos_desc),
+            fontSize = 13.sp,
+            color = SoftGray,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 16.dp)
+          )
+        }
+      }
+    } else {
+      LazyColumn(
+        modifier = Modifier
+          .fillMaxWidth()
+          .weight(1f),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(vertical = 4.dp)
+      ) {
+        items(photos, key = { it.id }) { photo ->
+          val formattedDate = remember(photo.addedDate) {
+            SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(photo.addedDate))
+          }
+          Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+          ) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+              Box(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .height(180.dp)
+              ) {
+                AsyncImage(
+                  model = photo.imageUri,
+                  contentDescription = "Bonsai Photo",
+                  modifier = Modifier.fillMaxSize(),
+                  contentScale = androidx.compose.ui.layout.ContentScale.Crop
+                )
+
+                Box(
+                  modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(8.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color.Black.copy(alpha = 0.65f))
+                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                ) {
+                  Text(
+                    text = formattedDate,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                  )
+                }
+
+                Row(
+                  modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(6.dp),
+                  horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                  IconButton(
+                    onClick = { onEditPhoto(photo) },
+                    modifier = Modifier
+                      .background(Color.Black.copy(alpha = 0.65f), CircleShape)
+                      .size(32.dp)
+                  ) {
+                    Icon(
+                      imageVector = Icons.Default.Edit,
+                      contentDescription = stringResource(id = R.string.edit_photo_title),
+                      tint = Color.White,
+                      modifier = Modifier.size(16.dp)
+                    )
+                  }
+
+                  IconButton(
+                    onClick = { onDeletePhoto(photo) },
+                    modifier = Modifier
+                      .background(Color.Black.copy(alpha = 0.65f), CircleShape)
+                      .size(32.dp)
+                  ) {
+                    Icon(
+                      imageVector = Icons.Default.Delete,
+                      contentDescription = stringResource(id = R.string.accessibility_delete_photo),
+                      tint = MaterialTheme.colorScheme.error,
+                      modifier = Modifier.size(16.dp)
+                    )
+                  }
+                }
+              }
+
+              if (photo.notes.isNotEmpty()) {
+                Text(
+                  text = photo.notes,
+                  fontSize = 13.sp,
+                  color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+                  modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                )
+              }
+
+              TextButton(
+                onClick = { onSetAsProfile(photo) },
+                modifier = Modifier
+                  .align(Alignment.End)
+                  .padding(end = 8.dp, bottom = 4.dp),
+                colors = ButtonDefaults.textButtonColors(contentColor = PolishPrimary)
+              ) {
+                Icon(Icons.Default.Star, contentDescription = null, modifier = Modifier.size(14.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(stringResource(id = R.string.set_as_profile_photo), fontSize = 12.sp, fontWeight = FontWeight.Bold)
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+fun EditPlantDialog(
+  plant: Plant,
+  onDismiss: () -> Unit,
+  onConfirm: (Plant) -> Unit
+) {
+  var name by remember { mutableStateOf(plant.name) }
+  var type by remember { mutableStateOf(plant.type) }
+  var location by remember { mutableStateOf(plant.location) }
+  var emoji by remember { mutableStateOf(plant.emoji) }
+  var notes by remember { mutableStateOf(plant.notes) }
+  var acquiredDate by remember { mutableLongStateOf(plant.acquiredDate) }
+
+  val context = LocalContext.current
+  val calendar = remember { Calendar.getInstance().apply { timeInMillis = acquiredDate } }
+  val datePickerDialog = remember {
+    android.app.DatePickerDialog(
+      context,
+      { _, year, month, dayOfMonth ->
+        val cal = Calendar.getInstance().apply {
+          set(Calendar.YEAR, year)
+          set(Calendar.MONTH, month)
+          set(Calendar.DAY_OF_MONTH, dayOfMonth)
+        }
+        acquiredDate = cal.timeInMillis
+      },
+      calendar.get(Calendar.YEAR),
+      calendar.get(Calendar.MONTH),
+      calendar.get(Calendar.DAY_OF_MONTH)
+    )
+  }
+
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(id = R.string.edit_plant_title)) },
+    text = {
+      Column(
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier
+          .fillMaxWidth()
+          .verticalScroll(rememberScrollState())
+      ) {
+        OutlinedTextField(
+          value = name,
+          onValueChange = { name = it },
+          label = { Text(stringResource(id = R.string.plant_name_label)) },
+          modifier = Modifier.fillMaxWidth()
+        )
+
+        OutlinedTextField(
+          value = type,
+          onValueChange = { type = it },
+          label = { Text(stringResource(id = R.string.plant_species_label)) },
+          modifier = Modifier.fillMaxWidth()
+        )
+
+        OutlinedTextField(
+          value = location,
+          onValueChange = { location = it },
+          label = { Text(stringResource(id = R.string.plant_location_label)) },
+          modifier = Modifier.fillMaxWidth()
+        )
+
+        OutlinedTextField(
+          value = emoji,
+          onValueChange = { emoji = it },
+          label = { Text(stringResource(id = R.string.plant_emoji_label)) },
+          modifier = Modifier.fillMaxWidth()
+        )
+
+        OutlinedButton(
+          onClick = { datePickerDialog.show() },
+          modifier = Modifier.fillMaxWidth()
+        ) {
+          val dateStr = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(acquiredDate))
+          Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
+          Spacer(modifier = Modifier.width(8.dp))
+          Text(stringResource(id = R.string.plant_acquired_date_format, dateStr))
+        }
+
+        OutlinedTextField(
+          value = notes,
+          onValueChange = { notes = it },
+          label = { Text(stringResource(id = R.string.plant_notes_label)) },
+          modifier = Modifier.fillMaxWidth(),
+          minLines = 2
+        )
+      }
+    },
+    confirmButton = {
+      Button(
+        onClick = {
+          if (name.isNotBlank()) {
+            onConfirm(
+              plant.copy(
+                name = name.trim(),
+                type = type.trim(),
+                location = location.trim(),
+                emoji = emoji.ifBlank { "🪴" },
+                acquiredDate = acquiredDate,
+                notes = notes.trim()
+              )
+            )
+          }
+        },
+        enabled = name.isNotBlank()
+      ) {
+        Text(stringResource(id = R.string.btn_save))
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onDismiss) {
+        Text(stringResource(id = R.string.btn_cancel))
+      }
+    },
+    shape = RoundedCornerShape(24.dp)
+  )
+}
+
+@Composable
+fun EditWorkLogDialog(
+  log: PlantWorkLog,
+  onDismiss: () -> Unit,
+  onConfirm: (PlantWorkLog) -> Unit
+) {
+  var selectedTaskType by remember { mutableStateOf(log.taskType) }
+  var rating by remember { mutableIntStateOf(log.rating) }
+  var notes by remember { mutableStateOf(log.notes) }
+  var workDate by remember { mutableLongStateOf(log.workDate) }
+
+  val taskOptions = listOf("Riego 💧", "Abonado 🧪", "Poda ✂️", "Transplante 🪴", "Limpieza 🧼", "Otro 📝")
+
+  val context = LocalContext.current
+  val calendar = remember { Calendar.getInstance().apply { timeInMillis = workDate } }
+  val datePickerDialog = remember {
+    android.app.DatePickerDialog(
+      context,
+      { _, year, month, dayOfMonth ->
+        val cal = Calendar.getInstance().apply {
+          set(Calendar.YEAR, year)
+          set(Calendar.MONTH, month)
+          set(Calendar.DAY_OF_MONTH, dayOfMonth)
+        }
+        workDate = cal.timeInMillis
+      },
+      calendar.get(Calendar.YEAR),
+      calendar.get(Calendar.MONTH),
+      calendar.get(Calendar.DAY_OF_MONTH)
+    )
+  }
+
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(id = R.string.edit_log_title)) },
+    text = {
+      Column(
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier
+          .fillMaxWidth()
+          .verticalScroll(rememberScrollState())
+      ) {
+        Text(
+          text = stringResource(id = R.string.dialog_add_log_type_label),
+          fontSize = 12.sp,
+          fontWeight = FontWeight.Bold,
+          color = SoftGray
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+          taskOptions.chunked(2).forEach { rowTasks ->
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+              rowTasks.forEach { task ->
+                val isSelected = selectedTaskType == task
+                FilterChip(
+                  selected = isSelected,
+                  onClick = { selectedTaskType = task },
+                  label = { Text(task, fontSize = 12.sp) },
+                  modifier = Modifier.weight(1f)
+                )
+              }
+            }
+          }
+        }
+
+        OutlinedButton(
+          onClick = { datePickerDialog.show() },
+          modifier = Modifier.fillMaxWidth()
+        ) {
+          val dateStr = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(workDate))
+          Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
+          Spacer(modifier = Modifier.width(8.dp))
+          Text(dateStr)
+        }
+
+        Text(
+          text = stringResource(id = R.string.dialog_add_log_health_label),
+          fontSize = 12.sp,
+          fontWeight = FontWeight.Bold,
+          color = SoftGray
+        )
+
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.Center
+        ) {
+          repeat(5) { index ->
+            val starIndex = index + 1
+            IconButton(onClick = { rating = starIndex }) {
+              Icon(
+                imageVector = if (starIndex <= rating) Icons.Filled.Star else Icons.Outlined.Star,
+                contentDescription = null,
+                tint = if (starIndex <= rating) PolishTerracotta else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
+                modifier = Modifier.size(28.dp)
+              )
+            }
+          }
+        }
+
+        OutlinedTextField(
+          value = notes,
+          onValueChange = { notes = it },
+          label = { Text(stringResource(id = R.string.dialog_add_log_notes_label)) },
+          modifier = Modifier.fillMaxWidth(),
+          minLines = 2
+        )
+      }
+    },
+    confirmButton = {
+      Button(
+        onClick = {
+          onConfirm(
+            log.copy(
+              taskType = selectedTaskType,
+              rating = rating,
+              notes = notes.trim(),
+              workDate = workDate
+            )
+          )
+        }
+      ) {
+        Text(stringResource(id = R.string.btn_save))
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onDismiss) {
+        Text(stringResource(id = R.string.btn_cancel))
+      }
+    },
+    shape = RoundedCornerShape(24.dp)
+  )
+}
+
+@Composable
+fun EditPhotoDialog(
+  photo: PlantPhoto,
+  onDismiss: () -> Unit,
+  onConfirm: (PlantPhoto) -> Unit
+) {
+  var notes by remember { mutableStateOf(photo.notes) }
+  var imageUri by remember { mutableStateOf(photo.imageUri) }
+
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(id = R.string.edit_photo_title)) },
+    text = {
+      Column(
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        modifier = Modifier.fillMaxWidth()
+      ) {
+        Box(
+          modifier = Modifier
+            .fillMaxWidth()
+            .height(140.dp)
+            .clip(RoundedCornerShape(12.dp))
+        ) {
+          AsyncImage(
+            model = imageUri,
+            contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+          )
+        }
+
+        OutlinedTextField(
+          value = notes,
+          onValueChange = { notes = it },
+          label = { Text(stringResource(id = R.string.dialog_add_photo_notes_label)) },
+          modifier = Modifier.fillMaxWidth(),
+          minLines = 2
+        )
+      }
+    },
+    confirmButton = {
+      Button(
+        onClick = {
+          onConfirm(
+            photo.copy(
+              imageUri = imageUri,
+              notes = notes.trim()
+            )
+          )
+        }
+      ) {
+        Text(stringResource(id = R.string.btn_save))
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onDismiss) {
+        Text(stringResource(id = R.string.btn_cancel))
+      }
+    },
+    shape = RoundedCornerShape(24.dp)
+  )
+}
+
+@Composable
+fun ChangeProfilePhotoDialog(
+  plant: Plant,
+  evolutionPhotos: List<PlantPhoto>,
+  onDismiss: () -> Unit,
+  onSelectUri: (String?) -> Unit
+) {
+  var customUriInput by remember { mutableStateOf("") }
+
+  AlertDialog(
+    onDismissRequest = onDismiss,
+    title = { Text(stringResource(id = R.string.change_profile_photo)) },
+    text = {
+      Column(
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+          .fillMaxWidth()
+          .verticalScroll(rememberScrollState())
+      ) {
+        if (evolutionPhotos.isNotEmpty()) {
+          Text(
+            text = "Seleccionar de tus fotos de evolución:",
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            color = SoftGray
+          )
+
+          LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth()
+          ) {
+            items(evolutionPhotos, key = { it.id }) { photo ->
+              Box(
+                modifier = Modifier
+                  .size(70.dp)
+                  .clip(RoundedCornerShape(12.dp))
+                  .border(
+                    width = if (plant.profileImageUri == photo.imageUri) 3.dp else 1.dp,
+                    color = if (plant.profileImageUri == photo.imageUri) PolishPrimary else Color.Transparent,
+                    shape = RoundedCornerShape(12.dp)
+                  )
+                  .clickable { onSelectUri(photo.imageUri) }
+              ) {
+                AsyncImage(
+                  model = photo.imageUri,
+                  contentDescription = null,
+                  contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                  modifier = Modifier.fillMaxSize()
+                )
+              }
+            }
+          }
+
+          HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+        }
+
+        Text(
+          text = "O ingresa una URL / ruta de imagen:",
+          fontSize = 12.sp,
+          fontWeight = FontWeight.Bold,
+          color = SoftGray
+        )
+
+        OutlinedTextField(
+          value = customUriInput,
+          onValueChange = { customUriInput = it },
+          placeholder = { Text("https://... o file://...") },
+          modifier = Modifier.fillMaxWidth()
+        )
+
+        if (customUriInput.isNotBlank()) {
+          Button(
+            onClick = { onSelectUri(customUriInput.trim()) },
+            modifier = Modifier.fillMaxWidth()
+          ) {
+            Text("Asignar esta imagen")
+          }
+        }
+
+        if (plant.profileImageUri != null) {
+          HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
+
+          OutlinedButton(
+            onClick = { onSelectUri(null) },
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+            modifier = Modifier.fillMaxWidth()
+          ) {
+            Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            Text("Quitar foto de perfil actual")
+          }
+        }
+      }
+    },
+    confirmButton = {
+      TextButton(onClick = onDismiss) {
+        Text(stringResource(id = R.string.btn_cancel))
+      }
+    },
+    shape = RoundedCornerShape(24.dp)
+  )
 }

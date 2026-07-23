@@ -14,6 +14,10 @@ class PlantRepository(private val plantDao: PlantDao) {
         return plantDao.insertPlant(plant)
     }
 
+    suspend fun updatePlant(plant: Plant) {
+        plantDao.updatePlant(plant)
+    }
+
     suspend fun deletePlant(id: Int) {
         // Cascade delete work logs and photos
         plantDao.deleteWorkLogsByPlant(id)
@@ -23,6 +27,10 @@ class PlantRepository(private val plantDao: PlantDao) {
 
     suspend fun insertWorkLog(log: PlantWorkLog): Long {
         return plantDao.insertWorkLog(log)
+    }
+
+    suspend fun updateWorkLog(log: PlantWorkLog) {
+        plantDao.updateWorkLog(log)
     }
 
     suspend fun deleteWorkLog(id: Int) {
@@ -35,6 +43,10 @@ class PlantRepository(private val plantDao: PlantDao) {
 
     suspend fun insertPlantPhoto(photo: PlantPhoto): Long {
         return plantDao.insertPlantPhoto(photo)
+    }
+
+    suspend fun updatePlantPhoto(photo: PlantPhoto) {
+        plantDao.updatePlantPhoto(photo)
     }
 
     suspend fun deletePlantPhoto(id: Int) {
