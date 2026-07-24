@@ -906,50 +906,84 @@ fun SettingsScreen(
             Triple(AppLanguage.ITALIAN, stringResource(id = R.string.lang_option_it), "🇮🇹")
           )
 
-          Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            langOptions.chunked(3).forEach { rowLangs ->
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-              ) {
-                rowLangs.forEach { (lang, label, flag) ->
-                  val isSelected = currentLanguage == lang
+          var langDropdownExpanded by remember { mutableStateOf(false) }
+          val selectedOption = langOptions.find { it.first == currentLanguage } ?: langOptions.first()
 
-                  Surface(
-                    onClick = { viewModel.setAppLanguage(lang) },
-                    shape = RoundedCornerShape(12.dp),
-                    color = if (isSelected) PolishPrimary else MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(
-                      width = 1.dp,
-                      color = if (isSelected) PolishPrimary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
-                    ),
-                    modifier = Modifier
-                      .weight(1f)
-                      .testTag("lang_option_${lang.name.lowercase()}")
-                  ) {
-                    Row(
-                      modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
-                      horizontalArrangement = Arrangement.Center,
-                      verticalAlignment = Alignment.CenterVertically
-                    ) {
-                      Text(flag, fontSize = 14.sp)
-                      Spacer(modifier = Modifier.width(4.dp))
+          Box(
+            modifier = Modifier
+              .fillMaxWidth()
+              .testTag("language_dropdown")
+          ) {
+            Surface(
+              onClick = { langDropdownExpanded = true },
+              shape = RoundedCornerShape(12.dp),
+              color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
+              modifier = Modifier.fillMaxWidth()
+            ) {
+              Row(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .padding(horizontal = 16.dp, vertical = 12.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+              ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                  Text(selectedOption.third, fontSize = 18.sp)
+                  Spacer(modifier = Modifier.width(10.dp))
+                  Text(
+                    text = selectedOption.second,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurface
+                  )
+                }
+                Icon(
+                  imageVector = if (langDropdownExpanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
+                  contentDescription = null,
+                  tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+              }
+            }
+
+            DropdownMenu(
+              expanded = langDropdownExpanded,
+              onDismissRequest = { langDropdownExpanded = false },
+              modifier = Modifier
+                .fillMaxWidth(0.85f)
+                .background(MaterialTheme.colorScheme.surface)
+            ) {
+              langOptions.forEach { (lang, label, flag) ->
+                val isSelected = currentLanguage == lang
+                DropdownMenuItem(
+                  text = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                      Text(flag, fontSize = 18.sp)
+                      Spacer(modifier = Modifier.width(12.dp))
                       Text(
                         text = label,
-                        fontSize = 12.sp,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        fontSize = 14.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                        color = if (isSelected) PolishPrimary else MaterialTheme.colorScheme.onSurface
                       )
                     }
-                  }
-                }
-                if (rowLangs.size < 3) {
-                  repeat(3 - rowLangs.size) {
-                    Spacer(modifier = Modifier.weight(1f))
-                  }
-                }
+                  },
+                  onClick = {
+                    viewModel.setAppLanguage(lang)
+                    langDropdownExpanded = false
+                  },
+                  modifier = Modifier.testTag("lang_option_${lang.name.lowercase()}"),
+                  trailingIcon = if (isSelected) {
+                    {
+                      Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = null,
+                        tint = PolishPrimary,
+                        modifier = Modifier.size(18.dp)
+                      )
+                    }
+                  } else null
+                )
               }
             }
           }
