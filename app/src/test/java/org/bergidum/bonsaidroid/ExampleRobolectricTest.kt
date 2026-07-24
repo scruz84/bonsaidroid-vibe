@@ -1,6 +1,8 @@
 package org.bergidum.bonsaidroid
 
 import org.bergidum.bonsaidroid.R
+import org.bergidum.bonsaidroid.data.getDisplayName
+import org.bergidum.bonsaidroid.data.getDisplayNameWithEmoji
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
@@ -10,19 +12,44 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [36], qualifiers = "es")
+@Config(sdk = [34])
 class ExampleRobolectricTest {
+
+  private fun getSpanishContext(): Context {
+    val base = ApplicationProvider.getApplicationContext<Context>()
+    return org.bergidum.bonsaidroid.data.getLocalizedContext(base, org.bergidum.bonsaidroid.ui.AppLanguage.SPANISH)
+  }
 
   @Test
   fun `read string from context`() {
-    val context = ApplicationProvider.getApplicationContext<Context>()
+    val context = getSpanishContext()
     val appName = context.getString(R.string.app_name)
     assertEquals("Trabajos de Plantas", appName)
   }
 
   @Test
+  fun `verify work task type display names and emojis`() {
+    val context = getSpanishContext()
+    
+    val watering = org.bergidum.bonsaidroid.data.WorkTaskType.WATERING
+    assertEquals("Riego", watering.getDisplayName(context))
+    assertEquals("Riego 💧", watering.getDisplayNameWithEmoji(context))
+
+    val fertilizing = org.bergidum.bonsaidroid.data.WorkTaskType.FERTILIZING
+    assertEquals("Abonado", fertilizing.getDisplayName(context))
+    assertEquals("Abonado 🧪", fertilizing.getDisplayNameWithEmoji(context))
+
+    val pruning = org.bergidum.bonsaidroid.data.WorkTaskType.PRUNING
+    assertEquals("Poda", pruning.getDisplayName(context))
+    assertEquals("Poda ✂️", pruning.getDisplayNameWithEmoji(context))
+
+    val fromWateringString = org.bergidum.bonsaidroid.data.WorkTaskType.fromString("Riego 💧")
+    assertEquals(org.bergidum.bonsaidroid.data.WorkTaskType.WATERING, fromWateringString)
+  }
+
+  @Test
   fun `verify deletion confirmation string resources`() {
-    val context = ApplicationProvider.getApplicationContext<Context>()
+    val context = getSpanishContext()
     
     val deletePlantTitle = context.getString(R.string.dialog_delete_plant_title)
     assertEquals("¿Eliminar planta?", deletePlantTitle)
@@ -48,7 +75,7 @@ class ExampleRobolectricTest {
 
   @Test
   fun `verify theme string resources`() {
-    val context = ApplicationProvider.getApplicationContext<Context>()
+    val context = getSpanishContext()
     
     val themeSection = context.getString(R.string.settings_section_theme)
     assertEquals("Apariencia y Tema", themeSection)
@@ -77,7 +104,7 @@ class ExampleRobolectricTest {
 
   @Test
   fun `verify help progress string resources`() {
-    val context = ApplicationProvider.getApplicationContext<Context>()
+    val context = getSpanishContext()
     
     val helpTitle = context.getString(R.string.help_progress_percentage_title)
     assertEquals("¿Qué significa este porcentaje?", helpTitle)
@@ -87,5 +114,22 @@ class ExampleRobolectricTest {
 
     val btnUnderstood = context.getString(R.string.btn_understood)
     assertEquals("Entendido", btnUnderstood)
+  }
+
+  @Test
+  fun `verify translations across languages`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+
+    val enContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.ENGLISH)
+    assertEquals("Appearance & Theme", enContext.getString(R.string.settings_section_theme))
+    assertEquals("Watering", enContext.getString(R.string.task_type_watering))
+
+    val frContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.FRENCH)
+    assertEquals("Apparence et Thème", frContext.getString(R.string.settings_section_theme))
+    assertEquals("Arrosage", frContext.getString(R.string.task_type_watering))
+
+    val itContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.ITALIAN)
+    assertEquals("Aspetto e Tema", itContext.getString(R.string.settings_section_theme))
+    assertEquals("Annaffiatura", itContext.getString(R.string.task_type_watering))
   }
 }

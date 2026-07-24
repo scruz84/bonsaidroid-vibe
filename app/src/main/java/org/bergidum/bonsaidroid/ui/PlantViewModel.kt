@@ -22,6 +22,14 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.bergidum.bonsaidroid.ui.theme.ThemeMode
 
+enum class AppLanguage(val code: String) {
+    SYSTEM(""),
+    SPANISH("es"),
+    ENGLISH("en"),
+    FRENCH("fr"),
+    ITALIAN("it")
+}
+
 class PlantViewModel(application: Application) : AndroidViewModel(application) {
     private val repository: PlantRepository
     private val prefs = application.getSharedPreferences("bonsaidroid_settings", Context.MODE_PRIVATE)
@@ -44,6 +52,23 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
     fun setThemeMode(mode: ThemeMode) {
         themeMode.value = mode
         prefs.edit().putString("key_theme_mode", mode.name).apply()
+    }
+
+    // App Language State
+    val appLanguage = MutableStateFlow(getSavedAppLanguage())
+
+    private fun getSavedAppLanguage(): AppLanguage {
+        val saved = prefs.getString("key_app_language", AppLanguage.SYSTEM.name)
+        return try {
+            AppLanguage.valueOf(saved ?: AppLanguage.SYSTEM.name)
+        } catch (e: Exception) {
+            AppLanguage.SYSTEM
+        }
+    }
+
+    fun setAppLanguage(language: AppLanguage) {
+        appLanguage.value = language
+        prefs.edit().putString("key_app_language", language.name).apply()
     }
 
     // Search and filter queries
@@ -80,7 +105,8 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
                     log.plantName.contains(query, ignoreCase = true) ||
                     log.notes.contains(query, ignoreCase = true) ||
                     log.taskType.contains(query, ignoreCase = true)
-            val matchesTask = task == null || log.taskType == task
+            val matchesTask = task == null || log.taskType == task ||
+                    org.bergidum.bonsaidroid.data.WorkTaskType.fromString(log.taskType) == org.bergidum.bonsaidroid.data.WorkTaskType.fromString(task)
             val matchesPlant = plantId == null || log.plantId == plantId
             matchesQuery && matchesTask && matchesPlant
         }

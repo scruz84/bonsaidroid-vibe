@@ -3,11 +3,18 @@ package org.bergidum.bonsaidroid
 import org.bergidum.bonsaidroid.R
 import android.os.Bundle
 import android.widget.Toast
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.ActivityOptionsCompat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -47,6 +54,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import org.bergidum.bonsaidroid.data.Plant
 import org.bergidum.bonsaidroid.data.PlantPhoto
 import org.bergidum.bonsaidroid.data.PlantWorkLog
+import org.bergidum.bonsaidroid.data.WorkTaskType
+import org.bergidum.bonsaidroid.data.getDisplayName
+import org.bergidum.bonsaidroid.data.getDisplayNameWithEmoji
+import org.bergidum.bonsaidroid.data.getLocalizedContext
+import org.bergidum.bonsaidroid.ui.AppLanguage
 import org.bergidum.bonsaidroid.ui.PlantViewModel
 import org.bergidum.bonsaidroid.ui.theme.MyApplicationTheme
 import org.bergidum.bonsaidroid.ui.theme.ThemeMode
@@ -61,6 +73,41 @@ import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
+fun findActivityResultRegistryOwner(context: Context): ActivityResultRegistryOwner? {
+  var c = context
+  while (c is ContextWrapper) {
+    if (c is ActivityResultRegistryOwner) return c
+    c = c.baseContext
+  }
+  return null
+}
+
+@Composable
+fun EnsureActivityResultRegistryOwner(content: @Composable () -> Unit) {
+  val currentOwner = LocalActivityResultRegistryOwner.current
+  if (currentOwner != null) {
+    content()
+  } else {
+    val context = LocalContext.current
+    val owner = remember(context) {
+      findActivityResultRegistryOwner(context) ?: object : ActivityResultRegistryOwner {
+        override val activityResultRegistry = object : ActivityResultRegistry() {
+          override fun <I : Any?, O : Any?> onLaunch(
+            requestCode: Int,
+            contract: ActivityResultContract<I, O>,
+            input: I,
+            options: ActivityOptionsCompat?
+          ) {}
+        }
+      }
+    }
+    CompositionLocalProvider(
+      LocalActivityResultRegistryOwner provides owner,
+      content = content
+    )
+  }
+}
+
 class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -68,17 +115,32 @@ class MainActivity : ComponentActivity() {
     setContent {
       val viewModel: PlantViewModel = viewModel()
       val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+      val appLanguage by viewModel.appLanguage.collectAsStateWithLifecycle()
+      val context = LocalContext.current
 
-      MyApplicationTheme(themeMode = themeMode) {
-        Scaffold(
-          modifier = Modifier.fillMaxSize()
-        ) { innerPadding ->
-          PlantAppScreen(
-            viewModel = viewModel,
-            modifier = Modifier
-              .fillMaxSize()
-              .padding(innerPadding)
-          )
+      val localizedContext = remember(appLanguage, context) {
+        getLocalizedContext(context, appLanguage)
+      }
+
+      val activityResultRegistryOwner = remember(context) {
+        findActivityResultRegistryOwner(context) ?: (this@MainActivity as ActivityResultRegistryOwner)
+      }
+
+      CompositionLocalProvider(
+        LocalContext provides localizedContext,
+        LocalActivityResultRegistryOwner provides activityResultRegistryOwner
+      ) {
+        MyApplicationTheme(themeMode = themeMode) {
+          Scaffold(
+            modifier = Modifier.fillMaxSize()
+          ) { innerPadding ->
+            PlantAppScreen(
+              viewModel = viewModel,
+              modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding)
+            )
+          }
         }
       }
     }
@@ -87,6 +149,19 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun PlantAppScreen(
+  modifier: Modifier = Modifier,
+  viewModel: PlantViewModel = viewModel()
+) {
+  EnsureActivityResultRegistryOwner {
+    PlantAppScreenContent(
+      modifier = modifier,
+      viewModel = viewModel
+    )
+  }
+}
+
+@Composable
+private fun PlantAppScreenContent(
   modifier: Modifier = Modifier,
   viewModel: PlantViewModel = viewModel()
 ) {
@@ -366,12 +441,15 @@ fun PlantAppScreen(
                 )
               }
 
-              val tasks = listOf("Riego 💧", "Abonado 🧪", "Poda ✂️", "Transplante 🪴", "Limpieza 🧼", "Otro 📝")
-              items(tasks) { task ->
+              items(WorkTaskType.entries) { taskEnum ->
+                val taskLabel = taskEnum.getDisplayNameWithEmoji()
+                val isSelected = filterTaskType == taskEnum.key || filterTaskType == taskLabel
                 CustomChip(
-                  selected = filterTaskType == task,
-                  onClick = { viewModel.filterTaskType.value = task },
-                  label = task
+                  selected = isSelected,
+                  onClick = {
+                    viewModel.filterTaskType.value = if (isSelected) null else taskEnum.key
+                  },
+                  label = taskLabel
                 )
               }
             }
@@ -752,6 +830,133 @@ fun SettingsScreen(
     contentPadding = PaddingValues(16.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp)
   ) {
+    // ---------------- LANGUAGE SECTION ----------------
+    item {
+      Text(
+        text = stringResource(id = R.string.settings_section_language).uppercase(Locale.getDefault()),
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        color = SoftGray,
+        letterSpacing = 1.sp,
+        modifier = Modifier.padding(bottom = 8.dp)
+      )
+    }
+
+    item {
+      val currentLanguage by viewModel.appLanguage.collectAsStateWithLifecycle()
+
+      Card(
+        modifier = Modifier
+          .fillMaxWidth()
+          .border(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+            shape = RoundedCornerShape(20.dp)
+          ),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+      ) {
+        Column(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp)
+        ) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically
+          ) {
+            Box(
+              modifier = Modifier
+                .size(44.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .background(PolishPrimary.copy(alpha = 0.12f)),
+              contentAlignment = Alignment.Center
+            ) {
+              Icon(
+                imageVector = Icons.Default.Language,
+                contentDescription = null,
+                tint = PolishPrimary,
+                modifier = Modifier.size(24.dp)
+              )
+            }
+
+            Spacer(modifier = Modifier.width(16.dp))
+
+            Column {
+              Text(
+                text = stringResource(id = R.string.settings_language_title),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+              )
+              Text(
+                text = stringResource(id = R.string.settings_language_desc),
+                fontSize = 12.sp,
+                color = SoftGray
+              )
+            }
+          }
+
+          Spacer(modifier = Modifier.height(16.dp))
+
+          val langOptions = listOf(
+            Triple(AppLanguage.SYSTEM, stringResource(id = R.string.lang_option_system), "🌐"),
+            Triple(AppLanguage.SPANISH, stringResource(id = R.string.lang_option_es), "🇪🇸"),
+            Triple(AppLanguage.ENGLISH, stringResource(id = R.string.lang_option_en), "🇬🇧"),
+            Triple(AppLanguage.FRENCH, stringResource(id = R.string.lang_option_fr), "🇫🇷"),
+            Triple(AppLanguage.ITALIAN, stringResource(id = R.string.lang_option_it), "🇮🇹")
+          )
+
+          Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            langOptions.chunked(3).forEach { rowLangs ->
+              Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+              ) {
+                rowLangs.forEach { (lang, label, flag) ->
+                  val isSelected = currentLanguage == lang
+
+                  Surface(
+                    onClick = { viewModel.setAppLanguage(lang) },
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (isSelected) PolishPrimary else MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(
+                      width = 1.dp,
+                      color = if (isSelected) PolishPrimary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                    ),
+                    modifier = Modifier
+                      .weight(1f)
+                      .testTag("lang_option_${lang.name.lowercase()}")
+                  ) {
+                    Row(
+                      modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
+                      horizontalArrangement = Arrangement.Center,
+                      verticalAlignment = Alignment.CenterVertically
+                    ) {
+                      Text(flag, fontSize = 14.sp)
+                      Spacer(modifier = Modifier.width(4.dp))
+                      Text(
+                        text = label,
+                        fontSize = 12.sp,
+                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                        color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                      )
+                    }
+                  }
+                }
+                if (rowLangs.size < 3) {
+                  repeat(3 - rowLangs.size) {
+                    Spacer(modifier = Modifier.weight(1f))
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
     // ---------------- THEME SECTION ----------------
     item {
       Text(
@@ -1363,17 +1568,8 @@ fun WorkLogCard(
   onDelete: () -> Unit,
   onEdit: (() -> Unit)? = null
 ) {
-  // Refined organic category colors
-  val iconInfo = remember(log.taskType) {
-    when {
-      log.taskType.contains("Riego") -> Pair("💧", Color(0xFF3A6931))
-      log.taskType.contains("Abonado") -> Pair("🧪", Color(0xFFC85A32))
-      log.taskType.contains("Poda") -> Pair("✂️", Color(0xFFD97706))
-      log.taskType.contains("Transplante") -> Pair("🪴", Color(0xFF8B5A2B))
-      log.taskType.contains("Limpieza") -> Pair("🧼", Color(0xFF06B6D4))
-      else -> Pair("📝", Color(0xFF5E8C71))
-    }
-  }
+  val taskEnum = remember(log.taskType) { WorkTaskType.fromString(log.taskType) }
+  val taskDisplayName = taskEnum.getDisplayNameWithEmoji()
 
   Card(
     modifier = Modifier
@@ -1401,10 +1597,10 @@ fun WorkLogCard(
         modifier = Modifier
           .size(44.dp)
           .clip(RoundedCornerShape(12.dp))
-          .background(iconInfo.second.copy(alpha = 0.15f)),
+          .background(taskEnum.color.copy(alpha = 0.15f)),
         contentAlignment = Alignment.Center
       ) {
-        Text(iconInfo.first, fontSize = 22.sp)
+        Text(taskEnum.emoji, fontSize = 22.sp)
       }
 
       Spacer(modifier = Modifier.width(12.dp))
@@ -1460,13 +1656,13 @@ fun WorkLogCard(
           modifier = Modifier.fillMaxWidth()
         ) {
           Text(
-            text = log.taskType,
+            text = taskDisplayName,
             fontSize = 11.sp,
-            color = iconInfo.second,
+            color = taskEnum.color,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier
               .clip(RoundedCornerShape(4.dp))
-              .background(iconInfo.second.copy(alpha = 0.08f))
+              .background(taskEnum.color.copy(alpha = 0.08f))
               .padding(horizontal = 6.dp, vertical = 2.dp)
           )
           Spacer(modifier = Modifier.width(8.dp))
@@ -1957,12 +2153,11 @@ fun AddLogDialog(
       else emptySet()
     )
   }
-  var selectedTask by remember { mutableStateOf("Riego 💧") }
+  var selectedTaskEnum by remember { mutableStateOf(WorkTaskType.WATERING) }
   var workDateText by remember { mutableStateOf(SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())) }
   var notes by remember { mutableStateOf("") }
   var rating by remember { mutableIntStateOf(5) } // Star health level
-
-  val tasks = listOf("Riego 💧", "Abonado 🧪", "Poda ✂️", "Transplante 🪴", "Limpieza 🧼", "Otro 📝")
+  val context = LocalContext.current
 
   Dialog(onDismissRequest = onDismiss) {
     Card(
@@ -2096,8 +2291,8 @@ fun AddLogDialog(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             modifier = Modifier.fillMaxWidth()
           ) {
-            items(tasks) { task ->
-              val isSelected = task == selectedTask
+            items(WorkTaskType.entries) { taskEnum ->
+              val isSelected = taskEnum == selectedTaskEnum
               Surface(
                 shape = RoundedCornerShape(12.dp),
                 color = if (isSelected) PolishAccent else Color.Transparent,
@@ -2106,11 +2301,11 @@ fun AddLogDialog(
                   color = if (isSelected) PolishPrimary else Color.LightGray.copy(alpha = 0.5f)
                 ),
                 modifier = Modifier
-                  .clickable { selectedTask = task }
+                  .clickable { selectedTaskEnum = taskEnum }
                   .padding(vertical = 4.dp)
               ) {
                 Text(
-                  text = task,
+                  text = taskEnum.getDisplayNameWithEmoji(),
                   fontSize = 13.sp,
                   fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                   color = if (isSelected) PolishOnAccent else MaterialTheme.colorScheme.onSurface,
@@ -2210,7 +2405,7 @@ fun AddLogDialog(
                 } catch (e: Exception) {
                   System.currentTimeMillis()
                 }
-                onConfirm(selectedPlants, selectedTask, notes, rating, parsedWorkDate)
+                onConfirm(selectedPlants, selectedTaskEnum.getDisplayNameWithEmoji(context), notes, rating, parsedWorkDate)
               }
             },
             enabled = selectedPlantIds.isNotEmpty(),
@@ -2227,6 +2422,19 @@ fun AddLogDialog(
 
 @Composable
 fun AddPhotoDialog(
+  onDismiss: () -> Unit,
+  onConfirm: (String, String) -> Unit
+) {
+  EnsureActivityResultRegistryOwner {
+    AddPhotoDialogContent(
+      onDismiss = onDismiss,
+      onConfirm = onConfirm
+    )
+  }
+}
+
+@Composable
+private fun AddPhotoDialogContent(
   onDismiss: () -> Unit,
   onConfirm: (String, String) -> Unit
 ) {
@@ -2800,6 +3008,7 @@ fun PlantSummaryTabContent(
   onQuickLogForTask: (String) -> Unit
 ) {
   val scrollState = rememberScrollState()
+  val context = LocalContext.current
 
   Column(
     modifier = Modifier
@@ -2957,18 +3166,12 @@ fun PlantSummaryTabContent(
       modifier = Modifier.padding(horizontal = 4.dp)
     )
 
-    val taskCategories = listOf(
-      Pair("Riego 💧", Color(0xFF3A6931)),
-      Pair("Abonado 🧪", Color(0xFFC85A32)),
-      Pair("Poda ✂️", Color(0xFFD97706)),
-      Pair("Transplante 🪴", Color(0xFF8B5A2B)),
-      Pair("Limpieza 🧼", Color(0xFF06B6D4)),
-      Pair("Otro 📝", Color(0xFF5E8C71))
-    )
+    val taskCategories = WorkTaskType.entries
 
-    taskCategories.forEach { (taskType, categoryColor) ->
-      val latestLog = remember(plantLogs, taskType) {
-        plantLogs.filter { it.taskType == taskType }.maxByOrNull { it.workDate }
+    taskCategories.forEach { taskEnum ->
+      val categoryColor = taskEnum.color
+      val latestLog = remember(plantLogs, taskEnum) {
+        plantLogs.filter { WorkTaskType.fromString(it.taskType) == taskEnum }.maxByOrNull { it.workDate }
       }
 
       Card(
@@ -2991,14 +3194,7 @@ fun PlantSummaryTabContent(
             contentAlignment = Alignment.Center
           ) {
             Text(
-              text = when {
-                taskType.contains("Riego") -> "💧"
-                taskType.contains("Abonado") -> "🧪"
-                taskType.contains("Poda") -> "✂️"
-                taskType.contains("Transplante") -> "🪴"
-                taskType.contains("Limpieza") -> "🧼"
-                else -> "📝"
-              },
+              text = taskEnum.emoji,
               fontSize = 20.sp
             )
           }
@@ -3007,7 +3203,7 @@ fun PlantSummaryTabContent(
 
           Column(modifier = Modifier.weight(1f)) {
             Text(
-              text = taskType,
+              text = taskEnum.getDisplayNameWithEmoji(),
               fontSize = 14.sp,
               fontWeight = FontWeight.Bold,
               color = MaterialTheme.colorScheme.onSurface
@@ -3055,14 +3251,14 @@ fun PlantSummaryTabContent(
           }
 
           IconButton(
-            onClick = { onQuickLogForTask(taskType) },
+            onClick = { onQuickLogForTask(taskEnum.getDisplayNameWithEmoji(context)) },
             modifier = Modifier
               .size(32.dp)
               .background(categoryColor.copy(alpha = 0.15f), CircleShape)
           ) {
             Icon(
               imageVector = Icons.Default.Add,
-              contentDescription = "Añadir $taskType",
+              contentDescription = null,
               tint = categoryColor,
               modifier = Modifier.size(18.dp)
             )
@@ -3455,12 +3651,10 @@ fun EditWorkLogDialog(
   onDismiss: () -> Unit,
   onConfirm: (PlantWorkLog) -> Unit
 ) {
-  var selectedTaskType by remember { mutableStateOf(log.taskType) }
+  var selectedTaskEnum by remember(log.taskType) { mutableStateOf(WorkTaskType.fromString(log.taskType)) }
   var rating by remember { mutableIntStateOf(log.rating) }
   var notes by remember { mutableStateOf(log.notes) }
   var workDate by remember { mutableLongStateOf(log.workDate) }
-
-  val taskOptions = listOf("Riego 💧", "Abonado 🧪", "Poda ✂️", "Transplante 🪴", "Limpieza 🧼", "Otro 📝")
 
   val context = LocalContext.current
   val calendar = remember { Calendar.getInstance().apply { timeInMillis = workDate } }
@@ -3499,19 +3693,22 @@ fun EditWorkLogDialog(
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-          taskOptions.chunked(2).forEach { rowTasks ->
+          WorkTaskType.entries.chunked(2).forEach { rowTasks ->
             Row(
               modifier = Modifier.fillMaxWidth(),
               horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-              rowTasks.forEach { task ->
-                val isSelected = selectedTaskType == task
+              rowTasks.forEach { taskEnum ->
+                val isSelected = selectedTaskEnum == taskEnum
                 FilterChip(
                   selected = isSelected,
-                  onClick = { selectedTaskType = task },
-                  label = { Text(task, fontSize = 12.sp) },
+                  onClick = { selectedTaskEnum = taskEnum },
+                  label = { Text(taskEnum.getDisplayNameWithEmoji(), fontSize = 12.sp) },
                   modifier = Modifier.weight(1f)
                 )
+              }
+              if (rowTasks.size < 2) {
+                Spacer(modifier = Modifier.weight(1f))
               }
             }
           }
@@ -3565,7 +3762,7 @@ fun EditWorkLogDialog(
         onClick = {
           onConfirm(
             log.copy(
-              taskType = selectedTaskType,
+              taskType = selectedTaskEnum.getDisplayNameWithEmoji(context),
               rating = rating,
               notes = notes.trim(),
               workDate = workDate

@@ -155,9 +155,49 @@
     <string name="toast_plant_updated">Pianta aggiornata con successo</string>
     <string name="view_details">Vedi dettagli</string>
     <string name="btn_close_details">Chiudi scheda</string>
+    <string name="plant_acquired_date_label">Data di acquisizione</string>
+    <string name="plant_location_label">Posizione</string>
+    <!-- Settings Theme -->
+    <string name="settings_section_theme">Aspetto e Tema</string>
+    <string name="settings_theme_title">Tema dell\'applicazione</string>
+    <string name="settings_theme_desc">Scegli l\'aspetto visivo dell\'applicazione</string>
+    <string name="theme_option_system">Sistema</string>
+    <string name="theme_option_light">Chiaro</string>
+    <string name="theme_option_dark">Scuro</string>
     <!-- Help Progress Percentage Dialog -->
     <string name="help_progress_percentage_title">Cosa significa questa percentuale?</string>
     <string name="help_progress_percentage_desc">Questa percentuale calcola la proporzione di attività di cura e manutenzione registrate con un’ottima valutazione della salute (4 o 5 stelle) sul totale dei lavori nel tuo registro.\n\nServe come indicatore rapido dello stato di salute generale e della qualità delle cure applicate alla tua collezione di piante.</string>
     <string name="btn_understood">Ho capito</string>
     <string name="accessibility_help_progress">Aiuto sulla percentuale di progresso</string>
+
+    <string name="plant_name_label">Nome della pianta</string>
+    <string name="plant_species_label">Specie / Varietà</string>
+    <string name="plant_emoji_label">Icona / Emoji</string>
+    <string name="plant_notes_label">Note</string>
+    <string name="title_work_history">Cronologia dei lavori</string>
+    <string name="btn_register_work">Registra lavoro</string>
+    <string name="empty_history_desc">Nessun lavoro registrato nella cronologia di questa pianta.</string>
+
+    <!-- Task Types -->
+    <string name="task_type_watering">Annaffiatura</string>
+    <string name="task_type_fertilizing">Concimazione</string>
+    <string name="task_type_pruning">Potatura</string>
+    <string name="task_type_pinching">Pinzatura</string>
+    <string name="task_type_wiring">Legatura</string>
+    <string name="task_type_defoliation">Defogliazione</string>
+    <string name="task_type_repotting">Rinvaso</string>
+    <string name="task_type_cleaning">Pulizia</string>
+    <string name="task_type_woodwork">Lavoro sul legno</string>
+    <string name="task_type_spraying">Trattamento &amp; Fumigazione</string>
+    <string name="task_type_other">Altro</string>
+
+    <!-- Language Settings -->
+    <string name="settings_section_language">Lingua</string>
+    <string name="settings_language_title">Lingua dell\'applicazione</string>
+    <string name="settings_language_desc">Scegli la lingua di visualizzazione</string>
+    <string name="lang_option_system">Sistema</string>
+    <string name="lang_option_es">Español</string>
+    <string name="lang_option_en">English</string>
+    <string name="lang_option_fr">Français</string>
+    <string name="lang_option_it">Italiano</string>
 </resources>

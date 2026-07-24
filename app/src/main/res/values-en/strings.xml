@@ -155,9 +155,49 @@
     <string name="toast_plant_updated">Plant updated successfully</string>
     <string name="view_details">View details</string>
     <string name="btn_close_details">Close Sheet</string>
+    <string name="plant_acquired_date_label">Acquisition Date</string>
+    <string name="plant_location_label">Location</string>
+    <!-- Settings Theme -->
+    <string name="settings_section_theme">Appearance &amp; Theme</string>
+    <string name="settings_theme_title">App Theme</string>
+    <string name="settings_theme_desc">Choose application theme appearance</string>
+    <string name="theme_option_system">System</string>
+    <string name="theme_option_light">Light</string>
+    <string name="theme_option_dark">Dark</string>
     <!-- Help Progress Percentage Dialog -->
     <string name="help_progress_percentage_title">What does this percentage mean?</string>
     <string name="help_progress_percentage_desc">This percentage calculates the proportion of care and maintenance tasks logged with an excellent health rating (4 or 5 stars) out of the total work entries in your logbook.\n\nIt serves as a quick indicator of the overall health status and care quality applied to your plant collection.</string>
     <string name="btn_understood">Understood</string>
     <string name="accessibility_help_progress">Help regarding progress percentage</string>
+
+    <string name="plant_name_label">Plant Name</string>
+    <string name="plant_species_label">Species / Variety</string>
+    <string name="plant_emoji_label">Icon / Emoji</string>
+    <string name="plant_notes_label">Notes</string>
+    <string name="title_work_history">Work History</string>
+    <string name="btn_register_work">Log Work</string>
+    <string name="empty_history_desc">No work logged in this plant\'s timeline yet.</string>
+
+    <!-- Task Types -->
+    <string name="task_type_watering">Watering</string>
+    <string name="task_type_fertilizing">Fertilizing</string>
+    <string name="task_type_pruning">Pruning</string>
+    <string name="task_type_pinching">Pinching</string>
+    <string name="task_type_wiring">Wiring</string>
+    <string name="task_type_defoliation">Defoliation</string>
+    <string name="task_type_repotting">Repotting</string>
+    <string name="task_type_cleaning">Cleaning</string>
+    <string name="task_type_woodwork">Deadwood work</string>
+    <string name="task_type_spraying">Spraying &amp; Fumigation</string>
+    <string name="task_type_other">Other</string>
+
+    <!-- Language Settings -->
+    <string name="settings_section_language">Language</string>
+    <string name="settings_language_title">App Language</string>
+    <string name="settings_language_desc">Choose application display language</string>
+    <string name="lang_option_system">System</string>
+    <string name="lang_option_es">Español</string>
+    <string name="lang_option_en">English</string>
+    <string name="lang_option_fr">Français</string>
+    <string name="lang_option_it">Italiano</string>
 </resources>

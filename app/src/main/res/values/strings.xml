@@ -176,4 +176,27 @@
     <string name="title_work_history">Cronología de trabajos</string>
     <string name="btn_register_work">Registrar trabajo</string>
     <string name="empty_history_desc">No hay trabajos registrados en la cronología de esta planta.</string>
+
+    <!-- Task Types -->
+    <string name="task_type_watering">Riego</string>
+    <string name="task_type_fertilizing">Abonado</string>
+    <string name="task_type_pruning">Poda</string>
+    <string name="task_type_pinching">Pinzado</string>
+    <string name="task_type_wiring">Alambrado</string>
+    <string name="task_type_defoliation">Defoliado</string>
+    <string name="task_type_repotting">Transplante</string>
+    <string name="task_type_cleaning">Limpieza</string>
+    <string name="task_type_woodwork">Trabajo en madera</string>
+    <string name="task_type_spraying">Fumigado</string>
+    <string name="task_type_other">Otro</string>
+
+    <!-- Language Settings -->
+    <string name="settings_section_language">Idioma</string>
+    <string name="settings_language_title">Idioma de la aplicación</string>
+    <string name="settings_language_desc">Selecciona el idioma de la interfaz</string>
+    <string name="lang_option_system">Sistema</string>
+    <string name="lang_option_es">Español</string>
+    <string name="lang_option_en">English</string>
+    <string name="lang_option_fr">Français</string>
+    <string name="lang_option_it">Italiano</string>
 </resources>
