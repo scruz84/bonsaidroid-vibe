@@ -3,7 +3,8 @@ package org.bergidum.bonsaidroid.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // Professional Polish organic palette
-val PolishPrimary = Color(0xFF3A6931)      // Active green
+val PolishPrimary = Color(0xFF3A6931)      // Active green (Light theme primary)
+val DarkMonochromeGreen = Color(0xFF81C784) // Soft luminous green (Dark theme primary)
 val PolishSecondary = Color(0xFF5E8C71)    // Secondary/Sage green
 val PolishAccent = Color(0xFFD7E8CD)       // Light green highlight
 val PolishOnAccent = Color(0xFF062100)     // Dark text on highlight

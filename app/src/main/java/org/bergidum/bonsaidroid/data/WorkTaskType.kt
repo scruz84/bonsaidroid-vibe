@@ -2,30 +2,48 @@ package org.bergidum.bonsaidroid.data
 
 import android.content.Context
 import android.content.res.Configuration
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Air
+import androidx.compose.material.icons.filled.Assignment
+import androidx.compose.material.icons.filled.Brush
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.ContentCut
+import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.Park
+import androidx.compose.material.icons.filled.Science
+import androidx.compose.material.icons.filled.WaterDrop
+import androidx.compose.material.icons.filled.Yard
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import org.bergidum.bonsaidroid.R
 import org.bergidum.bonsaidroid.ui.AppLanguage
+import org.bergidum.bonsaidroid.ui.theme.PolishPrimary
 import java.util.Locale
 
 enum class WorkTaskType(
     val key: String,
     val titleRes: Int,
     val emoji: String,
-    val color: Color
+    val icon: ImageVector
 ) {
-    WATERING("WATERING", R.string.task_type_watering, "💧", Color(0xFF3A6931)),
-    FERTILIZING("FERTILIZING", R.string.task_type_fertilizing, "🧪", Color(0xFFC85A32)),
-    PRUNING("PRUNING", R.string.task_type_pruning, "✂️", Color(0xFFD97706)),
-    PINCHING("PINCHING", R.string.task_type_pinching, "🤏", Color(0xFFEAB308)),
-    WIRING("WIRING", R.string.task_type_wiring, "➰", Color(0xFF6366F1)),
-    DEFOLIATION("DEFOLIATION", R.string.task_type_defoliation, "🍃", Color(0xFF10B981)),
-    REPOTTING("REPOTTING", R.string.task_type_repotting, "🪴", Color(0xFF8B5A2B)),
-    CLEANING("CLEANING", R.string.task_type_cleaning, "🧼", Color(0xFF06B6D4)),
-    WOODWORK("WOODWORK", R.string.task_type_woodwork, "🪵", Color(0xFFA16207)),
-    SPRAYING("SPRAYING", R.string.task_type_spraying, "💨", Color(0xFF8B5CF6)),
-    OTHER("OTHER", R.string.task_type_other, "📝", Color(0xFF5E8C71));
+    WATERING("WATERING", R.string.task_type_watering, "💧", Icons.Default.WaterDrop),
+    FERTILIZING("FERTILIZING", R.string.task_type_fertilizing, "🧪", Icons.Default.Science),
+    PRUNING("PRUNING", R.string.task_type_pruning, "✂️", Icons.Default.ContentCut),
+    PINCHING("PINCHING", R.string.task_type_pinching, "🤏", Icons.Default.ContentCut),
+    WIRING("WIRING", R.string.task_type_wiring, "➰", Icons.Default.Build),
+    DEFOLIATION("DEFOLIATION", R.string.task_type_defoliation, "🍃", Icons.Default.Eco),
+    REPOTTING("REPOTTING", R.string.task_type_repotting, "🪴", Icons.Default.Yard),
+    CLEANING("CLEANING", R.string.task_type_cleaning, "🧼", Icons.Default.Brush),
+    WOODWORK("WOODWORK", R.string.task_type_woodwork, "🪵", Icons.Default.Park),
+    SPRAYING("SPRAYING", R.string.task_type_spraying, "💨", Icons.Default.Air),
+    OTHER("OTHER", R.string.task_type_other, "📝", Icons.Default.Assignment);
+
+    val color: Color
+        @Composable
+        get() = MaterialTheme.colorScheme.primary
 
     companion object {
         fun fromString(raw: String): WorkTaskType {

@@ -67,12 +67,16 @@ import org.bergidum.bonsaidroid.ui.theme.PolishAccent
 import org.bergidum.bonsaidroid.ui.theme.PolishOnAccent
 import org.bergidum.bonsaidroid.ui.theme.PolishPrimary
 import org.bergidum.bonsaidroid.ui.theme.PolishSecondary
-import org.bergidum.bonsaidroid.ui.theme.PolishTerracotta
 import org.bergidum.bonsaidroid.ui.theme.SoftGray
+import androidx.compose.ui.graphics.vector.ImageVector
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+
+fun getPlantVectorIcon(emojiKey: String): ImageVector {
+  return Icons.Default.Park
+}
 
 fun findActivityResultRegistryOwner(context: Context): ActivityResultRegistryOwner? {
   var c = context
@@ -444,14 +448,15 @@ private fun PlantAppScreenContent(
               }
 
               items(WorkTaskType.entries) { taskEnum ->
-                val taskLabel = taskEnum.getDisplayNameWithEmoji()
-                val isSelected = filterTaskType == taskEnum.key || filterTaskType == taskLabel
+                val taskLabel = taskEnum.getDisplayName()
+                val isSelected = filterTaskType == taskEnum.key || filterTaskType == taskLabel || filterTaskType == taskEnum.getDisplayNameWithEmoji()
                 CustomChip(
                   selected = isSelected,
                   onClick = {
                     viewModel.filterTaskType.value = if (isSelected) null else taskEnum.key
                   },
-                  label = taskLabel
+                  label = taskLabel,
+                  icon = taskEnum.icon
                 )
               }
             }
@@ -473,7 +478,13 @@ private fun PlantAppScreenContent(
                     horizontalArrangement = Arrangement.SpaceBetween
                   ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                      Text(selectedPlant.emoji, modifier = Modifier.padding(end = 6.dp))
+                      Icon(
+                        imageVector = getPlantVectorIcon(selectedPlant.emoji),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp).padding(end = 4.dp)
+                      )
+                      Spacer(modifier = Modifier.width(4.dp))
                       Text(
                         text = context.getString(R.string.filter_by_plant, selectedPlant.name),
                         fontSize = 12.sp,
@@ -1077,10 +1088,10 @@ fun SettingsScreen(
               Surface(
                 onClick = { viewModel.setThemeMode(mode) },
                 shape = RoundedCornerShape(12.dp),
-                color = if (isSelected) PolishPrimary else MaterialTheme.colorScheme.surface,
+                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
                 border = BorderStroke(
                   width = 1.dp,
-                  color = if (isSelected) PolishPrimary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
+                  color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
                 ),
                 modifier = Modifier
                   .weight(1f)
@@ -1094,7 +1105,7 @@ fun SettingsScreen(
                   Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                    tint = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(16.dp)
                   )
                   Spacer(modifier = Modifier.width(4.dp))
@@ -1102,7 +1113,7 @@ fun SettingsScreen(
                     text = label,
                     fontSize = 12.sp,
                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                    color = if (isSelected) Color.White else MaterialTheme.colorScheme.onSurface,
+                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                   )
@@ -1461,26 +1472,40 @@ fun BottomNavItem(
 fun CustomChip(
   selected: Boolean,
   onClick: () -> Unit,
-  label: String
+  label: String,
+  icon: ImageVector? = null
 ) {
   Surface(
     shape = RoundedCornerShape(12.dp),
-    color = if (selected) PolishPrimary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
     border = BorderStroke(
       width = 1.dp,
-      color = if (selected) PolishPrimary else MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
+      color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
     ),
     modifier = Modifier
       .clickable { onClick() }
       .padding(vertical = 4.dp)
   ) {
-    Text(
-      text = label,
-      fontSize = 12.sp,
-      fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-      color = if (selected) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
-      modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-    )
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+    ) {
+      if (icon != null) {
+        Icon(
+          imageVector = icon,
+          contentDescription = null,
+          tint = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary,
+          modifier = Modifier.size(16.dp)
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+      }
+      Text(
+        text = label,
+        fontSize = 12.sp,
+        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+        color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+      )
+    }
   }
 }
 
@@ -1606,7 +1631,7 @@ fun WorkLogCard(
 ) {
   val context = LocalContext.current
   val taskEnum = remember(log.taskType) { WorkTaskType.fromString(log.taskType) }
-  val taskDisplayName = taskEnum.getDisplayNameWithEmoji()
+  val taskDisplayName = taskEnum.getDisplayName()
 
   Card(
     modifier = Modifier
@@ -1634,10 +1659,15 @@ fun WorkLogCard(
         modifier = Modifier
           .size(44.dp)
           .clip(RoundedCornerShape(12.dp))
-          .background(taskEnum.color.copy(alpha = 0.15f)),
+          .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
         contentAlignment = Alignment.Center
       ) {
-        Text(taskEnum.emoji, fontSize = 22.sp)
+        Icon(
+          imageVector = taskEnum.icon,
+          contentDescription = null,
+          tint = MaterialTheme.colorScheme.primary,
+          modifier = Modifier.size(24.dp)
+        )
       }
 
       Spacer(modifier = Modifier.width(12.dp))
@@ -1674,14 +1704,14 @@ fun WorkLogCard(
           Box(
             modifier = Modifier
               .clip(RoundedCornerShape(100.dp))
-              .background(PolishAccent)
+              .background(MaterialTheme.colorScheme.primaryContainer)
               .padding(horizontal = 8.dp, vertical = 3.dp)
           ) {
             Text(
               text = formattedDate,
               fontSize = 10.sp,
               fontWeight = FontWeight.Bold,
-              color = PolishPrimary
+              color = MaterialTheme.colorScheme.onPrimaryContainer
             )
           }
         }
@@ -1710,7 +1740,7 @@ fun WorkLogCard(
               Icon(
                 imageVector = if (index < log.rating) Icons.Filled.Star else Icons.Outlined.Star,
                 contentDescription = null,
-                tint = if (index < log.rating) PolishTerracotta else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f),
+                tint = if (index < log.rating) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f),
                 modifier = Modifier.size(11.dp)
               )
             }
@@ -1812,10 +1842,15 @@ fun PlantCard(
             modifier = Modifier
               .size(54.dp)
               .clip(RoundedCornerShape(16.dp))
-              .background(PolishAccent),
+              .background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center
           ) {
-            Text(plant.emoji, fontSize = 28.sp)
+            Icon(
+              imageVector = getPlantVectorIcon(plant.emoji),
+              contentDescription = null,
+              tint = MaterialTheme.colorScheme.onPrimaryContainer,
+              modifier = Modifier.size(30.dp)
+            )
           }
         }
 
@@ -1952,9 +1987,9 @@ fun PlantCard(
         Row(
           horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-          QuickActionButton(emoji = "💧", onClick = { onQuickAction(WorkTaskType.WATERING.getDisplayNameWithEmoji(context)) }, bgTint = Color(0xFF3A6931))
-          QuickActionButton(emoji = "🧪", onClick = { onQuickAction(WorkTaskType.FERTILIZING.getDisplayNameWithEmoji(context)) }, bgTint = Color(0xFFC85A32))
-          QuickActionButton(emoji = "✂️", onClick = { onQuickAction(WorkTaskType.PRUNING.getDisplayNameWithEmoji(context)) }, bgTint = Color(0xFFD97706))
+          QuickActionButton(icon = WorkTaskType.WATERING.icon, onClick = { onQuickAction(WorkTaskType.WATERING.getDisplayName(context)) }, bgTint = MaterialTheme.colorScheme.primary)
+          QuickActionButton(icon = WorkTaskType.FERTILIZING.icon, onClick = { onQuickAction(WorkTaskType.FERTILIZING.getDisplayName(context)) }, bgTint = MaterialTheme.colorScheme.primary)
+          QuickActionButton(icon = WorkTaskType.PRUNING.icon, onClick = { onQuickAction(WorkTaskType.PRUNING.getDisplayName(context)) }, bgTint = MaterialTheme.colorScheme.primary)
         }
 
         Row(
@@ -1981,7 +2016,7 @@ fun PlantCard(
 
 @Composable
 fun QuickActionButton(
-  emoji: String,
+  icon: ImageVector,
   onClick: () -> Unit,
   bgTint: Color
 ) {
@@ -1993,7 +2028,12 @@ fun QuickActionButton(
       .clickable { onClick() },
     contentAlignment = Alignment.Center
   ) {
-    Text(emoji, fontSize = 16.sp)
+    Icon(
+      imageVector = icon,
+      contentDescription = null,
+      tint = bgTint,
+      modifier = Modifier.size(20.dp)
+    )
   }
 }
 
@@ -2009,9 +2049,6 @@ fun AddPlantDialog(
   var location by remember { mutableStateOf("") }
   var acquiredDateText by remember { mutableStateOf(SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())) }
   var notes by remember { mutableStateOf("") }
-  var selectedEmoji by remember { mutableStateOf("🪴") }
-
-  val emojiOptions = listOf("🪴", "🌿", "🌵", "🌸", "🌻", "🍀", "🌴", "🍁", "🍅", "🌶️", "🍋", "🍊")
 
   Dialog(onDismissRequest = onDismiss) {
     Card(
@@ -2035,44 +2072,6 @@ fun AddPlantDialog(
           color = MaterialTheme.colorScheme.onSurface,
           modifier = Modifier.padding(bottom = 4.dp)
         )
-
-        // Emoji Grid Picker
-        Column {
-          Text(
-            text = stringResource(id = R.string.dialog_add_plant_emoji_label),
-            fontSize = 12.sp,
-            color = SoftGray,
-            fontWeight = FontWeight.SemiBold,
-            modifier = Modifier.padding(bottom = 6.dp)
-          )
-          
-          LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            contentPadding = PaddingValues(vertical = 4.dp),
-            modifier = Modifier.fillMaxWidth()
-          ) {
-            items(emojiOptions) { emoji ->
-              val isSelected = emoji == selectedEmoji
-              Box(
-                modifier = Modifier
-                  .size(38.dp)
-                  .clip(RoundedCornerShape(8.dp))
-                  .background(
-                    if (isSelected) PolishAccent else Color.Transparent
-                  )
-                  .border(
-                    width = 1.dp,
-                    color = if (isSelected) PolishPrimary else Color.LightGray.copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(8.dp)
-                  )
-                  .clickable { selectedEmoji = emoji },
-                contentAlignment = Alignment.Center
-              ) {
-                Text(emoji, fontSize = 20.sp)
-              }
-            }
-          }
-        }
 
         OutlinedTextField(
           value = name,
@@ -2120,12 +2119,12 @@ fun AddPlantDialog(
           value = acquiredDateText,
           onValueChange = { acquiredDateText = it },
           label = { Text(stringResource(id = R.string.dialog_add_plant_acquired_date_label), fontSize = 13.sp) },
-          leadingIcon = { Icon(Icons.Default.CalendarToday, contentDescription = null, tint = PolishPrimary, modifier = Modifier.size(18.dp)) },
+          leadingIcon = { Icon(Icons.Default.CalendarToday, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
           singleLine = true,
           shape = RoundedCornerShape(12.dp),
           modifier = Modifier.fillMaxWidth(),
           colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = PolishPrimary,
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
             unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
           )
         )
@@ -2162,7 +2161,7 @@ fun AddPlantDialog(
                 } catch (e: Exception) {
                   System.currentTimeMillis()
                 }
-                onConfirm(name, type, location, selectedEmoji, parsedDate, notes)
+                onConfirm(name, type, location, "🪴", parsedDate, notes)
               }
             },
             enabled = name.isNotBlank(),
@@ -2291,17 +2290,28 @@ fun AddLogDialog(
                         selectedPlantIds - plant.id
                       }
                     },
-                    colors = CheckboxDefaults.colors(checkedColor = PolishPrimary),
+                    colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary),
                     modifier = Modifier.size(20.dp)
                   )
                   Spacer(modifier = Modifier.width(10.dp))
-                  Text(
-                    text = "${plant.emoji} ${plant.name}",
-                    fontSize = 13.sp,
-                    fontWeight = if (isChecked) FontWeight.Bold else FontWeight.Normal,
-                    color = MaterialTheme.colorScheme.onSurface,
+                  Row(
+                    verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.weight(1f)
-                  )
+                  ) {
+                    Icon(
+                      imageVector = getPlantVectorIcon(plant.emoji),
+                      contentDescription = null,
+                      tint = MaterialTheme.colorScheme.primary,
+                      modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                      text = plant.name,
+                      fontSize = 13.sp,
+                      fontWeight = if (isChecked) FontWeight.Bold else FontWeight.Normal,
+                      color = MaterialTheme.colorScheme.onSurface
+                    )
+                  }
                   if (plant.type.isNotBlank()) {
                     Text(
                       text = plant.type,
@@ -2333,22 +2343,33 @@ fun AddLogDialog(
               val isSelected = taskEnum == selectedTaskEnum
               Surface(
                 shape = RoundedCornerShape(12.dp),
-                color = if (isSelected) PolishAccent else Color.Transparent,
+                color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
                 border = BorderStroke(
                   width = 1.dp,
-                  color = if (isSelected) PolishPrimary else Color.LightGray.copy(alpha = 0.5f)
+                  color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
                 ),
                 modifier = Modifier
                   .clickable { selectedTaskEnum = taskEnum }
                   .padding(vertical = 4.dp)
               ) {
-                Text(
-                  text = taskEnum.getDisplayNameWithEmoji(),
-                  fontSize = 13.sp,
-                  fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                  color = if (isSelected) PolishOnAccent else MaterialTheme.colorScheme.onSurface,
-                  modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)
-                )
+                Row(
+                  verticalAlignment = Alignment.CenterVertically,
+                  modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                  Icon(
+                    imageVector = taskEnum.icon,
+                    contentDescription = null,
+                    tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp)
+                  )
+                  Spacer(modifier = Modifier.width(6.dp))
+                  Text(
+                    text = taskEnum.getDisplayName(),
+                    fontSize = 13.sp,
+                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                    color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface
+                  )
+                }
               }
             }
           }
@@ -2400,7 +2421,7 @@ fun AddLogDialog(
                 Icon(
                   imageVector = if (isSelected) Icons.Filled.Star else Icons.Outlined.Star,
                   contentDescription = stringResource(id = R.string.accessibility_star_rating, starValue),
-                  tint = if (isSelected) PolishTerracotta else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
+                  tint = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f),
                   modifier = Modifier.size(28.dp)
                 )
               }
@@ -2725,7 +2746,12 @@ fun PlantDetailDialog(
                   )
                   Spacer(modifier = Modifier.width(8.dp))
                 } else {
-                  Text(plant.emoji, fontSize = 20.sp)
+                  Icon(
+                    imageVector = getPlantVectorIcon(plant.emoji),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(24.dp)
+                  )
                   Spacer(modifier = Modifier.width(8.dp))
                 }
                 Column {
@@ -3087,11 +3113,16 @@ fun PlantSummaryTabContent(
               modifier = Modifier
                 .size(110.dp)
                 .clip(CircleShape)
-                .background(PolishAccent)
-                .border(3.dp, PolishPrimary.copy(alpha = 0.5f), CircleShape),
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .border(3.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f), CircleShape),
               contentAlignment = Alignment.Center
             ) {
-              Text(plant.emoji, fontSize = 56.sp)
+              Icon(
+                imageVector = getPlantVectorIcon(plant.emoji),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.size(56.dp)
+              )
             }
           }
 
@@ -3139,7 +3170,7 @@ fun PlantSummaryTabContent(
         ) {
           Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-              Icon(Icons.Default.CalendarToday, contentDescription = null, tint = PolishPrimary, modifier = Modifier.size(14.dp))
+              Icon(Icons.Default.CalendarToday, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
               Spacer(modifier = Modifier.width(4.dp))
               Text(
                 text = stringResource(id = R.string.plant_acquired_date_label),
@@ -3161,7 +3192,7 @@ fun PlantSummaryTabContent(
 
           Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-              Icon(Icons.Default.Place, contentDescription = null, tint = PolishPrimary, modifier = Modifier.size(14.dp))
+              Icon(Icons.Default.Place, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(14.dp))
               Spacer(modifier = Modifier.width(4.dp))
               Text(
                 text = stringResource(id = R.string.plant_location_label),
@@ -3228,12 +3259,14 @@ fun PlantSummaryTabContent(
             modifier = Modifier
               .size(40.dp)
               .clip(RoundedCornerShape(10.dp))
-              .background(categoryColor.copy(alpha = 0.15f)),
+              .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
             contentAlignment = Alignment.Center
           ) {
-            Text(
-              text = taskEnum.emoji,
-              fontSize = 20.sp
+            Icon(
+              imageVector = taskEnum.icon,
+              contentDescription = null,
+              tint = MaterialTheme.colorScheme.primary,
+              modifier = Modifier.size(22.dp)
             )
           }
 
@@ -3241,7 +3274,7 @@ fun PlantSummaryTabContent(
 
           Column(modifier = Modifier.weight(1f)) {
             Text(
-              text = taskEnum.getDisplayNameWithEmoji(),
+              text = taskEnum.getDisplayName(),
               fontSize = 14.sp,
               fontWeight = FontWeight.Bold,
               color = MaterialTheme.colorScheme.onSurface
@@ -3264,7 +3297,7 @@ fun PlantSummaryTabContent(
                     Icon(
                       imageVector = if (index < latestLog.rating) Icons.Filled.Star else Icons.Outlined.Star,
                       contentDescription = null,
-                      tint = if (index < latestLog.rating) PolishTerracotta else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f),
+                      tint = if (index < latestLog.rating) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f),
                       modifier = Modifier.size(10.dp)
                     )
                   }
@@ -3573,7 +3606,6 @@ fun EditPlantDialog(
   var name by remember { mutableStateOf(plant.name) }
   var type by remember { mutableStateOf(plant.type) }
   var location by remember { mutableStateOf(plant.location) }
-  var emoji by remember { mutableStateOf(plant.emoji) }
   var notes by remember { mutableStateOf(plant.notes) }
   var acquiredDate by remember { mutableLongStateOf(plant.acquiredDate) }
 
@@ -3627,13 +3659,6 @@ fun EditPlantDialog(
           modifier = Modifier.fillMaxWidth()
         )
 
-        OutlinedTextField(
-          value = emoji,
-          onValueChange = { emoji = it },
-          label = { Text(stringResource(id = R.string.plant_emoji_label)) },
-          modifier = Modifier.fillMaxWidth()
-        )
-
         OutlinedButton(
           onClick = { datePickerDialog.show() },
           modifier = Modifier.fillMaxWidth()
@@ -3662,7 +3687,7 @@ fun EditPlantDialog(
                 name = name.trim(),
                 type = type.trim(),
                 location = location.trim(),
-                emoji = emoji.ifBlank { "🪴" },
+                emoji = plant.emoji.ifBlank { "🪴" },
                 acquiredDate = acquiredDate,
                 notes = notes.trim()
               )
@@ -3741,7 +3766,15 @@ fun EditWorkLogDialog(
                 FilterChip(
                   selected = isSelected,
                   onClick = { selectedTaskEnum = taskEnum },
-                  label = { Text(taskEnum.getDisplayNameWithEmoji(), fontSize = 12.sp) },
+                  leadingIcon = {
+                    Icon(
+                      imageVector = taskEnum.icon,
+                      contentDescription = null,
+                      tint = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary,
+                      modifier = Modifier.size(16.dp)
+                    )
+                  },
+                  label = { Text(taskEnum.getDisplayName(), fontSize = 12.sp) },
                   modifier = Modifier.weight(1f)
                 )
               }
@@ -3779,7 +3812,7 @@ fun EditWorkLogDialog(
               Icon(
                 imageVector = if (starIndex <= rating) Icons.Filled.Star else Icons.Outlined.Star,
                 contentDescription = null,
-                tint = if (starIndex <= rating) PolishTerracotta else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
+                tint = if (starIndex <= rating) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
                 modifier = Modifier.size(28.dp)
               )
             }

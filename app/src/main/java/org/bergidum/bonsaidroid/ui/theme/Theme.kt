@@ -8,23 +8,24 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme =
   darkColorScheme(
-    primary = PolishPrimary,
+    primary = DarkMonochromeGreen,
     secondary = PolishSecondary,
-    tertiary = PolishTerracotta,
+    tertiary = PolishSecondary,
     background = DarkBackground,
     surface = DarkSurface,
     surfaceVariant = DarkCardBg,
     outline = DarkBorder,
-    onPrimary = DarkBackground,
-    onSecondary = DarkBackground,
+    onPrimary = Color(0xFF0F2410),
+    onSecondary = Color(0xFF0F2410),
     onBackground = DarkTextPrimary,
     onSurface = DarkTextPrimary,
-    primaryContainer = PolishAccent,
-    onPrimaryContainer = PolishOnAccent
+    primaryContainer = Color(0xFF1E3A20),
+    onPrimaryContainer = Color(0xFFC8E6C9)
   )
 
 private val LightColorScheme =

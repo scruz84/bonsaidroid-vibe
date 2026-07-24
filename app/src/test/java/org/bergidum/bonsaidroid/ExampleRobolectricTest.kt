@@ -4,6 +4,9 @@ import org.bergidum.bonsaidroid.R
 import org.bergidum.bonsaidroid.data.getDisplayName
 import org.bergidum.bonsaidroid.data.getDisplayNameWithEmoji
 import android.content.Context
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Park
+import androidx.compose.ui.graphics.toArgb
 import androidx.test.core.app.ApplicationProvider
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -94,6 +97,15 @@ class ExampleRobolectricTest {
   }
 
   @Test
+  fun `verify monochrome theme colors`() {
+    val polishPrimary = org.bergidum.bonsaidroid.ui.theme.PolishPrimary
+    org.junit.Assert.assertEquals(0xFF3A6931.toInt(), polishPrimary.toArgb())
+
+    val darkMonochromeGreen = org.bergidum.bonsaidroid.ui.theme.DarkMonochromeGreen
+    org.junit.Assert.assertEquals(0xFF81C784.toInt(), darkMonochromeGreen.toArgb())
+  }
+
+  @Test
   fun `verify theme mode enum values`() {
     val modes = org.bergidum.bonsaidroid.ui.theme.ThemeMode.values()
     assertEquals(3, modes.size)
@@ -151,5 +163,16 @@ class ExampleRobolectricTest {
     assertEquals("Aggiungi nuova pianta", itContext.getString(R.string.dialog_add_plant_title))
     assertEquals("Oggi", itContext.getString(R.string.date_today))
     assertEquals("Ieri", itContext.getString(R.string.date_yesterday))
+  }
+
+  @Test
+  fun `verify getPlantVectorIcon always returns Park icon`() {
+    val iconForFern = org.bergidum.bonsaidroid.getPlantVectorIcon("🌿")
+    val iconForCactus = org.bergidum.bonsaidroid.getPlantVectorIcon("🌵")
+    val iconForDefault = org.bergidum.bonsaidroid.getPlantVectorIcon("whatever")
+
+    assertEquals(androidx.compose.material.icons.Icons.Default.Park, iconForFern)
+    assertEquals(androidx.compose.material.icons.Icons.Default.Park, iconForCactus)
+    assertEquals(androidx.compose.material.icons.Icons.Default.Park, iconForDefault)
   }
 }
