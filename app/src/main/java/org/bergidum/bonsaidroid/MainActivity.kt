@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import coil.compose.AsyncImage
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -128,6 +129,7 @@ class MainActivity : ComponentActivity() {
 
       CompositionLocalProvider(
         LocalContext provides localizedContext,
+        LocalConfiguration provides localizedContext.resources.configuration,
         LocalActivityResultRegistryOwner provides activityResultRegistryOwner
       ) {
         MyApplicationTheme(themeMode = themeMode) {
@@ -473,7 +475,7 @@ private fun PlantAppScreenContent(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                       Text(selectedPlant.emoji, modifier = Modifier.padding(end = 6.dp))
                       Text(
-                        text = "Filtrando por: ${selectedPlant.name}",
+                        text = context.getString(R.string.filter_by_plant, selectedPlant.name),
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                         fontWeight = FontWeight.Medium
@@ -569,7 +571,7 @@ private fun PlantAppScreenContent(
                       plantId = plant.id,
                       plantName = plant.name,
                       taskType = taskType,
-                      notes = "Registro rápido desde la ficha de planta",
+                      notes = context.getString(R.string.quick_log_from_plant_sheet_notes),
                       rating = 5
                     )
                     val formatMsg = context.getString(R.string.toast_quick_action_success, taskType, plant.name)
@@ -1602,6 +1604,7 @@ fun WorkLogCard(
   onDelete: () -> Unit,
   onEdit: (() -> Unit)? = null
 ) {
+  val context = LocalContext.current
   val taskEnum = remember(log.taskType) { WorkTaskType.fromString(log.taskType) }
   val taskDisplayName = taskEnum.getDisplayNameWithEmoji()
 
@@ -1654,7 +1657,7 @@ fun WorkLogCard(
             color = MaterialTheme.colorScheme.onSurface
           )
           
-          val formattedDate = remember(log.workDate) {
+          val formattedDate = remember(log.workDate, context) {
             val now = Calendar.getInstance()
             val logCal = Calendar.getInstance().apply { timeInMillis = log.workDate }
             val isToday = now.get(Calendar.YEAR) == logCal.get(Calendar.YEAR) &&
@@ -1662,8 +1665,8 @@ fun WorkLogCard(
             val isYesterday = now.get(Calendar.YEAR) == logCal.get(Calendar.YEAR) &&
                 now.get(Calendar.DAY_OF_YEAR) - logCal.get(Calendar.DAY_OF_YEAR) == 1
 
-            if (isToday) "Hoy"
-            else if (isYesterday) "Ayer"
+            if (isToday) context.getString(R.string.date_today)
+            else if (isYesterday) context.getString(R.string.date_yesterday)
             else SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(log.workDate))
           }
 
@@ -1767,6 +1770,7 @@ fun PlantCard(
   onViewPhotos: () -> Unit,
   onOpenDetail: () -> Unit
 ) {
+  val context = LocalContext.current
   Card(
     modifier = Modifier
       .fillMaxWidth()
@@ -1948,9 +1952,9 @@ fun PlantCard(
         Row(
           horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-          QuickActionButton(emoji = "💧", onClick = { onQuickAction("Riego 💧") }, bgTint = Color(0xFF3A6931))
-          QuickActionButton(emoji = "🧪", onClick = { onQuickAction("Abonado 🧪") }, bgTint = Color(0xFFC85A32))
-          QuickActionButton(emoji = "✂️", onClick = { onQuickAction("Poda ✂️") }, bgTint = Color(0xFFD97706))
+          QuickActionButton(emoji = "💧", onClick = { onQuickAction(WorkTaskType.WATERING.getDisplayNameWithEmoji(context)) }, bgTint = Color(0xFF3A6931))
+          QuickActionButton(emoji = "🧪", onClick = { onQuickAction(WorkTaskType.FERTILIZING.getDisplayNameWithEmoji(context)) }, bgTint = Color(0xFFC85A32))
+          QuickActionButton(emoji = "✂️", onClick = { onQuickAction(WorkTaskType.PRUNING.getDisplayNameWithEmoji(context)) }, bgTint = Color(0xFFD97706))
         }
 
         Row(
@@ -2541,7 +2545,7 @@ private fun AddPhotoDialogContent(
           ) {
             AsyncImage(
               model = selectedImageUri,
-              contentDescription = "Preview",
+              contentDescription = stringResource(id = R.string.accessibility_photo_preview),
               modifier = Modifier.fillMaxSize(),
               contentScale = androidx.compose.ui.layout.ContentScale.Crop
             )
@@ -2553,7 +2557,7 @@ private fun AddPhotoDialogContent(
                 .background(Color.Black.copy(alpha = 0.5f), CircleShape)
                 .size(28.dp)
             ) {
-              Icon(Icons.Default.Close, contentDescription = "Eliminar", tint = Color.White, modifier = Modifier.size(16.dp))
+              Icon(Icons.Default.Close, contentDescription = stringResource(id = R.string.accessibility_delete), tint = Color.White, modifier = Modifier.size(16.dp))
             }
           }
         } else {
@@ -2615,7 +2619,7 @@ private fun AddPhotoDialogContent(
               ) {
                 AsyncImage(
                   model = preset,
-                  contentDescription = "Preset $idx",
+                  contentDescription = stringResource(id = R.string.accessibility_preset_photo, idx + 1),
                   modifier = Modifier.fillMaxSize(),
                   contentScale = androidx.compose.ui.layout.ContentScale.Crop
                 )
@@ -2846,7 +2850,7 @@ fun PlantDetailDialog(
                       plantId = plant.id,
                       plantName = plant.name,
                       taskType = taskType,
-                      notes = "Registro desde ficha de detalle",
+                      notes = context.getString(R.string.quick_log_from_detail_sheet),
                       rating = 5
                     )
                     Toast.makeText(
@@ -3900,7 +3904,7 @@ fun ChangeProfilePhotoDialog(
       ) {
         if (evolutionPhotos.isNotEmpty()) {
           Text(
-            text = "Seleccionar de tus fotos de evolución:",
+            text = stringResource(id = R.string.select_from_evolution_photos),
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = SoftGray
@@ -3936,7 +3940,7 @@ fun ChangeProfilePhotoDialog(
         }
 
         Text(
-          text = "O ingresa una URL / ruta de imagen:",
+          text = stringResource(id = R.string.enter_image_url_or_path),
           fontSize = 12.sp,
           fontWeight = FontWeight.Bold,
           color = SoftGray
@@ -3945,7 +3949,7 @@ fun ChangeProfilePhotoDialog(
         OutlinedTextField(
           value = customUriInput,
           onValueChange = { customUriInput = it },
-          placeholder = { Text("https://... o file://...") },
+          placeholder = { Text(stringResource(id = R.string.image_url_placeholder)) },
           modifier = Modifier.fillMaxWidth()
         )
 
@@ -3954,7 +3958,7 @@ fun ChangeProfilePhotoDialog(
             onClick = { onSelectUri(customUriInput.trim()) },
             modifier = Modifier.fillMaxWidth()
           ) {
-            Text("Asignar esta imagen")
+            Text(stringResource(id = R.string.btn_assign_this_image))
           }
         }
 
@@ -3968,7 +3972,7 @@ fun ChangeProfilePhotoDialog(
           ) {
             Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(modifier = Modifier.width(6.dp))
-            Text("Quitar foto de perfil actual")
+            Text(stringResource(id = R.string.btn_remove_current_profile_photo))
           }
         }
       }

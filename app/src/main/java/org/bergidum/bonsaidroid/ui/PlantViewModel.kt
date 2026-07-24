@@ -2,6 +2,7 @@ package org.bergidum.bonsaidroid.ui
 
 import android.app.Application
 import android.content.Context
+import org.bergidum.bonsaidroid.R
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import org.bergidum.bonsaidroid.data.Plant
@@ -338,7 +339,7 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
                 
                 onSuccess()
             } catch (e: Exception) {
-                onError(e.localizedMessage ?: "Error desconocido")
+                onError(e.localizedMessage ?: getApplication<Application>().getString(R.string.error_unknown))
             }
         }
     }

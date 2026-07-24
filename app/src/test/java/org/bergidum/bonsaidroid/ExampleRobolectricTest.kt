@@ -120,16 +120,36 @@ class ExampleRobolectricTest {
   fun `verify translations across languages`() {
     val context = ApplicationProvider.getApplicationContext<Context>()
 
+    val esContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.SPANISH)
+    assertEquals("Registrar Trabajo", esContext.getString(R.string.dialog_add_log_title))
+    assertEquals("Añadir Nueva Planta", esContext.getString(R.string.dialog_add_plant_title))
+    assertEquals("Hoy", esContext.getString(R.string.date_today))
+    assertEquals("Ayer", esContext.getString(R.string.date_yesterday))
+    assertEquals("Asignar esta imagen", esContext.getString(R.string.btn_assign_this_image))
+
     val enContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.ENGLISH)
     assertEquals("Appearance & Theme", enContext.getString(R.string.settings_section_theme))
     assertEquals("Watering", enContext.getString(R.string.task_type_watering))
+    assertEquals("Record Work", enContext.getString(R.string.dialog_add_log_title))
+    assertEquals("Add New Plant", enContext.getString(R.string.dialog_add_plant_title))
+    assertEquals("Today", enContext.getString(R.string.date_today))
+    assertEquals("Yesterday", enContext.getString(R.string.date_yesterday))
+    assertEquals("Assign this image", enContext.getString(R.string.btn_assign_this_image))
 
     val frContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.FRENCH)
     assertEquals("Apparence et Thème", frContext.getString(R.string.settings_section_theme))
     assertEquals("Arrosage", frContext.getString(R.string.task_type_watering))
+    assertEquals("Enregistrer un travail", frContext.getString(R.string.dialog_add_log_title))
+    assertEquals("Ajouter une nouvelle plante", frContext.getString(R.string.dialog_add_plant_title))
+    assertEquals("Aujourd'hui", frContext.getString(R.string.date_today))
+    assertEquals("Hier", frContext.getString(R.string.date_yesterday))
 
     val itContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.ITALIAN)
     assertEquals("Aspetto e Tema", itContext.getString(R.string.settings_section_theme))
     assertEquals("Annaffiatura", itContext.getString(R.string.task_type_watering))
+    assertEquals("Registra lavoro", itContext.getString(R.string.dialog_add_log_title))
+    assertEquals("Aggiungi nuova pianta", itContext.getString(R.string.dialog_add_plant_title))
+    assertEquals("Oggi", itContext.getString(R.string.date_today))
+    assertEquals("Ieri", itContext.getString(R.string.date_yesterday))
   }
 }

@@ -200,4 +200,21 @@
     <string name="lang_option_en">English</string>
     <string name="lang_option_fr">Français</string>
     <string name="lang_option_it">Italiano</string>
+
+    <!-- Additional Localized Strings -->
+    <string name="filter_by_plant">Filtering by: %1$s</string>
+    <string name="quick_log_from_plant_sheet_notes">Quick record from plant card</string>
+    <string name="quick_log_from_detail_sheet">Record from detail sheet</string>
+    <string name="date_today">Today</string>
+    <string name="date_yesterday">Yesterday</string>
+    <string name="select_from_evolution_photos">Select from your evolution photos:</string>
+    <string name="enter_image_url_or_path">Or enter an image URL / path:</string>
+    <string name="image_url_placeholder">https://... or file://...</string>
+    <string name="btn_assign_this_image">Assign this image</string>
+    <string name="btn_remove_current_profile_photo">Remove current profile photo</string>
+    <string name="accessibility_photo_preview">Photo preview</string>
+    <string name="accessibility_delete">Delete</string>
+    <string name="accessibility_preset_photo">Preset illustration %1$d</string>
+    <string name="toast_error_save_photo">Error saving photo: %1$s</string>
+    <string name="error_unknown">Unknown error</string>
 </resources>
