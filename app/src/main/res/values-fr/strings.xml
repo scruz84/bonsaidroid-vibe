@@ -265,4 +265,5 @@
     <string name="species_portulacaria">Pourpier en arbre / Portulacaria</string>
     <string name="species_podocarpo">Podocarpus / Pin bouddhiste</string>
     <string name="species_jacaranda">Jacaranda</string>
+    <string name="dialog_add_photo_date_label">Date de la photo : %1$s</string>
 </resources>

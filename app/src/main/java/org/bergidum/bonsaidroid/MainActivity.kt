@@ -91,6 +91,24 @@ fun getLocalizedSpeciesName(speciesName: String): String {
   return if (matched != null) stringResource(id = matched.nameRes) else speciesName
 }
 
+fun getPhotoInternalDate(context: Context, uriString: String): Long? {
+  try {
+    val uri = android.net.Uri.parse(uriString)
+    context.contentResolver.openInputStream(uri)?.use { inputStream ->
+      val exif = android.media.ExifInterface(inputStream)
+      val dateStr = exif.getAttribute(android.media.ExifInterface.TAG_DATETIME_ORIGINAL)
+        ?: exif.getAttribute(android.media.ExifInterface.TAG_DATETIME)
+      if (!dateStr.isNullOrBlank()) {
+        val sdf = SimpleDateFormat("yyyy:MM:dd HH:mm:ss", Locale.US)
+        return sdf.parse(dateStr)?.time
+      }
+    }
+  } catch (e: Exception) {
+    // ignore
+  }
+  return null
+}
+
 fun findActivityResultRegistryOwner(context: Context): ActivityResultRegistryOwner? {
   var c = context
   while (c is ContextWrapper) {
@@ -2634,7 +2652,7 @@ fun AddLogDialog(
 @Composable
 fun AddPhotoDialog(
   onDismiss: () -> Unit,
-  onConfirm: (String, String) -> Unit
+  onConfirm: (String, String, Long) -> Unit
 ) {
   EnsureActivityResultRegistryOwner {
     AddPhotoDialogContent(
@@ -2647,11 +2665,23 @@ fun AddPhotoDialog(
 @Composable
 private fun AddPhotoDialogContent(
   onDismiss: () -> Unit,
-  onConfirm: (String, String) -> Unit
+  onConfirm: (String, String, Long) -> Unit
 ) {
   val context = LocalContext.current
   var notes by remember { mutableStateOf("") }
   var selectedImageUri by remember { mutableStateOf<String?>(null) }
+  var addedDate by remember { mutableLongStateOf(System.currentTimeMillis()) }
+
+  LaunchedEffect(selectedImageUri) {
+    selectedImageUri?.let { uri ->
+      val internalDate = getPhotoInternalDate(context, uri)
+      if (internalDate != null) {
+        addedDate = internalDate
+      } else {
+        addedDate = System.currentTimeMillis()
+      }
+    }
+  }
 
   val pickVisualMediaLauncher = rememberLauncherForActivityResult(
     contract = ActivityResultContracts.PickVisualMedia()
@@ -2801,6 +2831,38 @@ private fun AddPhotoDialogContent(
           }
         }
 
+        // Date selection
+        val calendar = remember(addedDate) { Calendar.getInstance().apply { timeInMillis = addedDate } }
+        val datePickerDialog = remember(addedDate) {
+          android.app.DatePickerDialog(
+            context,
+            { _, year, month, dayOfMonth ->
+              val cal = Calendar.getInstance().apply {
+                timeInMillis = addedDate
+                set(Calendar.YEAR, year)
+                set(Calendar.MONTH, month)
+                set(Calendar.DAY_OF_MONTH, dayOfMonth)
+              }
+              addedDate = cal.timeInMillis
+            },
+            calendar.get(Calendar.YEAR),
+            calendar.get(Calendar.MONTH),
+            calendar.get(Calendar.DAY_OF_MONTH)
+          )
+        }
+
+        OutlinedButton(
+          onClick = { datePickerDialog.show() },
+          modifier = Modifier.fillMaxWidth(),
+          shape = RoundedCornerShape(12.dp),
+          colors = ButtonDefaults.outlinedButtonColors(contentColor = PolishPrimary)
+        ) {
+          val dateStr = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(addedDate))
+          Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
+          Spacer(modifier = Modifier.width(8.dp))
+          Text(text = stringResource(id = R.string.dialog_add_photo_date_label, dateStr), fontSize = 13.sp)
+        }
+
         // Evolution Note caption
         OutlinedTextField(
           value = notes,
@@ -2829,7 +2891,7 @@ private fun AddPhotoDialogContent(
           Button(
             onClick = {
               selectedImageUri?.let { uri ->
-                onConfirm(uri, notes)
+                onConfirm(uri, notes, addedDate)
               }
             },
             enabled = selectedImageUri != null,
@@ -3042,9 +3104,12 @@ fun PlantDetailDialog(
               1 -> {
                 PlantChronologyTabContent(
                   logs = filteredLogs,
+                  photos = plantPhotos,
                   onAddLog = { showAddLogDialog = true },
                   onEditLog = { editingLog = it },
-                  onDeleteLog = { logToDelete = it }
+                  onDeleteLog = { logToDelete = it },
+                  onEditPhoto = { editingPhoto = it },
+                  onDeletePhoto = { photoToDelete = it }
                 )
               }
               2 -> {
@@ -3123,8 +3188,8 @@ fun PlantDetailDialog(
   if (showAddPhotoDialog) {
     AddPhotoDialog(
       onDismiss = { showAddPhotoDialog = false },
-      onConfirm = { imageUri, notes ->
-        viewModel.addPlantPhoto(plant.id, imageUri, notes)
+      onConfirm = { imageUri, notes, date ->
+        viewModel.addPlantPhoto(plant.id, imageUri, notes, date)
         Toast.makeText(context, context.getString(R.string.toast_photo_added), Toast.LENGTH_SHORT).show()
         showAddPhotoDialog = false
       }
@@ -3628,13 +3693,38 @@ fun PlantSummaryTabContent(
   }
 }
 
+sealed interface ChronologyItem {
+  val date: Long
+  val id: String
+}
+
+data class LogChronologyItem(val log: PlantWorkLog) : ChronologyItem {
+  override val date: Long get() = log.workDate
+  override val id: String get() = "log_${log.id}"
+}
+
+data class PhotoChronologyItem(val photo: PlantPhoto) : ChronologyItem {
+  override val date: Long get() = photo.addedDate
+  override val id: String get() = "photo_${photo.id}"
+}
+
 @Composable
 fun PlantChronologyTabContent(
   logs: List<PlantWorkLog>,
+  photos: List<PlantPhoto>,
   onAddLog: () -> Unit,
   onEditLog: (PlantWorkLog) -> Unit,
-  onDeleteLog: (PlantWorkLog) -> Unit
+  onDeleteLog: (PlantWorkLog) -> Unit,
+  onEditPhoto: (PlantPhoto) -> Unit,
+  onDeletePhoto: (PlantPhoto) -> Unit
 ) {
+  val chronologyItems = remember(logs, photos) {
+    val items = mutableListOf<ChronologyItem>()
+    logs.forEach { items.add(LogChronologyItem(it)) }
+    photos.forEach { items.add(PhotoChronologyItem(it)) }
+    items.sortedByDescending { it.date }
+  }
+
   Column(
     modifier = Modifier
       .fillMaxSize()
@@ -3667,7 +3757,7 @@ fun PlantChronologyTabContent(
 
     Spacer(modifier = Modifier.height(10.dp))
 
-    if (logs.isEmpty()) {
+    if (chronologyItems.isEmpty()) {
       Box(
         modifier = Modifier
           .fillMaxWidth()
@@ -3698,11 +3788,170 @@ fun PlantChronologyTabContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         contentPadding = PaddingValues(vertical = 4.dp)
       ) {
-        items(logs, key = { it.id }) { log ->
-          WorkLogCard(
-            log = log,
-            onDelete = { onDeleteLog(log) },
-            onEdit = { onEditLog(log) }
+        items(chronologyItems, key = { it.id }) { item ->
+          when (item) {
+            is LogChronologyItem -> {
+              WorkLogCard(
+                log = item.log,
+                onDelete = { onDeleteLog(item.log) },
+                onEdit = { onEditLog(item.log) }
+              )
+            }
+            is PhotoChronologyItem -> {
+              ChronologyPhotoCard(
+                photo = item.photo,
+                onDelete = { onDeletePhoto(item.photo) },
+                onEdit = { onEditPhoto(item.photo) }
+              )
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+fun ChronologyPhotoCard(
+  photo: PlantPhoto,
+  onDelete: () -> Unit,
+  onEdit: () -> Unit
+) {
+  val context = LocalContext.current
+  Card(
+    modifier = Modifier
+      .fillMaxWidth()
+      .border(
+        width = 1.dp,
+        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+        shape = RoundedCornerShape(24.dp)
+      )
+      .testTag("photo_card_${photo.id}"),
+    shape = RoundedCornerShape(24.dp),
+    colors = CardDefaults.cardColors(
+      containerColor = MaterialTheme.colorScheme.surfaceVariant
+    ),
+    elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+  ) {
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(16.dp),
+      verticalAlignment = Alignment.Top
+    ) {
+      // Thumbnail badge
+      Box(
+        modifier = Modifier
+          .size(44.dp)
+          .clip(RoundedCornerShape(12.dp))
+          .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
+        contentAlignment = Alignment.Center
+      ) {
+        AsyncImage(
+          model = photo.imageUri,
+          contentDescription = null,
+          modifier = Modifier.fillMaxSize(),
+          contentScale = androidx.compose.ui.layout.ContentScale.Crop
+        )
+      }
+
+      Spacer(modifier = Modifier.width(12.dp))
+
+      Column(
+        modifier = Modifier.weight(1f)
+      ) {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically
+        ) {
+          Text(
+            text = stringResource(id = R.string.title_bonsai_photos),
+            fontSize = 15.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+          )
+          
+          val formattedDate = remember(photo.addedDate, context) {
+            val now = Calendar.getInstance()
+            val logCal = Calendar.getInstance().apply { timeInMillis = photo.addedDate }
+            val isToday = now.get(Calendar.YEAR) == logCal.get(Calendar.YEAR) &&
+                now.get(Calendar.DAY_OF_YEAR) == logCal.get(Calendar.DAY_OF_YEAR)
+            val isYesterday = now.get(Calendar.YEAR) == logCal.get(Calendar.YEAR) &&
+                now.get(Calendar.DAY_OF_YEAR) - logCal.get(Calendar.DAY_OF_YEAR) == 1
+
+            if (isToday) context.getString(R.string.date_today)
+            else if (isYesterday) context.getString(R.string.date_yesterday)
+            else SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(photo.addedDate))
+          }
+
+          // Custom Pill shape for the date
+          Box(
+            modifier = Modifier
+              .clip(RoundedCornerShape(100.dp))
+              .background(MaterialTheme.colorScheme.primaryContainer)
+              .padding(horizontal = 8.dp, vertical = 3.dp)
+          ) {
+            Text(
+              text = formattedDate,
+              fontSize = 10.sp,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+          }
+        }
+
+        Spacer(modifier = Modifier.height(6.dp))
+
+        // Large preview image inside the card
+        Box(
+          modifier = Modifier
+            .fillMaxWidth()
+            .height(120.dp)
+            .clip(RoundedCornerShape(12.dp))
+        ) {
+          AsyncImage(
+            model = photo.imageUri,
+            contentDescription = stringResource(id = R.string.accessibility_bonsai_photo),
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+          )
+        }
+
+        if (photo.notes.isNotEmpty()) {
+          Spacer(modifier = Modifier.height(8.dp))
+          Text(
+            text = photo.notes,
+            fontSize = 13.sp,
+            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.8f)
+          )
+        }
+      }
+
+      Spacer(modifier = Modifier.width(4.dp))
+
+      Row {
+        IconButton(
+          onClick = onEdit,
+          modifier = Modifier.size(32.dp)
+        ) {
+          Icon(
+            imageVector = Icons.Default.Edit,
+            contentDescription = stringResource(id = R.string.btn_edit),
+            tint = PolishPrimary,
+            modifier = Modifier.size(18.dp)
+          )
+        }
+
+        IconButton(
+          onClick = onDelete,
+          modifier = Modifier.size(32.dp)
+        ) {
+          Icon(
+            imageVector = Icons.Default.Delete,
+            contentDescription = stringResource(id = R.string.accessibility_delete_photo),
+            tint = MaterialTheme.colorScheme.error.copy(alpha = 0.7f),
+            modifier = Modifier.size(18.dp)
           )
         }
       }
@@ -4168,6 +4417,27 @@ fun EditPhotoDialog(
 ) {
   var notes by remember { mutableStateOf(photo.notes) }
   var imageUri by remember { mutableStateOf(photo.imageUri) }
+  var addedDate by remember { mutableLongStateOf(photo.addedDate) }
+
+  val context = LocalContext.current
+  val calendar = remember(addedDate) { Calendar.getInstance().apply { timeInMillis = addedDate } }
+  val datePickerDialog = remember(addedDate) {
+    android.app.DatePickerDialog(
+      context,
+      { _, year, month, dayOfMonth ->
+        val cal = Calendar.getInstance().apply {
+          timeInMillis = addedDate
+          set(Calendar.YEAR, year)
+          set(Calendar.MONTH, month)
+          set(Calendar.DAY_OF_MONTH, dayOfMonth)
+        }
+        addedDate = cal.timeInMillis
+      },
+      calendar.get(Calendar.YEAR),
+      calendar.get(Calendar.MONTH),
+      calendar.get(Calendar.DAY_OF_MONTH)
+    )
+  }
 
   AlertDialog(
     onDismissRequest = onDismiss,
@@ -4191,6 +4461,18 @@ fun EditPhotoDialog(
           )
         }
 
+        OutlinedButton(
+          onClick = { datePickerDialog.show() },
+          modifier = Modifier.fillMaxWidth(),
+          shape = RoundedCornerShape(12.dp),
+          colors = ButtonDefaults.outlinedButtonColors(contentColor = PolishPrimary)
+        ) {
+          val dateStr = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(addedDate))
+          Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
+          Spacer(modifier = Modifier.width(8.dp))
+          Text(text = stringResource(id = R.string.dialog_add_photo_date_label, dateStr), fontSize = 13.sp)
+        }
+
         OutlinedTextField(
           value = notes,
           onValueChange = { notes = it },
@@ -4206,7 +4488,8 @@ fun EditPhotoDialog(
           onConfirm(
             photo.copy(
               imageUri = imageUri,
-              notes = notes.trim()
+              notes = notes.trim(),
+              addedDate = addedDate
             )
           )
         }

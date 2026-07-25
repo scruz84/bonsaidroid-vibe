@@ -349,13 +349,14 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
         return repository.getPhotosByPlant(plantId)
     }
 
-    fun addPlantPhoto(plantId: Int, imageUri: String, notes: String) {
+    fun addPlantPhoto(plantId: Int, imageUri: String, notes: String, addedDate: Long = System.currentTimeMillis()) {
         viewModelScope.launch {
             repository.insertPlantPhoto(
                 PlantPhoto(
                     plantId = plantId,
                     imageUri = imageUri,
-                    notes = notes.trim()
+                    notes = notes.trim(),
+                    addedDate = addedDate
                 )
             )
         }

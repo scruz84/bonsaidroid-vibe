@@ -138,6 +138,7 @@ class ExampleRobolectricTest {
     assertEquals("Hoy", esContext.getString(R.string.date_today))
     assertEquals("Ayer", esContext.getString(R.string.date_yesterday))
     assertEquals("Asignar esta imagen", esContext.getString(R.string.btn_assign_this_image))
+    assertEquals("Fecha de la foto: 25/07/2026", esContext.getString(R.string.dialog_add_photo_date_label, "25/07/2026"))
 
     val enContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.ENGLISH)
     assertEquals("Appearance & Theme", enContext.getString(R.string.settings_section_theme))
@@ -147,6 +148,7 @@ class ExampleRobolectricTest {
     assertEquals("Today", enContext.getString(R.string.date_today))
     assertEquals("Yesterday", enContext.getString(R.string.date_yesterday))
     assertEquals("Assign this image", enContext.getString(R.string.btn_assign_this_image))
+    assertEquals("Photo date: 25/07/2026", enContext.getString(R.string.dialog_add_photo_date_label, "25/07/2026"))
 
     val frContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.FRENCH)
     assertEquals("Apparence et Thème", frContext.getString(R.string.settings_section_theme))
@@ -155,6 +157,7 @@ class ExampleRobolectricTest {
     assertEquals("Ajouter une nouvelle plante", frContext.getString(R.string.dialog_add_plant_title))
     assertEquals("Aujourd'hui", frContext.getString(R.string.date_today))
     assertEquals("Hier", frContext.getString(R.string.date_yesterday))
+    assertEquals("Date de la photo : 25/07/2026", frContext.getString(R.string.dialog_add_photo_date_label, "25/07/2026"))
 
     val itContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.ITALIAN)
     assertEquals("Aspetto e Tema", itContext.getString(R.string.settings_section_theme))
@@ -163,6 +166,45 @@ class ExampleRobolectricTest {
     assertEquals("Aggiungi nuova pianta", itContext.getString(R.string.dialog_add_plant_title))
     assertEquals("Oggi", itContext.getString(R.string.date_today))
     assertEquals("Ieri", itContext.getString(R.string.date_yesterday))
+    assertEquals("Data della foto: 25/07/2026", itContext.getString(R.string.dialog_add_photo_date_label, "25/07/2026"))
+  }
+
+  @Test
+  fun `verify chronology item sorting order`() {
+    val photo1 = org.bergidum.bonsaidroid.data.PlantPhoto(
+      id = 1,
+      plantId = 1,
+      imageUri = "uri1",
+      notes = "notes1",
+      addedDate = 1000L
+    )
+    val photo2 = org.bergidum.bonsaidroid.data.PlantPhoto(
+      id = 2,
+      plantId = 1,
+      imageUri = "uri2",
+      notes = "notes2",
+      addedDate = 3000L
+    )
+    val log1 = org.bergidum.bonsaidroid.data.PlantWorkLog(
+      id = 1,
+      plantId = 1,
+      plantName = "My Plant",
+      taskType = "task",
+      notes = "notes",
+      rating = 5,
+      workDate = 2000L
+    )
+
+    val items = listOf(
+      org.bergidum.bonsaidroid.LogChronologyItem(log1),
+      org.bergidum.bonsaidroid.PhotoChronologyItem(photo1),
+      org.bergidum.bonsaidroid.PhotoChronologyItem(photo2)
+    )
+
+    val sorted = items.sortedByDescending { it.date }
+    assertEquals("photo_2", sorted[0].id)
+    assertEquals("log_1", sorted[1].id)
+    assertEquals("photo_1", sorted[2].id)
   }
 
   @Test
