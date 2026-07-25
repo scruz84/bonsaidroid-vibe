@@ -267,4 +267,5 @@
     <string name="species_podocarpo">Pino buddista</string>
     <string name="species_jacaranda">Jacaranda</string>
     <string name="dialog_add_photo_date_label">Data della foto: %1$s</string>
+    <string name="no_evolution_photos_available">Nessuna foto di evoluzione disponibile. Aggiungi foto di evoluzione per selezionarle come foto del profilo.</string>
 </resources>

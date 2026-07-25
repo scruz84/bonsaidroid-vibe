@@ -2932,17 +2932,25 @@ fun PlantDetailDialog(
     plantLogs.filter { it.plantId == plant.id }
   }
   val plantPhotos by viewModel.getPhotosForPlant(plant.id).collectAsStateWithLifecycle(initialValue = emptyList())
+  val appLanguage by viewModel.appLanguage.collectAsStateWithLifecycle()
+  val localizedContext = remember(appLanguage, context) {
+    getLocalizedContext(context, appLanguage)
+  }
 
   Dialog(
     onDismissRequest = onDismiss,
     properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
   ) {
-    Surface(
-      modifier = Modifier
-        .fillMaxSize()
-        .testTag("plant_detail_screen"),
-      color = MaterialTheme.colorScheme.background
+    CompositionLocalProvider(
+      LocalContext provides localizedContext,
+      LocalConfiguration provides localizedContext.resources.configuration
     ) {
+      Surface(
+        modifier = Modifier
+          .fillMaxSize()
+          .testTag("plant_detail_screen"),
+        color = MaterialTheme.colorScheme.background
+      ) {
       Scaffold(
         topBar = {
           TopAppBar(
@@ -3134,6 +3142,7 @@ fun PlantDetailDialog(
       }
     }
   }
+}
 
   // Supporting Edit / Action Dialogs
   if (showEditPlantDialog) {
@@ -4513,8 +4522,6 @@ fun ChangeProfilePhotoDialog(
   onDismiss: () -> Unit,
   onSelectUri: (String?) -> Unit
 ) {
-  var customUriInput by remember { mutableStateOf("") }
-
   AlertDialog(
     onDismissRequest = onDismiss,
     title = { Text(stringResource(id = R.string.change_profile_photo)) },
@@ -4558,31 +4565,12 @@ fun ChangeProfilePhotoDialog(
               }
             }
           }
-
-          HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.2f))
-        }
-
-        Text(
-          text = stringResource(id = R.string.enter_image_url_or_path),
-          fontSize = 12.sp,
-          fontWeight = FontWeight.Bold,
-          color = SoftGray
-        )
-
-        OutlinedTextField(
-          value = customUriInput,
-          onValueChange = { customUriInput = it },
-          placeholder = { Text(stringResource(id = R.string.image_url_placeholder)) },
-          modifier = Modifier.fillMaxWidth()
-        )
-
-        if (customUriInput.isNotBlank()) {
-          Button(
-            onClick = { onSelectUri(customUriInput.trim()) },
-            modifier = Modifier.fillMaxWidth()
-          ) {
-            Text(stringResource(id = R.string.btn_assign_this_image))
-          }
+        } else {
+          Text(
+            text = stringResource(id = R.string.no_evolution_photos_available),
+            fontSize = 13.sp,
+            color = SoftGray
+          )
         }
 
         if (plant.profileImageUri != null) {

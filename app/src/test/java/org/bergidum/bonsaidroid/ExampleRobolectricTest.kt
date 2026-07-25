@@ -139,6 +139,7 @@ class ExampleRobolectricTest {
     assertEquals("Ayer", esContext.getString(R.string.date_yesterday))
     assertEquals("Asignar esta imagen", esContext.getString(R.string.btn_assign_this_image))
     assertEquals("Fecha de la foto: 25/07/2026", esContext.getString(R.string.dialog_add_photo_date_label, "25/07/2026"))
+    assertEquals("No hay fotos de evolución disponibles. Añade fotos de evolución para seleccionarlas como foto de perfil.", esContext.getString(R.string.no_evolution_photos_available))
 
     val enContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.ENGLISH)
     assertEquals("Appearance & Theme", enContext.getString(R.string.settings_section_theme))
@@ -149,6 +150,7 @@ class ExampleRobolectricTest {
     assertEquals("Yesterday", enContext.getString(R.string.date_yesterday))
     assertEquals("Assign this image", enContext.getString(R.string.btn_assign_this_image))
     assertEquals("Photo date: 25/07/2026", enContext.getString(R.string.dialog_add_photo_date_label, "25/07/2026"))
+    assertEquals("No evolution photos available. Add evolution photos to select them as profile picture.", enContext.getString(R.string.no_evolution_photos_available))
 
     val frContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.FRENCH)
     assertEquals("Apparence et Thème", frContext.getString(R.string.settings_section_theme))
@@ -158,6 +160,7 @@ class ExampleRobolectricTest {
     assertEquals("Aujourd'hui", frContext.getString(R.string.date_today))
     assertEquals("Hier", frContext.getString(R.string.date_yesterday))
     assertEquals("Date de la photo : 25/07/2026", frContext.getString(R.string.dialog_add_photo_date_label, "25/07/2026"))
+    assertEquals("Aucune photo d'évolution disponible. Ajoutez des photos d'évolution pour les sélectionner comme photo de profil.", frContext.getString(R.string.no_evolution_photos_available))
 
     val itContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.ITALIAN)
     assertEquals("Aspetto e Tema", itContext.getString(R.string.settings_section_theme))
@@ -167,6 +170,7 @@ class ExampleRobolectricTest {
     assertEquals("Oggi", itContext.getString(R.string.date_today))
     assertEquals("Ieri", itContext.getString(R.string.date_yesterday))
     assertEquals("Data della foto: 25/07/2026", itContext.getString(R.string.dialog_add_photo_date_label, "25/07/2026"))
+    assertEquals("Nessuna foto di evoluzione disponibile. Aggiungi foto di evoluzione per selezionarle come foto del profilo.", itContext.getString(R.string.no_evolution_photos_available))
   }
 
   @Test

@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.Brush
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.LocalFlorist
 import androidx.compose.material.icons.filled.Park
 import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.WaterDrop
@@ -32,7 +33,7 @@ enum class WorkTaskType(
     WATERING("WATERING", R.string.task_type_watering, "💧", Icons.Default.WaterDrop),
     FERTILIZING("FERTILIZING", R.string.task_type_fertilizing, "🧪", Icons.Default.Science),
     PRUNING("PRUNING", R.string.task_type_pruning, "✂️", Icons.Default.ContentCut),
-    PINCHING("PINCHING", R.string.task_type_pinching, "🤏", Icons.Default.ContentCut),
+    PINCHING("PINCHING", R.string.task_type_pinching, "🤏", Icons.Default.LocalFlorist),
     WIRING("WIRING", R.string.task_type_wiring, "➰", Icons.Default.Build),
     DEFOLIATION("DEFOLIATION", R.string.task_type_defoliation, "🍃", Icons.Default.Eco),
     REPOTTING("REPOTTING", R.string.task_type_repotting, "🪴", Icons.Default.Yard),
