@@ -212,8 +212,57 @@
     <string name="btn_assign_this_image">Assigner cette image</string>
     <string name="btn_remove_current_profile_photo">Supprimer la photo de profil actuelle</string>
     <string name="accessibility_photo_preview">Aperçu de la photo</string>
+    <string name="accessibility_bonsai_photo">Photo de bonsaï</string>
     <string name="accessibility_delete">Supprimer</string>
     <string name="accessibility_preset_photo">Illustration prédéfinie %1$d</string>
     <string name="toast_error_save_photo">Erreur lors de l\'enregistrement de la photo : %1$s</string>
     <string name="error_unknown">Erreur inconnue</string>
+
+    <!-- Predefined Species and Monthly Care Strings -->
+    <string name="species_picker_title">Sélectionner l\'espèce de Bonsaï</string>
+    <string name="species_picker_search">Rechercher une espèce (ex. Érable, Orme, Pin...)</string>
+    <string name="species_picker_clear">Effacer la recherche</string>
+    <string name="species_picker_empty">Aucune espèce trouvée</string>
+    <string name="accessibility_select_species">Sélectionner une espèce de bonsaï prédéfinie</string>
+    <string name="recommended_tasks_title">Tâches recommandées (%1$s)</string>
+    <string name="recommended_tasks_desc">Calendrier spécifique pour %1$s (%2$s) :</string>
+    <string name="recommended_tasks_fallback">Modifiez la plante et cliquez sur le bouton de liste à côté de l\'espèce pour choisir une espèce de bonsaï prédéfinie et voir ses tâches recommandées pour ce mois (%1$s).</string>
+
+    <!-- Predefined Species Names -->
+    <string name="species_arce_palmatum">Érable du Japon</string>
+    <string name="species_olmo_chino">Orme de Chine</string>
+    <string name="species_ginkgo_biloba">Ginkgo biloba</string>
+    <string name="species_manzano_silvestre">Pommier sauvage</string>
+    <string name="species_cotoneaster">Cotonéaster</string>
+    <string name="species_wisteria">Glycine</string>
+    <string name="species_higuera">Figuier</string>
+    <string name="species_membrillero">Cognassier du Japon</string>
+    <string name="species_granado_enano">Grenadier nain</string>
+    <string name="species_almez">Micocoulier de Provence</string>
+    <string name="species_carpe_japones">Charme du Japon</string>
+    <string name="species_haya_japonesa">Hêtre du Japon</string>
+    <string name="species_espino_albar">Aubépine</string>
+    <string name="species_cerezo_flor">Cerisier à fleurs / Sakura</string>
+    <string name="species_larix">Mélèze</string>
+    <string name="species_pino_negro">Pin noir du Japon</string>
+    <string name="species_pino_silvestre">Pin sylvestre</string>
+    <string name="species_pino_blanco">Pin blanc du Japon</string>
+    <string name="species_junipero_shimpaku">Genévrier Shimpaku</string>
+    <string name="species_junipero_san_jose">Genévrier de Californie</string>
+    <string name="species_tejo">If commun</string>
+    <string name="species_cipres_pantanos">Cyprès chauve</string>
+    <string name="species_cipres_lawson">Cyprès de Lawson</string>
+    <string name="species_abeto_rojo">Épicéa commun</string>
+    <string name="species_olivo">Olivier</string>
+    <string name="species_encina">Chêne vert</string>
+    <string name="species_alcornoque">Chêne-liège</string>
+    <string name="species_acebuche">Oléastre / Olivier sauvage</string>
+    <string name="species_pino_carrasco">Pin d\'Alep</string>
+    <string name="species_ficus_retusa">Ficus Retusa</string>
+    <string name="species_carmona">Carmona / Thé de Fukien</string>
+    <string name="species_serissa">Serissa / Arbre aux mille étoiles</string>
+    <string name="species_buganvilla">Bougainvillier</string>
+    <string name="species_portulacaria">Pourpier en arbre / Portulacaria</string>
+    <string name="species_podocarpo">Podocarpus / Pin bouddhiste</string>
+    <string name="species_jacaranda">Jacaranda</string>
 </resources>

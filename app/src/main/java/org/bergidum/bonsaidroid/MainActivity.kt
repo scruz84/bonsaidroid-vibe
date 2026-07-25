@@ -56,6 +56,8 @@ import org.bergidum.bonsaidroid.data.Plant
 import org.bergidum.bonsaidroid.data.PlantPhoto
 import org.bergidum.bonsaidroid.data.PlantWorkLog
 import org.bergidum.bonsaidroid.data.WorkTaskType
+import org.bergidum.bonsaidroid.data.BonsaiSpecies
+import org.bergidum.bonsaidroid.data.BonsaiSpeciesRegistry
 import org.bergidum.bonsaidroid.data.getDisplayName
 import org.bergidum.bonsaidroid.data.getDisplayNameWithEmoji
 import org.bergidum.bonsaidroid.data.getLocalizedContext
@@ -76,6 +78,17 @@ import java.util.Locale
 
 fun getPlantVectorIcon(emojiKey: String): ImageVector {
   return Icons.Default.Park
+}
+
+@Composable
+fun getLocalizedSpeciesName(speciesName: String): String {
+  val matched = remember(speciesName) {
+    BonsaiSpeciesRegistry.speciesList.find {
+      it.commonName.equals(speciesName, ignoreCase = true) ||
+      it.scientificName.equals(speciesName, ignoreCase = true)
+    }
+  }
+  return if (matched != null) stringResource(id = matched.nameRes) else speciesName
 }
 
 fun findActivityResultRegistryOwner(context: Context): ActivityResultRegistryOwner? {
@@ -1869,7 +1882,7 @@ fun PlantCard(
           )
           
           Text(
-            text = plant.type.ifBlank { stringResource(id = R.string.plant_no_type) },
+            text = getLocalizedSpeciesName(plant.type).ifBlank { stringResource(id = R.string.plant_no_type) },
             fontSize = 13.sp,
             color = SoftGray,
             maxLines = 1,
@@ -2037,6 +2050,126 @@ fun QuickActionButton(
   }
 }
 
+@Composable
+fun SpeciesPickerDialog(
+  onDismiss: () -> Unit,
+  onSelect: (BonsaiSpecies) -> Unit
+) {
+  var searchQuery by remember { mutableStateOf("") }
+  val context = LocalContext.current
+  val filteredSpecies = remember(searchQuery, context) {
+    if (searchQuery.isBlank()) {
+      BonsaiSpeciesRegistry.speciesList
+    } else {
+      BonsaiSpeciesRegistry.speciesList.filter {
+        context.getString(it.nameRes).contains(searchQuery, ignoreCase = true) ||
+        it.commonName.contains(searchQuery, ignoreCase = true) ||
+        it.scientificName.contains(searchQuery, ignoreCase = true)
+      }
+    }
+  }
+
+  Dialog(onDismissRequest = onDismiss) {
+    Card(
+      shape = RoundedCornerShape(24.dp),
+      colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+      modifier = Modifier
+        .fillMaxWidth()
+        .heightIn(max = 500.dp)
+        .padding(16.dp)
+    ) {
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+      ) {
+        Text(
+          text = stringResource(id = R.string.species_picker_title),
+          fontSize = 18.sp,
+          fontWeight = FontWeight.Bold,
+          color = MaterialTheme.colorScheme.onSurface
+        )
+
+        OutlinedTextField(
+          value = searchQuery,
+          onValueChange = { searchQuery = it },
+          placeholder = { Text(stringResource(id = R.string.species_picker_search)) },
+          singleLine = true,
+          shape = RoundedCornerShape(12.dp),
+          modifier = Modifier.fillMaxWidth(),
+          leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+          trailingIcon = {
+            if (searchQuery.isNotEmpty()) {
+              IconButton(onClick = { searchQuery = "" }) {
+                Icon(Icons.Default.Clear, contentDescription = stringResource(id = R.string.species_picker_clear))
+              }
+            }
+          }
+        )
+
+        LazyColumn(
+          modifier = Modifier
+            .weight(1f)
+            .fillMaxWidth(),
+          verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+          items(filteredSpecies) { species ->
+            Column(
+              modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(8.dp))
+                .clickable {
+                  onSelect(species)
+                  onDismiss()
+                }
+                .padding(vertical = 10.dp, horizontal = 12.dp)
+            ) {
+              Text(
+                text = stringResource(id = species.nameRes),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface
+              )
+              Text(
+                text = species.scientificName,
+                fontSize = 12.sp,
+                fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+                color = SoftGray
+              )
+            }
+          }
+          if (filteredSpecies.isEmpty()) {
+            item {
+              Box(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .padding(24.dp),
+                contentAlignment = Alignment.Center
+              ) {
+                Text(
+                  text = stringResource(id = R.string.species_picker_empty),
+                  color = SoftGray,
+                  fontSize = 14.sp
+                )
+              }
+            }
+          }
+        }
+
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.End
+        ) {
+          TextButton(onClick = onDismiss) {
+            Text(stringResource(id = R.string.btn_cancel))
+          }
+        }
+      }
+    }
+  }
+}
+
 // ---------------- DIALOGS IMPLEMENTATION ----------------
 
 @Composable
@@ -2049,6 +2182,7 @@ fun AddPlantDialog(
   var location by remember { mutableStateOf("") }
   var acquiredDateText by remember { mutableStateOf(SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())) }
   var notes by remember { mutableStateOf("") }
+  var showSpeciesPicker by remember { mutableStateOf(false) }
 
   Dialog(onDismissRequest = onDismiss) {
     Card(
@@ -2096,11 +2230,29 @@ fun AddPlantDialog(
           singleLine = true,
           shape = RoundedCornerShape(12.dp),
           modifier = Modifier.fillMaxWidth(),
+          trailingIcon = {
+            IconButton(onClick = { showSpeciesPicker = true }) {
+              Icon(
+                imageVector = Icons.Default.List,
+                contentDescription = stringResource(id = R.string.accessibility_select_species),
+                tint = PolishPrimary
+              )
+            }
+          },
           colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = PolishPrimary,
             unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
           )
         )
+
+        if (showSpeciesPicker) {
+          SpeciesPickerDialog(
+            onDismiss = { showSpeciesPicker = false },
+            onSelect = { selected ->
+              type = selected.commonName
+            }
+          )
+        }
 
         OutlinedTextField(
           value = location,
@@ -2314,7 +2466,7 @@ fun AddLogDialog(
                   }
                   if (plant.type.isNotBlank()) {
                     Text(
-                      text = plant.type,
+                      text = getLocalizedSpeciesName(plant.type),
                       fontSize = 11.sp,
                       color = SoftGray
                     )
@@ -2763,7 +2915,7 @@ fun PlantDetailDialog(
                     overflow = TextOverflow.Ellipsis
                   )
                   Text(
-                    text = plant.type.ifBlank { stringResource(id = R.string.plant_no_type) },
+                    text = getLocalizedSpeciesName(plant.type).ifBlank { stringResource(id = R.string.plant_no_type) },
                     fontSize = 11.sp,
                     color = SoftGray,
                     maxLines = 1,
@@ -3074,6 +3226,17 @@ fun PlantSummaryTabContent(
   val scrollState = rememberScrollState()
   val context = LocalContext.current
 
+  val currentMonthIndex = remember { Calendar.getInstance().get(Calendar.MONTH) }
+  val currentMonthName = remember {
+    SimpleDateFormat("MMMM", Locale.getDefault()).format(Date()).replaceFirstChar { it.uppercase() }
+  }
+  val matchedSpecies = remember(plant.type) {
+    BonsaiSpeciesRegistry.speciesList.find {
+      it.commonName.equals(plant.type, ignoreCase = true) ||
+      it.scientificName.equals(plant.type, ignoreCase = true)
+    }
+  }
+
   Column(
     modifier = Modifier
       .fillMaxSize()
@@ -3154,11 +3317,22 @@ fun PlantSummaryTabContent(
         )
 
         Text(
-          text = plant.type.ifBlank { stringResource(id = R.string.plant_no_type) },
+          text = getLocalizedSpeciesName(plant.type).ifBlank { stringResource(id = R.string.plant_no_type) },
           fontSize = 14.sp,
           color = SoftGray,
           textAlign = TextAlign.Center
         )
+
+        if (matchedSpecies != null) {
+          Text(
+            text = matchedSpecies.scientificName,
+            fontSize = 12.sp,
+            fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
+            color = SoftGray.copy(alpha = 0.8f),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = 2.dp)
+          )
+        }
 
         Spacer(modifier = Modifier.height(12.dp))
         HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.15f))
@@ -3221,6 +3395,120 @@ fun PlantSummaryTabContent(
               .clip(RoundedCornerShape(12.dp))
               .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.6f))
               .padding(12.dp)
+          )
+        }
+      }
+    }
+
+    Card(
+      modifier = Modifier.fillMaxWidth(),
+      shape = RoundedCornerShape(24.dp),
+      colors = CardDefaults.cardColors(
+        containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.12f)
+      ),
+      elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+      border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
+    ) {
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+      ) {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically
+        ) {
+          Icon(
+            imageVector = Icons.Default.DateRange,
+            contentDescription = null,
+            tint = PolishPrimary,
+            modifier = Modifier.size(24.dp)
+          )
+          Spacer(modifier = Modifier.width(8.dp))
+          Text(
+            text = stringResource(id = R.string.recommended_tasks_title, currentMonthName),
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+          )
+        }
+
+        if (matchedSpecies != null) {
+          Text(
+            text = stringResource(id = R.string.recommended_tasks_desc, stringResource(id = matchedSpecies.nameRes), matchedSpecies.scientificName),
+            fontSize = 12.sp,
+            color = SoftGray,
+            fontWeight = FontWeight.Medium
+          )
+
+          Spacer(modifier = Modifier.height(2.dp))
+
+          // List key tasks
+          val tasksToRecommend = listOf(
+            WorkTaskType.WATERING,
+            WorkTaskType.FERTILIZING,
+            WorkTaskType.PRUNING,
+            WorkTaskType.PINCHING,
+            WorkTaskType.WIRING,
+            WorkTaskType.DEFOLIATION,
+            WorkTaskType.REPOTTING,
+            WorkTaskType.SPRAYING
+          )
+
+          tasksToRecommend.chunked(2).forEach { rowTasks ->
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+              rowTasks.forEach { task ->
+                val isRecommended = matchedSpecies.recommendedMonths[task.key]?.contains(currentMonthIndex) == true
+                Row(
+                  modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(
+                      if (isRecommended) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f)
+                      else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                    )
+                    .border(
+                      width = 1.dp,
+                      color = if (isRecommended) MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                      else Color.Transparent,
+                      shape = RoundedCornerShape(12.dp)
+                    )
+                    .padding(8.dp),
+                  verticalAlignment = Alignment.CenterVertically
+                ) {
+                  Text(
+                    text = if (isRecommended) "✅" else "❌",
+                    fontSize = 14.sp
+                  )
+                  Spacer(modifier = Modifier.width(6.dp))
+                  Column {
+                    Text(
+                      text = task.getDisplayName(),
+                      fontSize = 13.sp,
+                      fontWeight = FontWeight.SemiBold,
+                      color = if (isRecommended) MaterialTheme.colorScheme.onSurface
+                      else SoftGray
+                    )
+                  }
+                }
+              }
+              // If single item in row, add spacer placeholder
+              if (rowTasks.size < 2) {
+                Spacer(modifier = Modifier.weight(1f))
+              }
+            }
+          }
+        } else {
+          // No species matched
+          Text(
+            text = stringResource(id = R.string.recommended_tasks_fallback, currentMonthName),
+            fontSize = 13.sp,
+            color = SoftGray,
+            modifier = Modifier.padding(bottom = 4.dp)
           )
         }
       }
@@ -3512,7 +3800,7 @@ fun PlantPhotosTabContent(
               ) {
                 AsyncImage(
                   model = photo.imageUri,
-                  contentDescription = "Bonsai Photo",
+                  contentDescription = stringResource(id = R.string.accessibility_bonsai_photo),
                   modifier = Modifier.fillMaxSize(),
                   contentScale = androidx.compose.ui.layout.ContentScale.Crop
                 )
@@ -3608,6 +3896,7 @@ fun EditPlantDialog(
   var location by remember { mutableStateOf(plant.location) }
   var notes by remember { mutableStateOf(plant.notes) }
   var acquiredDate by remember { mutableLongStateOf(plant.acquiredDate) }
+  var showSpeciesPicker by remember { mutableStateOf(false) }
 
   val context = LocalContext.current
   val calendar = remember { Calendar.getInstance().apply { timeInMillis = acquiredDate } }
@@ -3649,8 +3938,26 @@ fun EditPlantDialog(
           value = type,
           onValueChange = { type = it },
           label = { Text(stringResource(id = R.string.plant_species_label)) },
-          modifier = Modifier.fillMaxWidth()
+          modifier = Modifier.fillMaxWidth(),
+          trailingIcon = {
+            IconButton(onClick = { showSpeciesPicker = true }) {
+              Icon(
+                imageVector = Icons.Default.List,
+                contentDescription = stringResource(id = R.string.accessibility_select_species),
+                tint = PolishPrimary
+              )
+            }
+          }
         )
+
+        if (showSpeciesPicker) {
+          SpeciesPickerDialog(
+            onDismiss = { showSpeciesPicker = false },
+            onSelect = { selected ->
+              type = selected.commonName
+            }
+          )
+        }
 
         OutlinedTextField(
           value = location,

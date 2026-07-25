@@ -212,8 +212,57 @@
     <string name="btn_assign_this_image">Asignar esta imagen</string>
     <string name="btn_remove_current_profile_photo">Quitar foto de perfil actual</string>
     <string name="accessibility_photo_preview">Vista previa de la foto</string>
+    <string name="accessibility_bonsai_photo">Foto del bonsái</string>
     <string name="accessibility_delete">Eliminar</string>
     <string name="accessibility_preset_photo">Ilustración predefinida %1$d</string>
     <string name="toast_error_save_photo">Error al guardar foto: %1$s</string>
     <string name="error_unknown">Error desconocido</string>
+
+    <!-- Predefined Species and Monthly Care Strings -->
+    <string name="species_picker_title">Seleccionar Especie de Bonsái</string>
+    <string name="species_picker_search">Buscar especie (ej. Arce, Olmo, Pino...)</string>
+    <string name="species_picker_clear">Limpiar búsqueda</string>
+    <string name="species_picker_empty">No se encontraron especies</string>
+    <string name="accessibility_select_species">Seleccionar especie de bonsái predefinida</string>
+    <string name="recommended_tasks_title">Tareas Recomendadas (%1$s)</string>
+    <string name="recommended_tasks_desc">Calendario específico para %1$s (%2$s):</string>
+    <string name="recommended_tasks_fallback">Edita la planta y haz clic en el botón de lista junto a la especie para elegir una especie de bonsái predefinida y ver sus tareas recomendadas de este mes (%1$s).</string>
+
+    <!-- Predefined Species Names -->
+    <string name="species_arce_palmatum">Arce Palmatum</string>
+    <string name="species_olmo_chino">Olmo Chino</string>
+    <string name="species_ginkgo_biloba">Ginkgo Biloba</string>
+    <string name="species_manzano_silvestre">Manzano Silvestre</string>
+    <string name="species_cotoneaster">Cotoneaster</string>
+    <string name="species_wisteria">Glicinia</string>
+    <string name="species_higuera">Higuera</string>
+    <string name="species_membrillero">Membrillero de Japón</string>
+    <string name="species_granado_enano">Granado Enano</string>
+    <string name="species_almez">Almez</string>
+    <string name="species_carpe_japones">Carpe Japonés</string>
+    <string name="species_haya_japonesa">Haya Japonesa</string>
+    <string name="species_espino_albar">Espino Albar</string>
+    <string name="species_cerezo_flor">Cerezo de Flor / Sakura</string>
+    <string name="species_larix">Alerce</string>
+    <string name="species_pino_negro">Pino Negro Japonés</string>
+    <string name="species_pino_silvestre">Pino Silvestre</string>
+    <string name="species_pino_blanco">Pino Blanco Japonés</string>
+    <string name="species_junipero_shimpaku">Junípero Shimpaku</string>
+    <string name="species_junipero_san_jose">Junípero San José</string>
+    <string name="species_tejo">Tejo Común</string>
+    <string name="species_cipres_pantanos">Ciprés de los Pantanos</string>
+    <string name="species_cipres_lawson">Ciprés de Lawson</string>
+    <string name="species_abeto_rojo">Abeto Rojo</string>
+    <string name="species_olivo">Olivo</string>
+    <string name="species_encina">Encina</string>
+    <string name="species_alcornoque">Alcornoque</string>
+    <string name="species_acebuche">Acebuche / Olivo Silvestre</string>
+    <string name="species_pino_carrasco">Pino Carrasco</string>
+    <string name="species_ficus_retusa">Ficus Retusa</string>
+    <string name="species_carmona">Carmona / Té de Fukien</string>
+    <string name="species_serissa">Serissa / Árbol de las mil estrellas</string>
+    <string name="species_buganvilla">Buganvilla</string>
+    <string name="species_portulacaria">Portulacaria Afra / Árbol de la abundancia</string>
+    <string name="species_podocarpo">Podocarpo / Pino Budista</string>
+    <string name="species_jacaranda">Jacaranda</string>
 </resources>

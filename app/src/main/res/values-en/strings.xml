@@ -213,8 +213,57 @@
     <string name="btn_assign_this_image">Assign this image</string>
     <string name="btn_remove_current_profile_photo">Remove current profile photo</string>
     <string name="accessibility_photo_preview">Photo preview</string>
+    <string name="accessibility_bonsai_photo">Bonsai photo</string>
     <string name="accessibility_delete">Delete</string>
     <string name="accessibility_preset_photo">Preset illustration %1$d</string>
     <string name="toast_error_save_photo">Error saving photo: %1$s</string>
     <string name="error_unknown">Unknown error</string>
+
+    <!-- Predefined Species and Monthly Care Strings -->
+    <string name="species_picker_title">Select Bonsai Species</string>
+    <string name="species_picker_search">Search species (e.g., Maple, Elm, Pine...)</string>
+    <string name="species_picker_clear">Clear search</string>
+    <string name="species_picker_empty">No species found</string>
+    <string name="accessibility_select_species">Select predefined bonsai species</string>
+    <string name="recommended_tasks_title">Recommended Tasks (%1$s)</string>
+    <string name="recommended_tasks_desc">Specific calendar for %1$s (%2$s):</string>
+    <string name="recommended_tasks_fallback">Edit the plant and click the list button next to the species to choose a predefined bonsai species and see its recommended tasks for this month (%1$s).</string>
+
+    <!-- Predefined Species Names -->
+    <string name="species_arce_palmatum">Japanese Maple</string>
+    <string name="species_olmo_chino">Chinese Elm</string>
+    <string name="species_ginkgo_biloba">Ginkgo Biloba</string>
+    <string name="species_manzano_silvestre">Crabapple</string>
+    <string name="species_cotoneaster">Cotoneaster</string>
+    <string name="species_wisteria">Wisteria</string>
+    <string name="species_higuera">Fig Tree</string>
+    <string name="species_membrillero">Japanese Quince</string>
+    <string name="species_granado_enano">Dwarf Pomegranate</string>
+    <string name="species_almez">European Nettle Tree</string>
+    <string name="species_carpe_japones">Japanese Hornbeam</string>
+    <string name="species_haya_japonesa">Japanese Beech</string>
+    <string name="species_espino_albar">Hawthorn</string>
+    <string name="species_cerezo_flor">Flowering Cherry / Sakura</string>
+    <string name="species_larix">Larch</string>
+    <string name="species_pino_negro">Japanese Black Pine</string>
+    <string name="species_pino_silvestre">Scots Pine</string>
+    <string name="species_pino_blanco">Japanese White Pine</string>
+    <string name="species_junipero_shimpaku">Shimpaku Juniper</string>
+    <string name="species_junipero_san_jose">California Juniper</string>
+    <string name="species_tejo">Common Yew</string>
+    <string name="species_cipres_pantanos">Bald Cypress</string>
+    <string name="species_cipres_lawson">Lawson Cypress</string>
+    <string name="species_abeto_rojo">Norway Spruce</string>
+    <string name="species_olivo">Olive Tree</string>
+    <string name="species_encina">Holm Oak</string>
+    <string name="species_alcornoque">Cork Oak</string>
+    <string name="species_acebuche">Wild Olive</string>
+    <string name="species_pino_carrasco">Aleppo Pine</string>
+    <string name="species_ficus_retusa">Ficus Retusa</string>
+    <string name="species_carmona">Fukien Tea</string>
+    <string name="species_serissa">Snowrose / Serissa</string>
+    <string name="species_buganvilla">Bougainvillea</string>
+    <string name="species_portulacaria">Dwarf Jade</string>
+    <string name="species_podocarpo">Buddhist Pine</string>
+    <string name="species_jacaranda">Jacaranda</string>
 </resources>
