@@ -159,6 +159,9 @@
     <string name="plant_location_label">Location</string>
     <!-- Settings Theme -->
     <string name="settings_section_theme">Appearance &amp; Theme</string>
+    <string name="settings_section_contact">Support &amp; Contact</string>
+    <string name="settings_btn_contact">Contact by Email</string>
+    <string name="settings_desc_contact">Send your feedback or issues to sergio.applications@gmail.com</string>
     <string name="settings_theme_title">App Theme</string>
     <string name="settings_theme_desc">Choose application theme appearance</string>
     <string name="theme_option_system">System</string>

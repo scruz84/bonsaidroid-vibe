@@ -17,6 +17,9 @@ La aplicación está construida utilizando las mejores prácticas de desarrollo 
 *   **Calendarios de Cuidado Dinámicos:** Muestra recomendaciones de cuidado personalizadas (riego, abonado, poda, pinzado, alambrado, trasplante, etc.) específicas para la especie de tu bonsái y el mes actual del año.
 *   **Cronología y Diario de Trabajo:** Permite registrar cada acción de mantenimiento (riego, alambrado, poda, tratamiento fitosanitario, etc.) creando un histórico temporal y ordenado para ver qué cuidados ha recibido la planta en su historia.
 *   **Fotos de Evolución:** Un registro visual cronológico. Puedes subir fotos directamente desde la galería, usar la cámara del dispositivo o seleccionar una de nuestras bellas ilustraciones vectoriales integradas para personalizar el avatar.
+*   **Campos de Texto Inteligentes:** Todos los campos de texto tienen habilitada la autocapitalización de oraciones por defecto para una escritura más cómoda y profesional.
+*   **Selector de Calendario Moderno:** La selección de fechas en todos los formularios utiliza componentes modernos de Jetpack Compose (`DatePicker` y `DatePickerDialog`), garantizando una selección fluida, atractiva y 100% libre de cuelgues por incompatibilidades de contexto en diálogos de Compose.
+*   **Opción de Contacto Directo:** Añadido un botón de soporte en la sección de configuración para enviar correos directamente a `sergio.applications@gmail.com`.
 *   **Internacionalización Completa:** Traducción nativa adaptativa a 4 idiomas principales:
     *   🇪🇸 **Español**
     *   🇺🇸 **Inglés**

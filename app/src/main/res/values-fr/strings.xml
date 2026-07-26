@@ -77,6 +77,9 @@
 
     <!-- Settings Screen -->
     <string name="settings_section_theme">Apparence et Thème</string>
+    <string name="settings_section_contact">Support et contact</string>
+    <string name="settings_btn_contact">Contacter par e-mail</string>
+    <string name="settings_desc_contact">Envoyez vos commentaires ou problèmes à sergio.applications@gmail.com</string>
     <string name="settings_theme_title">Thème de l\'application</string>
     <string name="settings_theme_desc">Choisissez l\'apparence visuelle de l\'application</string>
     <string name="theme_option_system">Système</string>

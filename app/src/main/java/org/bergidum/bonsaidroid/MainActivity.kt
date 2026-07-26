@@ -16,6 +16,8 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.ActivityOptionsCompat
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -116,6 +118,45 @@ fun findActivityResultRegistryOwner(context: Context): ActivityResultRegistryOwn
     c = c.baseContext
   }
   return null
+}
+
+fun findActivity(context: Context): android.app.Activity? {
+  var c = context
+  while (c is ContextWrapper) {
+    if (c is android.app.Activity) return c
+    c = c.baseContext
+  }
+  return null
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun BonsaiDatePickerDialog(
+  initialDateMillis: Long,
+  onDateSelected: (Long) -> Unit,
+  onDismiss: () -> Unit
+) {
+  val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialDateMillis)
+  DatePickerDialog(
+    onDismissRequest = onDismiss,
+    confirmButton = {
+      TextButton(
+        onClick = {
+          datePickerState.selectedDateMillis?.let { onDateSelected(it) }
+          onDismiss()
+        }
+      ) {
+        Text(stringResource(id = android.R.string.ok))
+      }
+    },
+    dismissButton = {
+      TextButton(onClick = onDismiss) {
+        Text(stringResource(id = R.string.btn_cancel))
+      }
+    }
+  ) {
+    DatePicker(state = datePickerState)
+  }
 }
 
 @Composable
@@ -441,6 +482,7 @@ private fun PlantAppScreenContent(
               },
               singleLine = true,
               shape = RoundedCornerShape(24.dp),
+              keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
               modifier = Modifier
                 .fillMaxWidth()
                 .height(52.dp)
@@ -1199,6 +1241,40 @@ fun SettingsScreen(
         icon = Icons.Default.DeleteForever,
         color = MaterialTheme.colorScheme.error,
         onClick = onShowClearConfirmDialog
+      )
+    }
+
+    // 4. Contact / Support
+    item {
+      Text(
+        text = stringResource(id = R.string.settings_section_contact).uppercase(Locale.getDefault()),
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        color = SoftGray,
+        letterSpacing = 1.sp,
+        modifier = Modifier.padding(top = 12.dp, bottom = 8.dp)
+      )
+    }
+
+    item {
+      val context = LocalContext.current
+      SettingsItemCard(
+        title = stringResource(id = R.string.settings_btn_contact),
+        description = stringResource(id = R.string.settings_desc_contact),
+        icon = Icons.Default.Email,
+        color = PolishPrimary,
+        onClick = {
+          val intent = android.content.Intent(android.content.Intent.ACTION_SENDTO).apply {
+            data = android.net.Uri.parse("mailto:")
+            putExtra(android.content.Intent.EXTRA_EMAIL, arrayOf("sergio.applications@gmail.com"))
+            putExtra(android.content.Intent.EXTRA_SUBJECT, "BonsaiDroid Contact / Support")
+          }
+          try {
+            context.startActivity(intent)
+          } catch (e: Exception) {
+            Toast.makeText(context, "No email client found", Toast.LENGTH_SHORT).show()
+          }
+        }
       )
     }
   }
@@ -2115,6 +2191,7 @@ fun SpeciesPickerDialog(
           placeholder = { Text(stringResource(id = R.string.species_picker_search)) },
           singleLine = true,
           shape = RoundedCornerShape(12.dp),
+          keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
           modifier = Modifier.fillMaxWidth(),
           leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
           trailingIcon = {
@@ -2195,12 +2272,18 @@ fun AddPlantDialog(
   onDismiss: () -> Unit,
   onConfirm: (String, String, String, String, Long, String) -> Unit
 ) {
+  val context = LocalContext.current
   var name by remember { mutableStateOf("") }
   var type by remember { mutableStateOf("") }
   var location by remember { mutableStateOf("") }
-  var acquiredDateText by remember { mutableStateOf(SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())) }
+  var acquiredDate by remember { mutableLongStateOf(System.currentTimeMillis()) }
   var notes by remember { mutableStateOf("") }
   var showSpeciesPicker by remember { mutableStateOf(false) }
+  var showDatePicker by remember { mutableStateOf(false) }
+
+  val acquiredDateText = remember(acquiredDate) {
+    SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(acquiredDate))
+  }
 
   Dialog(onDismissRequest = onDismiss) {
     Card(
@@ -2232,6 +2315,7 @@ fun AddPlantDialog(
           placeholder = { Text(stringResource(id = R.string.dialog_add_plant_name_placeholder)) },
           singleLine = true,
           shape = RoundedCornerShape(12.dp),
+          keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
           modifier = Modifier
             .fillMaxWidth()
             .testTag("input_plant_name"),
@@ -2247,6 +2331,7 @@ fun AddPlantDialog(
           label = { Text(stringResource(id = R.string.dialog_add_plant_type_label), fontSize = 13.sp) },
           singleLine = true,
           shape = RoundedCornerShape(12.dp),
+          keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
           modifier = Modifier.fillMaxWidth(),
           trailingIcon = {
             IconButton(onClick = { showSpeciesPicker = true }) {
@@ -2278,6 +2363,7 @@ fun AddPlantDialog(
           label = { Text(stringResource(id = R.string.dialog_add_plant_location_label), fontSize = 13.sp) },
           singleLine = true,
           shape = RoundedCornerShape(12.dp),
+          keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
           modifier = Modifier.fillMaxWidth(),
           colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = PolishPrimary,
@@ -2285,19 +2371,37 @@ fun AddPlantDialog(
           )
         )
 
-        OutlinedTextField(
-          value = acquiredDateText,
-          onValueChange = { acquiredDateText = it },
-          label = { Text(stringResource(id = R.string.dialog_add_plant_acquired_date_label), fontSize = 13.sp) },
-          leadingIcon = { Icon(Icons.Default.CalendarToday, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
-          singleLine = true,
-          shape = RoundedCornerShape(12.dp),
-          modifier = Modifier.fillMaxWidth(),
-          colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
+        Box(
+          modifier = Modifier
+            .fillMaxWidth()
+            .clickable { showDatePicker = true }
+        ) {
+          OutlinedTextField(
+            value = acquiredDateText,
+            onValueChange = {},
+            readOnly = true,
+            enabled = false,
+            label = { Text(stringResource(id = R.string.dialog_add_plant_acquired_date_label), fontSize = 13.sp) },
+            leadingIcon = { Icon(Icons.Default.CalendarToday, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
+            singleLine = true,
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors(
+              disabledTextColor = MaterialTheme.colorScheme.onSurface,
+              disabledBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+              disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+              disabledLeadingIconColor = MaterialTheme.colorScheme.primary
+            )
           )
-        )
+        }
+
+        if (showDatePicker) {
+          BonsaiDatePickerDialog(
+            initialDateMillis = acquiredDate,
+            onDateSelected = { acquiredDate = it },
+            onDismiss = { showDatePicker = false }
+          )
+        }
 
         OutlinedTextField(
           value = notes,
@@ -2305,6 +2409,7 @@ fun AddPlantDialog(
           label = { Text(stringResource(id = R.string.dialog_add_plant_notes_label), fontSize = 13.sp) },
           maxLines = 3,
           shape = RoundedCornerShape(12.dp),
+          keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
           modifier = Modifier.fillMaxWidth(),
           colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = PolishPrimary,
@@ -2326,12 +2431,7 @@ fun AddPlantDialog(
           Button(
             onClick = {
               if (name.isNotBlank()) {
-                val parsedDate = try {
-                  SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).parse(acquiredDateText)?.time ?: System.currentTimeMillis()
-                } catch (e: Exception) {
-                  System.currentTimeMillis()
-                }
-                onConfirm(name, type, location, "🪴", parsedDate, notes)
+                onConfirm(name, type, location, "🪴", acquiredDate, notes)
               }
             },
             enabled = name.isNotBlank(),
@@ -2361,10 +2461,15 @@ fun AddLogDialog(
     )
   }
   var selectedTaskEnum by remember { mutableStateOf(WorkTaskType.WATERING) }
-  var workDateText by remember { mutableStateOf(SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date())) }
+  var workDate by remember { mutableLongStateOf(System.currentTimeMillis()) }
   var notes by remember { mutableStateOf("") }
   var rating by remember { mutableIntStateOf(5) } // Star health level
   val context = LocalContext.current
+  var showDatePicker by remember { mutableStateOf(false) }
+
+  val workDateText = remember(workDate) {
+    SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(workDate))
+  }
 
   Dialog(onDismissRequest = onDismiss) {
     Card(
@@ -2546,26 +2651,44 @@ fun AddLogDialog(
         }
 
         // 3. Work Date Input
-        OutlinedTextField(
-          value = workDateText,
-          onValueChange = { workDateText = it },
-          label = { Text(stringResource(id = R.string.dialog_add_log_date_label), fontSize = 13.sp) },
-          leadingIcon = {
-            Icon(
-              imageVector = Icons.Default.CalendarToday,
-              contentDescription = null,
-              tint = PolishPrimary,
-              modifier = Modifier.size(18.dp)
+        Box(
+          modifier = Modifier
+            .fillMaxWidth()
+            .clickable { showDatePicker = true }
+        ) {
+          OutlinedTextField(
+            value = workDateText,
+            onValueChange = {},
+            readOnly = true,
+            enabled = false,
+            label = { Text(stringResource(id = R.string.dialog_add_log_date_label), fontSize = 13.sp) },
+            leadingIcon = {
+              Icon(
+                imageVector = Icons.Default.CalendarToday,
+                contentDescription = null,
+                tint = PolishPrimary,
+                modifier = Modifier.size(18.dp)
+              )
+            },
+            singleLine = true,
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier.fillMaxWidth(),
+            colors = OutlinedTextFieldDefaults.colors(
+              disabledTextColor = MaterialTheme.colorScheme.onSurface,
+              disabledBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f),
+              disabledLabelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+              disabledLeadingIconColor = PolishPrimary
             )
-          },
-          singleLine = true,
-          shape = RoundedCornerShape(12.dp),
-          modifier = Modifier.fillMaxWidth(),
-          colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = PolishPrimary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.5f)
           )
-        )
+        }
+
+        if (showDatePicker) {
+          BonsaiDatePickerDialog(
+            initialDateMillis = workDate,
+            onDateSelected = { workDate = it },
+            onDismiss = { showDatePicker = false }
+          )
+        }
 
         // 4. Health rating selector
         Column {
@@ -2607,6 +2730,7 @@ fun AddLogDialog(
           placeholder = { Text(stringResource(id = R.string.dialog_add_log_notes_placeholder)) },
           maxLines = 3,
           shape = RoundedCornerShape(12.dp),
+          keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
           modifier = Modifier.fillMaxWidth(),
           colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = PolishPrimary,
@@ -2629,12 +2753,7 @@ fun AddLogDialog(
             onClick = {
               val selectedPlants = plants.filter { it.id in selectedPlantIds }
               if (selectedPlants.isNotEmpty()) {
-                val parsedWorkDate = try {
-                  SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).parse(workDateText)?.time ?: System.currentTimeMillis()
-                } catch (e: Exception) {
-                  System.currentTimeMillis()
-                }
-                onConfirm(selectedPlants, selectedTaskEnum.getDisplayNameWithEmoji(context), notes, rating, parsedWorkDate)
+                onConfirm(selectedPlants, selectedTaskEnum.getDisplayNameWithEmoji(context), notes, rating, workDate)
               }
             },
             enabled = selectedPlantIds.isNotEmpty(),
@@ -2671,6 +2790,7 @@ private fun AddPhotoDialogContent(
   var notes by remember { mutableStateOf("") }
   var selectedImageUri by remember { mutableStateOf<String?>(null) }
   var addedDate by remember { mutableLongStateOf(System.currentTimeMillis()) }
+  var showDatePicker by remember { mutableStateOf(false) }
 
   LaunchedEffect(selectedImageUri) {
     selectedImageUri?.let { uri ->
@@ -2832,27 +2952,8 @@ private fun AddPhotoDialogContent(
         }
 
         // Date selection
-        val calendar = remember(addedDate) { Calendar.getInstance().apply { timeInMillis = addedDate } }
-        val datePickerDialog = remember(addedDate) {
-          android.app.DatePickerDialog(
-            context,
-            { _, year, month, dayOfMonth ->
-              val cal = Calendar.getInstance().apply {
-                timeInMillis = addedDate
-                set(Calendar.YEAR, year)
-                set(Calendar.MONTH, month)
-                set(Calendar.DAY_OF_MONTH, dayOfMonth)
-              }
-              addedDate = cal.timeInMillis
-            },
-            calendar.get(Calendar.YEAR),
-            calendar.get(Calendar.MONTH),
-            calendar.get(Calendar.DAY_OF_MONTH)
-          )
-        }
-
         OutlinedButton(
-          onClick = { datePickerDialog.show() },
+          onClick = { showDatePicker = true },
           modifier = Modifier.fillMaxWidth(),
           shape = RoundedCornerShape(12.dp),
           colors = ButtonDefaults.outlinedButtonColors(contentColor = PolishPrimary)
@@ -2863,6 +2964,14 @@ private fun AddPhotoDialogContent(
           Text(text = stringResource(id = R.string.dialog_add_photo_date_label, dateStr), fontSize = 13.sp)
         }
 
+        if (showDatePicker) {
+          BonsaiDatePickerDialog(
+            initialDateMillis = addedDate,
+            onDateSelected = { addedDate = it },
+            onDismiss = { showDatePicker = false }
+          )
+        }
+
         // Evolution Note caption
         OutlinedTextField(
           value = notes,
@@ -2871,6 +2980,7 @@ private fun AddPhotoDialogContent(
           placeholder = { Text(stringResource(id = R.string.dialog_add_photo_notes_placeholder)) },
           maxLines = 3,
           shape = RoundedCornerShape(12.dp),
+          keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
           modifier = Modifier.fillMaxWidth(),
           colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = PolishPrimary,
@@ -4155,25 +4265,7 @@ fun EditPlantDialog(
   var notes by remember { mutableStateOf(plant.notes) }
   var acquiredDate by remember { mutableLongStateOf(plant.acquiredDate) }
   var showSpeciesPicker by remember { mutableStateOf(false) }
-
-  val context = LocalContext.current
-  val calendar = remember { Calendar.getInstance().apply { timeInMillis = acquiredDate } }
-  val datePickerDialog = remember {
-    android.app.DatePickerDialog(
-      context,
-      { _, year, month, dayOfMonth ->
-        val cal = Calendar.getInstance().apply {
-          set(Calendar.YEAR, year)
-          set(Calendar.MONTH, month)
-          set(Calendar.DAY_OF_MONTH, dayOfMonth)
-        }
-        acquiredDate = cal.timeInMillis
-      },
-      calendar.get(Calendar.YEAR),
-      calendar.get(Calendar.MONTH),
-      calendar.get(Calendar.DAY_OF_MONTH)
-    )
-  }
+  var showDatePicker by remember { mutableStateOf(false) }
 
   AlertDialog(
     onDismissRequest = onDismiss,
@@ -4189,6 +4281,7 @@ fun EditPlantDialog(
           value = name,
           onValueChange = { name = it },
           label = { Text(stringResource(id = R.string.plant_name_label)) },
+          keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
           modifier = Modifier.fillMaxWidth()
         )
 
@@ -4196,6 +4289,7 @@ fun EditPlantDialog(
           value = type,
           onValueChange = { type = it },
           label = { Text(stringResource(id = R.string.plant_species_label)) },
+          keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
           modifier = Modifier.fillMaxWidth(),
           trailingIcon = {
             IconButton(onClick = { showSpeciesPicker = true }) {
@@ -4221,11 +4315,12 @@ fun EditPlantDialog(
           value = location,
           onValueChange = { location = it },
           label = { Text(stringResource(id = R.string.plant_location_label)) },
+          keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
           modifier = Modifier.fillMaxWidth()
         )
 
         OutlinedButton(
-          onClick = { datePickerDialog.show() },
+          onClick = { showDatePicker = true },
           modifier = Modifier.fillMaxWidth()
         ) {
           val dateStr = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(acquiredDate))
@@ -4234,10 +4329,19 @@ fun EditPlantDialog(
           Text(stringResource(id = R.string.plant_acquired_date_format, dateStr))
         }
 
+        if (showDatePicker) {
+          BonsaiDatePickerDialog(
+            initialDateMillis = acquiredDate,
+            onDateSelected = { acquiredDate = it },
+            onDismiss = { showDatePicker = false }
+          )
+        }
+
         OutlinedTextField(
           value = notes,
           onValueChange = { notes = it },
           label = { Text(stringResource(id = R.string.plant_notes_label)) },
+          keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
           modifier = Modifier.fillMaxWidth(),
           minLines = 2
         )
@@ -4283,25 +4387,8 @@ fun EditWorkLogDialog(
   var rating by remember { mutableIntStateOf(log.rating) }
   var notes by remember { mutableStateOf(log.notes) }
   var workDate by remember { mutableLongStateOf(log.workDate) }
-
+  var showDatePicker by remember { mutableStateOf(false) }
   val context = LocalContext.current
-  val calendar = remember { Calendar.getInstance().apply { timeInMillis = workDate } }
-  val datePickerDialog = remember {
-    android.app.DatePickerDialog(
-      context,
-      { _, year, month, dayOfMonth ->
-        val cal = Calendar.getInstance().apply {
-          set(Calendar.YEAR, year)
-          set(Calendar.MONTH, month)
-          set(Calendar.DAY_OF_MONTH, dayOfMonth)
-        }
-        workDate = cal.timeInMillis
-      },
-      calendar.get(Calendar.YEAR),
-      calendar.get(Calendar.MONTH),
-      calendar.get(Calendar.DAY_OF_MONTH)
-    )
-  }
 
   AlertDialog(
     onDismissRequest = onDismiss,
@@ -4351,13 +4438,21 @@ fun EditWorkLogDialog(
         }
 
         OutlinedButton(
-          onClick = { datePickerDialog.show() },
+          onClick = { showDatePicker = true },
           modifier = Modifier.fillMaxWidth()
         ) {
           val dateStr = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(workDate))
           Icon(Icons.Default.CalendarToday, contentDescription = null, modifier = Modifier.size(16.dp))
           Spacer(modifier = Modifier.width(8.dp))
           Text(dateStr)
+        }
+
+        if (showDatePicker) {
+          BonsaiDatePickerDialog(
+            initialDateMillis = workDate,
+            onDateSelected = { workDate = it },
+            onDismiss = { showDatePicker = false }
+          )
         }
 
         Text(
@@ -4388,6 +4483,7 @@ fun EditWorkLogDialog(
           value = notes,
           onValueChange = { notes = it },
           label = { Text(stringResource(id = R.string.dialog_add_log_notes_label)) },
+          keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
           modifier = Modifier.fillMaxWidth(),
           minLines = 2
         )
@@ -4427,26 +4523,7 @@ fun EditPhotoDialog(
   var notes by remember { mutableStateOf(photo.notes) }
   var imageUri by remember { mutableStateOf(photo.imageUri) }
   var addedDate by remember { mutableLongStateOf(photo.addedDate) }
-
-  val context = LocalContext.current
-  val calendar = remember(addedDate) { Calendar.getInstance().apply { timeInMillis = addedDate } }
-  val datePickerDialog = remember(addedDate) {
-    android.app.DatePickerDialog(
-      context,
-      { _, year, month, dayOfMonth ->
-        val cal = Calendar.getInstance().apply {
-          timeInMillis = addedDate
-          set(Calendar.YEAR, year)
-          set(Calendar.MONTH, month)
-          set(Calendar.DAY_OF_MONTH, dayOfMonth)
-        }
-        addedDate = cal.timeInMillis
-      },
-      calendar.get(Calendar.YEAR),
-      calendar.get(Calendar.MONTH),
-      calendar.get(Calendar.DAY_OF_MONTH)
-    )
-  }
+  var showDatePicker by remember { mutableStateOf(false) }
 
   AlertDialog(
     onDismissRequest = onDismiss,
@@ -4471,7 +4548,7 @@ fun EditPhotoDialog(
         }
 
         OutlinedButton(
-          onClick = { datePickerDialog.show() },
+          onClick = { showDatePicker = true },
           modifier = Modifier.fillMaxWidth(),
           shape = RoundedCornerShape(12.dp),
           colors = ButtonDefaults.outlinedButtonColors(contentColor = PolishPrimary)
@@ -4482,10 +4559,19 @@ fun EditPhotoDialog(
           Text(text = stringResource(id = R.string.dialog_add_photo_date_label, dateStr), fontSize = 13.sp)
         }
 
+        if (showDatePicker) {
+          BonsaiDatePickerDialog(
+            initialDateMillis = addedDate,
+            onDateSelected = { addedDate = it },
+            onDismiss = { showDatePicker = false }
+          )
+        }
+
         OutlinedTextField(
           value = notes,
           onValueChange = { notes = it },
           label = { Text(stringResource(id = R.string.dialog_add_photo_notes_label)) },
+          keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
           modifier = Modifier.fillMaxWidth(),
           minLines = 2
         )

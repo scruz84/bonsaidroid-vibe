@@ -140,6 +140,9 @@ class ExampleRobolectricTest {
     assertEquals("Asignar esta imagen", esContext.getString(R.string.btn_assign_this_image))
     assertEquals("Fecha de la foto: 25/07/2026", esContext.getString(R.string.dialog_add_photo_date_label, "25/07/2026"))
     assertEquals("No hay fotos de evolución disponibles. Añade fotos de evolución para seleccionarlas como foto de perfil.", esContext.getString(R.string.no_evolution_photos_available))
+    assertEquals("Soporte y Contacto", esContext.getString(R.string.settings_section_contact))
+    assertEquals("Contactar por Email", esContext.getString(R.string.settings_btn_contact))
+    assertEquals("Envía tus comentarios o problemas a sergio.applications@gmail.com", esContext.getString(R.string.settings_desc_contact))
 
     val enContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.ENGLISH)
     assertEquals("Appearance & Theme", enContext.getString(R.string.settings_section_theme))
@@ -151,6 +154,9 @@ class ExampleRobolectricTest {
     assertEquals("Assign this image", enContext.getString(R.string.btn_assign_this_image))
     assertEquals("Photo date: 25/07/2026", enContext.getString(R.string.dialog_add_photo_date_label, "25/07/2026"))
     assertEquals("No evolution photos available. Add evolution photos to select them as profile picture.", enContext.getString(R.string.no_evolution_photos_available))
+    assertEquals("Support & Contact", enContext.getString(R.string.settings_section_contact))
+    assertEquals("Contact by Email", enContext.getString(R.string.settings_btn_contact))
+    assertEquals("Send your feedback or issues to sergio.applications@gmail.com", enContext.getString(R.string.settings_desc_contact))
 
     val frContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.FRENCH)
     assertEquals("Apparence et Thème", frContext.getString(R.string.settings_section_theme))
@@ -161,6 +167,9 @@ class ExampleRobolectricTest {
     assertEquals("Hier", frContext.getString(R.string.date_yesterday))
     assertEquals("Date de la photo : 25/07/2026", frContext.getString(R.string.dialog_add_photo_date_label, "25/07/2026"))
     assertEquals("Aucune photo d'évolution disponible. Ajoutez des photos d'évolution pour les sélectionner comme photo de profil.", frContext.getString(R.string.no_evolution_photos_available))
+    assertEquals("Support et contact", frContext.getString(R.string.settings_section_contact))
+    assertEquals("Contacter par e-mail", frContext.getString(R.string.settings_btn_contact))
+    assertEquals("Envoyez vos commentaires ou problèmes à sergio.applications@gmail.com", frContext.getString(R.string.settings_desc_contact))
 
     val itContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.ITALIAN)
     assertEquals("Aspetto e Tema", itContext.getString(R.string.settings_section_theme))
@@ -171,6 +180,9 @@ class ExampleRobolectricTest {
     assertEquals("Ieri", itContext.getString(R.string.date_yesterday))
     assertEquals("Data della foto: 25/07/2026", itContext.getString(R.string.dialog_add_photo_date_label, "25/07/2026"))
     assertEquals("Nessuna foto di evoluzione disponibile. Aggiungi foto di evoluzione per selezionarle come foto del profilo.", itContext.getString(R.string.no_evolution_photos_available))
+    assertEquals("Supporto e Contatto", itContext.getString(R.string.settings_section_contact))
+    assertEquals("Contatta via Email", itContext.getString(R.string.settings_btn_contact))
+    assertEquals("Invia feedback o problemi a sergio.applications@gmail.com", itContext.getString(R.string.settings_desc_contact))
   }
 
   @Test
@@ -220,5 +232,26 @@ class ExampleRobolectricTest {
     assertEquals(androidx.compose.material.icons.Icons.Default.Park, iconForFern)
     assertEquals(androidx.compose.material.icons.Icons.Default.Park, iconForCactus)
     assertEquals(androidx.compose.material.icons.Icons.Default.Park, iconForDefault)
+  }
+
+  @Test
+  fun `verify date labels in different languages`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+
+    val esContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.SPANISH)
+    assertEquals("Fecha de obtención (DD/MM/AAAA)", esContext.getString(R.string.dialog_add_plant_acquired_date_label))
+    assertEquals("Fecha del trabajo (DD/MM/AAAA)", esContext.getString(R.string.dialog_add_log_date_label))
+
+    val enContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.ENGLISH)
+    assertEquals("Acquisition Date (DD/MM/YYYY)", enContext.getString(R.string.dialog_add_plant_acquired_date_label))
+    assertEquals("Work Date (DD/MM/YYYY)", enContext.getString(R.string.dialog_add_log_date_label))
+
+    val frContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.FRENCH)
+    assertEquals("Date d'obtention (JJ/MM/AAAA)", frContext.getString(R.string.dialog_add_plant_acquired_date_label))
+    assertEquals("Date du travail (JJ/MM/AAAA)", frContext.getString(R.string.dialog_add_log_date_label))
+
+    val itContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.ITALIAN)
+    assertEquals("Data di acquisizione (GG/MM/AAAA)", itContext.getString(R.string.dialog_add_plant_acquired_date_label))
+    assertEquals("Data del lavoro (GG/MM/AAAA)", itContext.getString(R.string.dialog_add_log_date_label))
   }
 }
