@@ -65,7 +65,7 @@ Además, en `/app/src/main/res/` se ubican los recursos no-código del proyecto:
 
 ---
 
-## 🛠️ ¿Cómo está organizado el proyecto? (Explicación para no iniciados en Gradle)
+## 🛠️ ¿Cómo está organizado el proyecto?
 
 Si eres nuevo en el desarrollo de Android y no entiendes qué es **Gradle** o para qué sirven esos archivos con extensión `.gradle.kts`, aquí tienes una guía sencilla:
 
