@@ -76,6 +76,9 @@
     <string name="accessibility_star_rating">Puntuar %1$d estrellas</string>
 
     <!-- Settings Screen -->
+    <string name="settings_section_privacy">Privacidad y Telemetría</string>
+    <string name="settings_telemetry_title">Enviar datos de rendimiento y fallos</string>
+    <string name="settings_telemetry_desc">Ayuda a mejorar BonsaiDroid enviando telemetría de rendimiento y reportes de errores de forma 100% anónima</string>
     <string name="settings_section_theme">Apariencia y Tema</string>
     <string name="settings_section_contact">Soporte y Contacto</string>
     <string name="settings_btn_contact">Contactar por Email</string>

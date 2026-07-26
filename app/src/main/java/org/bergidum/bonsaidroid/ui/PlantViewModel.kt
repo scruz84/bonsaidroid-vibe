@@ -22,6 +22,8 @@ import kotlinx.coroutines.launch
 import org.json.JSONArray
 import org.json.JSONObject
 import org.bergidum.bonsaidroid.ui.theme.ThemeMode
+import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.google.firebase.perf.FirebasePerformance
 
 enum class AppLanguage(val code: String) {
     SYSTEM(""),
@@ -72,6 +74,28 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
         prefs.edit().putString("key_app_language", language.name).apply()
     }
 
+    // Anonymous Telemetry (Performance & Crashlytics) State
+    val isTelemetryEnabled = MutableStateFlow(getSavedTelemetryEnabled())
+
+    private fun getSavedTelemetryEnabled(): Boolean {
+        return prefs.getBoolean("key_telemetry_enabled", true)
+    }
+
+    fun setTelemetryEnabled(enabled: Boolean) {
+        isTelemetryEnabled.value = enabled
+        prefs.edit().putBoolean("key_telemetry_enabled", enabled).apply()
+        updateFirebaseTelemetry(enabled)
+    }
+
+    private fun updateFirebaseTelemetry(enabled: Boolean) {
+        try {
+            FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(enabled)
+            FirebasePerformance.getInstance().isPerformanceCollectionEnabled = enabled
+        } catch (e: Exception) {
+            // Firebase might not be fully initialized in testing or certain situations, ignore safely
+        }
+    }
+
     // Search and filter queries
     val searchQuery = MutableStateFlow("")
     val filterTaskType = MutableStateFlow<String?>(null)
@@ -92,6 +116,9 @@ class PlantViewModel(application: Application) : AndroidViewModel(application) {
             started = SharingStarted.WhileSubscribed(5000),
             initialValue = emptyList()
         )
+
+        // Apply saved telemetry collection settings on start
+        updateFirebaseTelemetry(isTelemetryEnabled.value)
     }
 
     // Filtered lists of work logs based on user search, task type, or specific plant selection

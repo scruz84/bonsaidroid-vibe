@@ -254,4 +254,47 @@ class ExampleRobolectricTest {
     assertEquals("Data di acquisizione (GG/MM/AAAA)", itContext.getString(R.string.dialog_add_plant_acquired_date_label))
     assertEquals("Data del lavoro (GG/MM/AAAA)", itContext.getString(R.string.dialog_add_log_date_label))
   }
+
+  @Test
+  fun `verify telemetry settings toggle and persist`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+    val app = context.applicationContext as android.app.Application
+    val viewModel = org.bergidum.bonsaidroid.ui.PlantViewModel(app)
+
+    // Default should be true
+    org.junit.Assert.assertTrue(viewModel.isTelemetryEnabled.value)
+
+    // Set to false
+    viewModel.setTelemetryEnabled(false)
+    org.junit.Assert.assertFalse(viewModel.isTelemetryEnabled.value)
+
+    // Check SharedPreferences directly or recreate ViewModel to verify persistence
+    val viewModel2 = org.bergidum.bonsaidroid.ui.PlantViewModel(app)
+    org.junit.Assert.assertFalse(viewModel2.isTelemetryEnabled.value)
+
+    // Set back to true
+    viewModel2.setTelemetryEnabled(true)
+    org.junit.Assert.assertTrue(viewModel2.isTelemetryEnabled.value)
+  }
+
+  @Test
+  fun `verify telemetry privacy translations`() {
+    val context = ApplicationProvider.getApplicationContext<Context>()
+
+    val esContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.SPANISH)
+    assertEquals("Privacidad y Telemetría", esContext.getString(R.string.settings_section_privacy))
+    assertEquals("Enviar datos de rendimiento y fallos", esContext.getString(R.string.settings_telemetry_title))
+
+    val enContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.ENGLISH)
+    assertEquals("Privacy and Telemetry", enContext.getString(R.string.settings_section_privacy))
+    assertEquals("Send performance data and crashes", enContext.getString(R.string.settings_telemetry_title))
+
+    val frContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.FRENCH)
+    assertEquals("Confidentialité et Télémétrie", frContext.getString(R.string.settings_section_privacy))
+    assertEquals("Envoyer les données de performance et de crash", frContext.getString(R.string.settings_telemetry_title))
+
+    val itContext = org.bergidum.bonsaidroid.data.getLocalizedContext(context, org.bergidum.bonsaidroid.ui.AppLanguage.ITALIAN)
+    assertEquals("Privacy e Telemetria", itContext.getString(R.string.settings_section_privacy))
+    assertEquals("Invia dati sulle prestazioni e crash", itContext.getString(R.string.settings_telemetry_title))
+  }
 }

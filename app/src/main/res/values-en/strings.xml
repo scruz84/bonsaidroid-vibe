@@ -76,6 +76,9 @@
     <string name="accessibility_star_rating">Rate %1$d stars</string>
 
     <!-- Settings Screen -->
+    <string name="settings_section_privacy">Privacy and Telemetry</string>
+    <string name="settings_telemetry_title">Send performance data and crashes</string>
+    <string name="settings_telemetry_desc">Help improve BonsaiDroid by sending performance telemetry and error reports 100% anonymously</string>
     <string name="settings_section_data">Data Management (Migration)</string>
     <string name="settings_btn_export_file">Export to File</string>
     <string name="settings_desc_export_file">Save a JSON file on your device to transfer it to another mobile phone</string>

@@ -1244,6 +1244,31 @@ fun SettingsScreen(
       )
     }
 
+    // Privacy and Telemetry Section
+    item {
+      Text(
+        text = stringResource(id = R.string.settings_section_privacy).uppercase(Locale.getDefault()),
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Bold,
+        color = SoftGray,
+        letterSpacing = 1.sp,
+        modifier = Modifier.padding(top = 12.dp, bottom = 8.dp)
+      )
+    }
+
+    item {
+      val isTelemetryEnabled by viewModel.isTelemetryEnabled.collectAsStateWithLifecycle()
+      SettingsToggleCard(
+        title = stringResource(id = R.string.settings_telemetry_title),
+        description = stringResource(id = R.string.settings_telemetry_desc),
+        icon = Icons.Default.Shield,
+        color = PolishPrimary,
+        checked = isTelemetryEnabled,
+        onCheckedChange = { viewModel.setTelemetryEnabled(it) },
+        testTag = "telemetry_toggle"
+      )
+    }
+
     // 4. Contact / Support
     item {
       Text(
@@ -1345,6 +1370,83 @@ fun SettingsItemCard(
         contentDescription = null,
         tint = SoftGray.copy(alpha = 0.6f),
         modifier = Modifier.size(20.dp)
+      )
+    }
+  }
+}
+
+@Composable
+fun SettingsToggleCard(
+  title: String,
+  description: String,
+  icon: androidx.compose.ui.graphics.vector.ImageVector,
+  color: Color,
+  checked: Boolean,
+  onCheckedChange: (Boolean) -> Unit,
+  testTag: String = ""
+) {
+  Card(
+    modifier = Modifier
+      .fillMaxWidth()
+      .border(
+        width = 1.dp,
+        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+        shape = RoundedCornerShape(20.dp)
+      )
+      .clickable { onCheckedChange(!checked) }
+      .testTag(testTag),
+    shape = RoundedCornerShape(20.dp),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+  ) {
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(16.dp),
+      verticalAlignment = Alignment.CenterVertically
+    ) {
+      Box(
+        modifier = Modifier
+          .size(44.dp)
+          .clip(RoundedCornerShape(12.dp))
+          .background(color.copy(alpha = 0.12f)),
+        contentAlignment = Alignment.Center
+      ) {
+        Icon(
+          imageVector = icon,
+          contentDescription = null,
+          tint = color,
+          modifier = Modifier.size(24.dp)
+        )
+      }
+
+      Spacer(modifier = Modifier.width(16.dp))
+
+      Column(
+        modifier = Modifier.weight(1f)
+      ) {
+        Text(
+          text = title,
+          fontSize = 15.sp,
+          fontWeight = FontWeight.Bold,
+          color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(modifier = Modifier.height(2.dp))
+        Text(
+          text = description,
+          fontSize = 12.sp,
+          color = SoftGray
+        )
+      }
+
+      Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        colors = SwitchDefaults.colors(
+          checkedThumbColor = Color.White,
+          checkedTrackColor = PolishPrimary,
+          uncheckedThumbColor = SoftGray,
+          uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+        )
       )
     }
   }
