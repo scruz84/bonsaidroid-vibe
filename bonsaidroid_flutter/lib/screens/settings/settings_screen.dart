@@ -1,4 +1,5 @@
-import 'dart:io';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -85,14 +86,13 @@ class SettingsScreen extends StatelessWidget {
     final vm = AppScope.of(context);
     final json = vm.exportBackup();
     try {
-      final path = await FilePicker.saveFile(
+      final uri = await FilePicker.saveFile(
         dialogTitle: 'Exportar copia de seguridad',
         fileName: 'bonsaidroid_backup.json',
-        type: FileType.custom,
-        allowedExtensions: ['json'],
+        bytes: Uint8List.fromList(utf8.encode(json)),
+        mimeType: 'application/json',
       );
-      if (path == null) return;
-      await File(path).writeAsString(json);
+      if (uri == null) return;
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Copia de seguridad exportada correctamente')),
@@ -109,14 +109,13 @@ class SettingsScreen extends StatelessWidget {
   Future<void> _importBackup(BuildContext context) async {
     final vm = AppScope.of(context);
     try {
-      final result = await FilePicker.pickFiles(
+      final file = await FilePicker.pickFile(
         dialogTitle: 'Importar copia de seguridad',
         type: FileType.custom,
         allowedExtensions: ['json'],
       );
-      final path = result?.files.single.path;
-      if (path == null) return;
-      final json = await File(path).readAsString();
+      if (file == null) return;
+      final json = utf8.decode(await file.readAsBytes());
       await vm.importBackup(json);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
