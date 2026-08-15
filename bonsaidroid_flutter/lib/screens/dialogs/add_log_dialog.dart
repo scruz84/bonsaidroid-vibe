@@ -1,0 +1,177 @@
+import 'package:flutter/material.dart';
+
+import '../../data/models.dart';
+import '../../data/work_task_type.dart';
+import '../../state/app_scope.dart';
+import '../../theme/app_theme.dart';
+import 'bonsai_date_picker.dart';
+import 'dialog_shell.dart';
+import 'star_rating_row.dart';
+import 'task_type_chip_row.dart';
+
+/// Register a work/care log against one or more plants. Multi-select
+/// checklist, single-select task-type, tap-to-set 5-star rating, date, notes
+/// — matches native `AddLogDialog`. If [preselectedPlant] is set (e.g.
+/// opened from a plant's own detail screen), only it is pre-checked.
+class AddLogDialog extends StatefulWidget {
+  const AddLogDialog({super.key, required this.plants, this.preselectedPlant});
+
+  final List<Plant> plants;
+  final Plant? preselectedPlant;
+
+  @override
+  State<AddLogDialog> createState() => _AddLogDialogState();
+}
+
+class _AddLogDialogState extends State<AddLogDialog> {
+  late Set<int> _selectedPlantIds;
+  WorkTaskType _taskType = WorkTaskType.watering;
+  int _workDate = DateTime.now().millisecondsSinceEpoch;
+  int _rating = 5;
+  final _notesController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.preselectedPlant != null) {
+      _selectedPlantIds = {widget.preselectedPlant!.id};
+    } else if (widget.plants.isNotEmpty) {
+      _selectedPlantIds = {widget.plants.first.id};
+    } else {
+      _selectedPlantIds = {};
+    }
+  }
+
+  @override
+  void dispose() {
+    _notesController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showBonsaiDatePicker(
+        context: context, initialDateMillis: _workDate);
+    if (picked != null) setState(() => _workDate = picked);
+  }
+
+  Future<void> _submit() async {
+    final selectedPlants =
+        widget.plants.where((p) => _selectedPlantIds.contains(p.id)).toList();
+    if (selectedPlants.isEmpty) return;
+    await AppScope.of(context).addWorkLogsForPlants(
+      plants: selectedPlants,
+      taskType: _taskType.labelWithEmoji,
+      notes: _notesController.text,
+      rating: _rating,
+      workDate: _workDate,
+    );
+    if (mounted) Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final allSelected = widget.plants.isNotEmpty &&
+        _selectedPlantIds.length == widget.plants.length;
+
+    return AppFormDialog(
+      title: 'Registrar Trabajo',
+      confirmLabel: 'Registrar',
+      onConfirm: _selectedPlantIds.isEmpty ? null : _submit,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Expanded(
+              child: Text('Selecciona una o varias Plantas',
+                  style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: kSoftGray)),
+            ),
+            TextButton(
+              onPressed: () => setState(() {
+                _selectedPlantIds = allSelected
+                    ? {}
+                    : widget.plants.map((p) => p.id).toSet();
+              }),
+              child: Text(allSelected
+                  ? 'Desmarcar todas'
+                  : 'Todas (${widget.plants.length})'),
+            ),
+          ],
+        ),
+        Container(
+          constraints: const BoxConstraints(maxHeight: 130),
+          decoration: BoxDecoration(
+            color: kSoftGray.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(kFieldRadius),
+            border: Border.all(color: kSoftGray.withValues(alpha: 0.3)),
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount: widget.plants.length,
+              itemBuilder: (context, index) {
+                final plant = widget.plants[index];
+                final checked = _selectedPlantIds.contains(plant.id);
+                return CheckboxListTile(
+                  dense: true,
+                  value: checked,
+                  onChanged: (value) => setState(() {
+                    if (value ?? false) {
+                      _selectedPlantIds.add(plant.id);
+                    } else {
+                      _selectedPlantIds.remove(plant.id);
+                    }
+                  }),
+                  secondary:
+                      Text(plant.emoji, style: const TextStyle(fontSize: 20)),
+                  title: Text(
+                    plant.name,
+                    style: TextStyle(
+                        fontWeight:
+                            checked ? FontWeight.bold : FontWeight.normal),
+                  ),
+                  subtitle: plant.type.isEmpty
+                      ? null
+                      : Text(plant.type,
+                          style: const TextStyle(
+                              fontSize: 12, color: kSoftGray)),
+                );
+              },
+            ),
+          ),
+        ),
+        const Text('Tipo de Trabajo',
+            style: TextStyle(
+                fontSize: 12, fontWeight: FontWeight.w600, color: kSoftGray)),
+        TaskTypeChipRow(
+          selected: _taskType,
+          onSelected: (t) => setState(() => _taskType = t),
+        ),
+        DateTriggerField(
+          label: 'Fecha del trabajo (DD/MM/AAAA)',
+          dateMillis: _workDate,
+          onTap: _pickDate,
+        ),
+        const Text('Estado de salud de la planta',
+            style: TextStyle(
+                fontSize: 12, fontWeight: FontWeight.w600, color: kSoftGray)),
+        StarRatingRow(
+          rating: _rating,
+          onChanged: (v) => setState(() => _rating = v),
+        ),
+        TextField(
+          controller: _notesController,
+          maxLines: 3,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(
+            labelText: 'Notas / Detalles del trabajo',
+            hintText: 'ej. Añadido abono, regado abundante.',
+          ),
+        ),
+      ],
+    );
+  }
+}

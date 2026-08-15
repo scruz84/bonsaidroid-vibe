@@ -1,0 +1,227 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../../../data/models.dart';
+import '../../../data/work_task_type.dart';
+import '../../../theme/app_theme.dart';
+import '../../../widgets/stored_image.dart';
+import 'quick_action_button.dart';
+
+/// Row item in the Plants tab list — avatar, name/species/location/date,
+/// delete/filter actions, notes, and 3 quick-log buttons + "Ver detalles".
+class PlantCard extends StatelessWidget {
+  const PlantCard({
+    super.key,
+    required this.plant,
+    required this.onOpenDetail,
+    required this.onDelete,
+    required this.onFilter,
+    required this.onQuickAction,
+  });
+
+  final Plant plant;
+  final VoidCallback onOpenDetail;
+  final VoidCallback onDelete;
+  final VoidCallback onFilter;
+  final ValueChanged<WorkTaskType> onQuickAction;
+
+  static const _quickActions = [
+    WorkTaskType.watering,
+    WorkTaskType.fertilizing,
+    WorkTaskType.pruning,
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      elevation: 0,
+      color: scheme.surfaceContainerHighest,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(kCardRadius),
+        side: BorderSide(color: scheme.outline.withValues(alpha: 0.4)),
+      ),
+      child: InkWell(
+        onTap: onOpenDetail,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _Avatar(plant: plant),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          plant.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          plant.type.isEmpty
+                              ? 'Especie no especificada'
+                              : plant.type,
+                          style: const TextStyle(fontSize: 13, color: kSoftGray),
+                        ),
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            const Icon(Icons.place,
+                                size: 13, color: kPolishPrimary),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                plant.location.isEmpty
+                                    ? 'Sin ubicación'
+                                    : plant.location,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                    fontSize: 12, color: kSoftGray),
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            const Icon(Icons.calendar_today,
+                                size: 12, color: kPolishPrimary),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Obtenido: ${DateFormat('dd/MM/yyyy').format(DateTime.fromMillisecondsSinceEpoch(plant.acquiredDate))}',
+                              style: const TextStyle(
+                                  fontSize: 12, color: kSoftGray),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  Column(
+                    children: [
+                      IconButton(
+                        icon: Icon(Icons.delete,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .error
+                                .withValues(alpha: 0.7)),
+                        onPressed: onDelete,
+                        tooltip: 'Eliminar planta',
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.filter_list,
+                            color: kPolishPrimary),
+                        onPressed: onFilter,
+                        tooltip: 'Ver historial',
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              if (plant.notes.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: scheme.surface.withValues(alpha: 0.5),
+                    borderRadius: BorderRadius.circular(kFieldRadius),
+                  ),
+                  child: Text(plant.notes, style: const TextStyle(fontSize: 13)),
+                ),
+              ],
+              const SizedBox(height: 12),
+              Divider(color: scheme.outline.withValues(alpha: 0.15), height: 1),
+              const SizedBox(height: 12),
+              const Text(
+                'REGISTRO RÁPIDO',
+                style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: kSoftGray,
+                    letterSpacing: 1),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Row(
+                    children: [
+                      for (final type in _quickActions) ...[
+                        QuickActionButton(
+                          icon: type.icon,
+                          color: scheme.primary,
+                          tooltip: type.label,
+                          onTap: () => onQuickAction(type),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                    ],
+                  ),
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: kPolishPrimary,
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10)),
+                    ),
+                    onPressed: onOpenDetail,
+                    icon: const Icon(Icons.info_outline, size: 14),
+                    label: const Text('Ver detalles'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Avatar extends StatelessWidget {
+  const _Avatar({required this.plant});
+
+  final Plant plant;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final uri = plant.profileImageUri;
+    if (uri != null && uri.isNotEmpty) {
+      return Container(
+        width: 54,
+        height: 54,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: kPolishPrimary, width: 1.5),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: StoredImage(uri: uri),
+      );
+    }
+    return _fallback(scheme);
+  }
+
+  Widget _fallback(ColorScheme scheme) {
+    return Container(
+      width: 54,
+      height: 54,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(plant.emoji, style: const TextStyle(fontSize: 26)),
+    );
+  }
+}
