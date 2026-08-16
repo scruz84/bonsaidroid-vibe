@@ -4,65 +4,112 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project overview
 
-BonsaiDroid is an offline-first Android app for bonsai enthusiasts: tracking plants, care activities (watering, pruning, wiring, etc.), evolution photos, and month-by-month care recommendations per species. Built with Kotlin, Jetpack Compose (Material 3), MVVM, and Room. UI strings are localized into Spanish (default), English, French, and Italian.
+BonsaiDroid is an offline-first mobile app for bonsai enthusiasts: tracking plants, care activities
+(watering, pruning, wiring, etc.), evolution photos, and month-by-month care recommendations per
+species. Built with **Flutter/Dart**, Material 3, a hand-rolled `ChangeNotifier` state layer, and
+`sqflite`. UI strings are localized into Spanish (default), English, French, and Italian via
+`flutter_gen_l10n`.
 
-The repo currently contains **two parallel implementations**:
-- `app/` — the original, feature-complete native Android app (Kotlin/Compose). This is the active codebase.
-- `bonsaidroid_flutter/` — an early-stage Flutter rewrite (untracked, in progress on the `flutter` branch). Only data models, theme, and `main.dart` exist so far; treat it as a work-in-progress port of `app/`'s data layer, not a finished app.
-
-Confirm which implementation a task targets before editing — file names overlap conceptually (e.g. both have a `PlantDatabase`, a species registry, a `WorkTaskType`) but live in different languages/directories.
+This repository originally contained a native Android (Kotlin/Compose) implementation under `app/`.
+That implementation reached full feature parity with the Flutter port and was removed — Flutter is
+now the sole, canonical implementation, targeting Android and iOS (macOS scaffolding also exists
+from `flutter create` but isn't an active target). See `ROADMAP.md` for known follow-up items
+surfaced during the native→Flutter migration (an Android `applicationId` naming issue worth
+resolving before any Play Store submission, a species-storage quirk, and doc/scaffolding
+housekeeping).
 
 ## Common commands
 
-All commands below run from the repo root and target the native Android app (`app/`).
+All commands below run from the repo root.
 
 ```bash
-./gradlew assembleDebug              # build debug APK
-./gradlew build                      # full build (compile + lint + tests)
-./gradlew test                       # run JVM unit tests (Robolectric) for all variants
-./gradlew testDebugUnitTest          # run JVM unit tests for the debug variant only
-./gradlew testDebugUnitTest --tests "org.bergidum.bonsaidroid.ExampleUnitTest"          # single test class
-./gradlew testDebugUnitTest --tests "org.bergidum.bonsaidroid.ExampleUnitTest.bonsaiSpeciesRegistry_isCorrectlyConfigured"  # single test method
-./gradlew connectedAndroidTest       # instrumented tests (needs a connected device/emulator)
-./gradlew lint                       # Android lint
+flutter pub get                      # install dependencies
+flutter run                          # run on a connected device/emulator/simulator
+flutter test                         # run the widget test suite
+flutter analyze                      # static analysis
+flutter build apk --debug            # build a debug Android APK
+flutter build apk --release          # build a release Android APK (needs signing config to install)
+flutter build ios --no-codesign      # build for iOS device without code signing (compile-only check)
+flutter build ios --simulator        # build for the iOS Simulator
+flutter gen-l10n                     # regenerate lib/l10n/app_localizations*.dart from the ARB files
+                                      # (also runs automatically on `pub get`/`build` since pubspec.yaml
+                                      # sets `generate: true`)
 ```
 
-Unit tests live in `app/src/test/` and run on the JVM via Robolectric (configured with `testOptions { unitTests { isIncludeAndroidResources = true } }` so Compose/resource-dependent tests work without a device). There is also a Roborazzi screenshot test (`GreetingScreenshotTest.kt`); its baseline lives at `app/src/test/screenshots/`. Instrumented tests live in `app/src/androidTest/` and require a device/emulator.
+iOS builds require Xcode with the matching iOS platform SDK installed (Xcode > Settings >
+Components) and CocoaPods (`brew install cocoapods`, or `gem install cocoapods`).
 
 ### Secrets
 
-The app calls the Gemini API and expects a `GEMINI_API_KEY` supplied via a `.env` file at the repo root (see `.env.example`), consumed at build time by the Secrets Gradle Plugin (`secrets { propertiesFileName = ".env" }`). Without it, the default placeholder from `.env.example` is used.
+`.env.example` documents a `GEMINI_API_KEY` placeholder left over from the native app, which never
+actually called the Gemini API (the dependency was declared but unused). There is currently no
+Gemini integration in the Flutter app either — treat `.env`/`GEMINI_API_KEY` as inert unless/until a
+Gemini-backed feature is actually added.
 
 ### Signing
 
-Release builds sign with `KEYSTORE_PATH`/`STORE_PASSWORD`/`KEY_PASSWORD` env vars (falling back to `my-upload-key.jks` in the repo root). Debug builds sign with the checked-in `debug.keystore`. Firebase (`google-services.json`) is optional — `missingGoogleServicesStrategy = WARN`, so the build won't fail without it, but Crashlytics/Performance features will be inert.
+Android release signing is not currently configured in `android/app/build.gradle.kts` — debug builds
+use Flutter's default debug signing. Set up a proper release signing config before shipping a release
+build.
 
-## Architecture (`app/`)
+## Architecture
 
-Package root: `org.bergidum.bonsaidroid`, MVVM, offline-first with Room as the single source of truth.
+Package/bundle ID: `org.bergidum.bonsaidroid_vibe` (Android `applicationId`/`namespace`, see
+`ROADMAP.md` for a note on whether this should be renamed to match the native app's
+`org.bergidum.bonsaidroid` for Play Store continuity). State management is a single hand-rolled
+`ChangeNotifier` (`AppViewModel`) propagated via a custom `InheritedNotifier` (`AppScope`) — no
+external state-management or navigation package; tab switching is a plain state index, mirroring the
+native app's single-Activity, no-navigation-library design.
 
 ```
-MainActivity.kt          Single-file UI layer: entry point, MainActivity, and ALL Composable
-                          screens/dialogs/cards (~4800 lines — PlantAppScreen, SettingsScreen,
-                          AddPlantDialog, PlantDetailDialog, EditWorkLogDialog, etc.)
-data/
-  PlantEntities.kt        Room entities: Plant, PlantWorkLog, PlantPhoto
-  PlantDao.kt              Room DAO — all SQL queries/inserts/deletes
-  PlantDatabase.kt         Room database singleton
-  PlantRepository.kt       Thin mediator between DAO and ViewModel (no business logic)
-  BonsaiSpecies.kt         Predefined species catalog (30+ species) + per-species monthly
-                            care calendars (BonsaiSpeciesRegistry)
-  WorkTaskType.kt          Catalog of work/log task types with associated string res, color, emoji
-ui/
-  PlantViewModel.kt         Single AndroidViewModel: exposes StateFlow of plants/work logs,
-                             theme mode and language preferences (via SharedPreferences),
-                             all suspend CRUD operations through PlantRepository
-  theme/                    Material 3 theme (Color.kt, Theme.kt, Type.kt)
+lib/
+  main.dart                MaterialApp setup: theme, locale/localizationsDelegates, home screen
+  data/
+    models.dart             Plant, PlantWorkLog, PlantPhoto data classes (+ JSON (de)serialization
+                             for backup export/import)
+    plant_database.dart      sqflite schema + CRUD, singleton database access
+    species_registry.dart    Predefined species catalog (34 species) + per-species monthly care
+                              calendars; each species has a stable `key` plus a per-locale name map
+                              (`localizedCommonName`) so display text and stored/matched data stay
+                              in sync across a language switch
+    work_task_type.dart      Catalog of work/log task types (key, emoji, icon, color) with a
+                              `localizedLabel(context)` extension for locale-aware display, and a
+                              `fromString` lookup tolerant of stored text in any of the 4 languages
+  state/
+    app_view_model.dart      Single app-wide ChangeNotifier: plants/work logs, search/filter state,
+                              theme mode, language mode, telemetry preference (persisted via
+                              SharedPreferences), all CRUD mediated through a PlantRepository-style
+                              data-access layer, JSON backup export/import
+    app_scope.dart           InheritedNotifier wrapper exposing AppViewModel down the widget tree
+  theme/
+    app_theme.dart           Material 3 ColorScheme/theme construction, ThemeModeSetting and
+                              LanguageModeSetting enums
+  screens/
+    home/                    Bottom-nav shell (Bitácora/Plantas/Ajustes tabs), logbook + plants
+                              tabs, weekly progress card, header
+    dialogs/                 Add/Edit Plant, Add/Edit Log, Add/Edit Photo, species picker, change
+                              profile photo — shared dialog shell for a consistent visual style
+    plant_detail/             Summary/Chronology/Photos tabs for a single plant
+    settings/                 Theme, language, backup export/import, clear-all-data, telemetry,
+                               contact
+  widgets/
+    stored_image.dart         Renders a photo from a file path/URI or a bundled preset illustration
+  l10n/
+    app_{es,en,fr,it}.arb     Translated strings (es is the template/default locale)
+    app_localizations*.dart   Generated by `flutter gen-l10n` — do not hand-edit
 ```
 
 Key points for navigating the code:
-- There is no navigation library or multi-Activity/Fragment structure — the entire UI is one Activity with Compose state-driven screen switching inside `MainActivity.kt`. When adding a screen or dialog, follow the existing pattern of a top-level `@Composable fun XyzScreen/Dialog(...)` in that same file rather than introducing a new architecture layer.
-- `PlantViewModel` is the single state owner; all Compose screens read from its `StateFlow`s and call its suspend functions for mutations. There's no per-screen ViewModel.
-- Species care recommendations (`BonsaiSpeciesRegistry`) and task types (`WorkTaskType`) are static in-code catalogs, not stored in Room — only user plant/log/photo data is persisted.
-- Localized strings live in `app/src/main/res/values{,-en,-fr,-it}/strings.xml`; species/task names are resolved through Android string resources (`nameRes`), not hardcoded, so any new species/task must add resource IDs across all four locales.
-- Dependencies are centralized in `gradle/libs.versions.toml`; several are pre-declared but commented out in `app/build.gradle.kts` (CameraX, Accompanist permissions, DataStore, Navigation Compose, Firebase Auth/Firestore) — uncomment rather than re-adding when a feature needs them.
+- There's no navigation library or route stack — `HomeShell` owns a plain tab index, and dialogs are
+  shown via `showDialog`, matching the native app's single-Activity, Compose-state-machine structure.
+- `AppViewModel` is the single state owner; every screen reads from it via `AppScope.of(context)` and
+  calls its (mostly `async`) mutation methods. There's no per-screen ViewModel.
+- Species care recommendations (`SpeciesRegistry`) and task types (`WorkTaskType`) are static in-code
+  catalogs, not stored in the database — only user plant/log/photo data is persisted.
+- Localized strings live in `lib/l10n/app_{es,en,fr,it}.arb`; add new keys to the `es` template first
+  (it's the source-of-truth locale, matching the native app's default), then add matching keys+
+  translations to `en`/`fr`/`it`. Run `flutter gen-l10n` (or just `flutter pub get`, which triggers it)
+  to regenerate the Dart bindings, then reference the string via `AppLocalizations.of(context)!.key`.
+- `WorkTaskType`/`SpeciesRegistry` deliberately separate the stable machine key (used for storage and
+  cross-locale matching) from the localized display string (resolved per-`BuildContext` at render
+  time) — follow this pattern for any new catalog entry rather than hardcoding display text.
