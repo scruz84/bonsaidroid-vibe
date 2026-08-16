@@ -1,4 +1,4 @@
-package org.bergidum.bonsaidroid_vibe
+package org.bergidum.bonsaidroid
 
 import io.flutter.embedding.android.FlutterActivity
 
