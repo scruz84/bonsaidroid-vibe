@@ -23,5 +23,3 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "bonsaidroid"
-
-include(":app")
