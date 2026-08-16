@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/stored_image.dart';
@@ -68,9 +69,10 @@ class _AddPhotoDialogState extends State<AddPhotoDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AppFormDialog(
-      title: 'Añadir Foto de Evolución',
-      confirmLabel: 'Registrar',
+      title: l10n.dialogAddPhotoTitle,
+      confirmLabel: l10n.btnRegister,
       onConfirm: _selectedUri == null ? null : _submit,
       children: [
         if (_selectedUri == null) ...[
@@ -80,7 +82,7 @@ class _AddPhotoDialogState extends State<AddPhotoDialog> {
                 child: OutlinedButton.icon(
                   onPressed: _pickFromGallery,
                   icon: const Icon(Icons.photo_library),
-                  label: const Text('Galería'),
+                  label: Text(l10n.btnGallery),
                 ),
               ),
               const SizedBox(width: 8),
@@ -88,14 +90,14 @@ class _AddPhotoDialogState extends State<AddPhotoDialog> {
                 child: OutlinedButton.icon(
                   onPressed: _pickFromCamera,
                   icon: const Icon(Icons.camera_alt),
-                  label: const Text('Cámara'),
+                  label: Text(l10n.btnCamera),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          const Text('O usa una de nuestras ilustraciones predefinidas:',
-              style: TextStyle(fontSize: 12, color: kSoftGray)),
+          Text(l10n.dialogAddPhotoOptionOr,
+              style: const TextStyle(fontSize: 12, color: kSoftGray)),
           const SizedBox(height: 8),
           Row(
             children: [
@@ -149,7 +151,7 @@ class _AddPhotoDialogState extends State<AddPhotoDialog> {
             ],
           ),
         DateTriggerField(
-          label: 'Fecha de la foto',
+          label: l10n.photoDateLabel,
           dateMillis: _addedDate,
           onTap: _pickDate,
         ),
@@ -157,9 +159,9 @@ class _AddPhotoDialogState extends State<AddPhotoDialog> {
           controller: _notesController,
           maxLines: 3,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(
-            labelText: 'Notas de evolución o trabajos',
-            hintText: 'Escribe una nota para esta foto...',
+          decoration: InputDecoration(
+            labelText: l10n.dialogAddPhotoNotesLabel,
+            hintText: l10n.dialogAddPhotoNotesPlaceholder,
           ),
         ),
       ],

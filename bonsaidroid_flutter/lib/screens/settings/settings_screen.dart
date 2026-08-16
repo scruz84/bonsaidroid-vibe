@@ -5,6 +5,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
 import 'widgets/settings_item_card.dart';
@@ -12,68 +13,65 @@ import 'widgets/settings_toggle_card.dart';
 
 const _supportEmail = 'sergio.applications@gmail.com';
 
-/// "Ajustes" tab: language (Spanish-only for now, structured for future
-/// locales), theme mode, JSON backup export/import, clear-all-data,
-/// telemetry preference toggle, and a contact-email action.
+/// "Ajustes" tab: language switcher (system + es/en/fr/it), theme mode, JSON
+/// backup export/import, clear-all-data, telemetry preference toggle, and a
+/// contact-email action.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final vm = AppScope.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        const _SectionLabel('IDIOMA'),
-        _LanguageCard(),
+        _SectionLabel(l10n.settingsSectionLanguage.toUpperCase()),
+        const _LanguageCard(),
         const SizedBox(height: 20),
-        const _SectionLabel('APARIENCIA Y TEMA'),
+        _SectionLabel(l10n.settingsSectionTheme.toUpperCase()),
         _ThemeCard(themeMode: vm.themeMode, onChanged: vm.setThemeMode),
         const SizedBox(height: 20),
-        const _SectionLabel('GESTIÓN DE DATOS (MIGRACIÓN)'),
+        _SectionLabel(l10n.settingsSectionData.toUpperCase()),
         SettingsItemCard(
-          title: 'Exportar a Archivo',
-          description:
-              'Guarda un archivo JSON en tu dispositivo para transferirlo a otro móvil',
+          title: l10n.settingsBtnExportFile,
+          description: l10n.settingsDescExportFile,
           icon: Icons.save_alt,
           color: kPolishPrimary,
           onTap: () => _exportBackup(context),
         ),
         const SizedBox(height: 8),
         SettingsItemCard(
-          title: 'Importar desde Archivo',
-          description:
-              'Selecciona un archivo JSON previamente exportado para recuperar tus datos',
+          title: l10n.settingsBtnImportFile,
+          description: l10n.settingsDescImportFile,
           icon: Icons.file_upload,
           color: kPolishSecondary,
           onTap: () => _importBackup(context),
         ),
         const SizedBox(height: 8),
         SettingsItemCard(
-          title: 'Borrar Toda la Base de Datos',
-          description:
-              'Elimina de forma permanente todas las plantas y registros de tu teléfono',
+          title: l10n.settingsBtnClearAll,
+          description: l10n.settingsDescClearAll,
           icon: Icons.delete_forever,
           color: Theme.of(context).colorScheme.error,
           onTap: () => _confirmClearAll(context),
         ),
         const SizedBox(height: 20),
-        const _SectionLabel('PRIVACIDAD Y TELEMETRÍA'),
+        _SectionLabel(l10n.settingsSectionPrivacy.toUpperCase()),
         SettingsToggleCard(
-          title: 'Enviar datos de rendimiento y fallos',
-          description:
-              'Ayuda a mejorar BonsaiDroid enviando telemetría de rendimiento y reportes de errores de forma 100% anónima',
+          title: l10n.settingsTelemetryTitle,
+          description: l10n.settingsTelemetryDesc,
           icon: Icons.shield,
           color: kPolishPrimary,
           checked: vm.isTelemetryEnabled,
           onChanged: vm.setTelemetryEnabled,
         ),
         const SizedBox(height: 20),
-        const _SectionLabel('SOPORTE Y CONTACTO'),
+        _SectionLabel(l10n.settingsSectionContact.toUpperCase()),
         SettingsItemCard(
-          title: 'Contactar por Email',
-          description: 'Envía tus comentarios o problemas a $_supportEmail',
+          title: l10n.settingsBtnContact,
+          description: l10n.settingsDescContact(_supportEmail),
           icon: Icons.email,
           color: kPolishPrimary,
           onTap: () => _contactSupport(context),
@@ -84,10 +82,11 @@ class SettingsScreen extends StatelessWidget {
 
   Future<void> _exportBackup(BuildContext context) async {
     final vm = AppScope.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final json = vm.exportBackup();
     try {
       final uri = await FilePicker.saveFile(
-        dialogTitle: 'Exportar copia de seguridad',
+        dialogTitle: l10n.exportBackupDialogTitle,
         fileName: 'bonsaidroid_backup.json',
         bytes: Uint8List.fromList(utf8.encode(json)),
         mimeType: 'application/json',
@@ -95,22 +94,23 @@ class SettingsScreen extends StatelessWidget {
       if (uri == null) return;
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Copia de seguridad exportada correctamente')),
+          SnackBar(content: Text(l10n.toastExportSuccess)),
         );
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Error: $e')));
+            .showSnackBar(SnackBar(content: Text(l10n.toastErrorPrefix('$e'))));
       }
     }
   }
 
   Future<void> _importBackup(BuildContext context) async {
     final vm = AppScope.of(context);
+    final l10n = AppLocalizations.of(context)!;
     try {
       final file = await FilePicker.pickFile(
-        dialogTitle: 'Importar copia de seguridad',
+        dialogTitle: l10n.importBackupDialogTitle,
         type: FileType.custom,
         allowedExtensions: ['json'],
       );
@@ -119,34 +119,34 @@ class SettingsScreen extends StatelessWidget {
       await vm.importBackup(json);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Datos importados correctamente')),
+          SnackBar(content: Text(l10n.toastImportSuccess)),
         );
       }
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Error: $e')));
+            .showSnackBar(SnackBar(content: Text(l10n.toastErrorPrefix('$e'))));
       }
     }
   }
 
   Future<void> _confirmClearAll(BuildContext context) async {
     final vm = AppScope.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         icon: const Icon(Icons.warning_amber_rounded, color: Colors.red),
-        title: const Text('¿Borrar todos los datos?'),
-        content: const Text(
-            'Esta acción eliminará permanentemente todas las plantas, registros y fotos. No se puede deshacer.'),
+        title: Text(l10n.dialogClearConfirmTitle),
+        content: Text(l10n.dialogClearConfirmMessage),
         actions: [
           TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancelar')),
+              child: Text(l10n.btnCancel)),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Borrar todo', style: TextStyle(color: Colors.red)),
+            child: Text(l10n.btnDeleteAllConfirm, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -155,13 +155,14 @@ class SettingsScreen extends StatelessWidget {
       await vm.clearAllData();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Todos los datos han sido eliminados')),
+          SnackBar(content: Text(l10n.toastClearSuccess)),
         );
       }
     }
   }
 
   Future<void> _contactSupport(BuildContext context) async {
+    final l10n = AppLocalizations.of(context)!;
     final uri = Uri(
       scheme: 'mailto',
       path: _supportEmail,
@@ -170,7 +171,7 @@ class SettingsScreen extends StatelessWidget {
     final launched = await launchUrl(uri);
     if (!launched && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No se encontró un cliente de correo')),
+        SnackBar(content: Text(l10n.toastNoEmailClient)),
       );
     }
   }
@@ -195,26 +196,37 @@ class _SectionLabel extends StatelessWidget {
 }
 
 class _LanguageOption {
-  const _LanguageOption(this.flag, this.label, this.available);
+  const _LanguageOption(this.flag, this.mode);
   final String flag;
-  final String label;
-  final bool available;
+  final LanguageModeSetting mode;
 }
 
 const _languageOptions = [
-  _LanguageOption('🌐', 'Sistema', true),
-  _LanguageOption('🇪🇸', 'Español', true),
-  _LanguageOption('🇬🇧', 'English', false),
-  _LanguageOption('🇫🇷', 'Français', false),
-  _LanguageOption('🇮🇹', 'Italiano', false),
+  _LanguageOption('🌐', LanguageModeSetting.system),
+  _LanguageOption('🇪🇸', LanguageModeSetting.es),
+  _LanguageOption('🇬🇧', LanguageModeSetting.en),
+  _LanguageOption('🇫🇷', LanguageModeSetting.fr),
+  _LanguageOption('🇮🇹', LanguageModeSetting.it),
 ];
 
 class _LanguageCard extends StatelessWidget {
   const _LanguageCard();
 
+  String _labelFor(AppLocalizations l10n, LanguageModeSetting mode) {
+    return switch (mode) {
+      LanguageModeSetting.system => l10n.langOptionSystem,
+      LanguageModeSetting.es => l10n.langOptionEs,
+      LanguageModeSetting.en => l10n.langOptionEn,
+      LanguageModeSetting.fr => l10n.langOptionFr,
+      LanguageModeSetting.it => l10n.langOptionIt,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final vm = AppScope.of(context);
     return Card(
       elevation: 0,
       color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
@@ -239,44 +251,36 @@ class _LanguageCard extends StatelessWidget {
                   child: const Icon(Icons.language, size: 24, color: kPolishPrimary),
                 ),
                 const SizedBox(width: 16),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Idioma de la aplicación',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-                      SizedBox(height: 2),
-                      Text('Selecciona el idioma de la interfaz',
-                          style: TextStyle(fontSize: 12, color: kSoftGray)),
+                      Text(l10n.settingsLanguageTitle,
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 2),
+                      Text(l10n.settingsLanguageDesc,
+                          style: const TextStyle(fontSize: 12, color: kSoftGray)),
                     ],
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 12),
-            // App text is Spanish-only for now; other languages are shown for
-            // visual parity with native but aren't wired up yet.
             for (final option in _languageOptions)
               ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                enabled: option.available,
                 leading: Text(option.flag, style: const TextStyle(fontSize: 20)),
-                title: Text(option.label,
+                title: Text(_labelFor(l10n, option.mode),
                     style: TextStyle(
-                        fontWeight: option.label == 'Español'
+                        fontWeight: vm.languageMode == option.mode
                             ? FontWeight.bold
                             : FontWeight.normal,
-                        color: option.label == 'Español' ? kPolishPrimary : null)),
-                trailing: option.label == 'Español'
+                        color: vm.languageMode == option.mode ? kPolishPrimary : null)),
+                trailing: vm.languageMode == option.mode
                     ? const Icon(Icons.check, color: kPolishPrimary, size: 18)
-                    : (!option.available
-                        ? const Text('Próximamente',
-                            style: TextStyle(fontSize: 11, color: kSoftGray))
-                        : null),
-                onTap: option.available && option.label != 'Español'
-                    ? () {} // Sistema currently resolves to Spanish text too.
                     : null,
+                onTap: () => vm.setLanguageMode(option.mode),
               ),
           ],
         ),
@@ -294,6 +298,7 @@ class _ThemeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       elevation: 0,
       color: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
@@ -318,15 +323,15 @@ class _ThemeCard extends StatelessWidget {
                   child: const Icon(Icons.palette, size: 24, color: kPolishPrimary),
                 ),
                 const SizedBox(width: 16),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Tema de la aplicación',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
-                      SizedBox(height: 2),
-                      Text('Elige la apariencia visual de la aplicación',
-                          style: TextStyle(fontSize: 12, color: kSoftGray)),
+                      Text(l10n.settingsThemeTitle,
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 2),
+                      Text(l10n.settingsThemeDesc,
+                          style: const TextStyle(fontSize: 12, color: kSoftGray)),
                     ],
                   ),
                 ),
@@ -338,7 +343,7 @@ class _ThemeCard extends StatelessWidget {
                 Expanded(
                   child: _ThemeOption(
                     icon: Icons.wb_sunny,
-                    label: 'Claro',
+                    label: l10n.themeOptionLight,
                     selected: themeMode == ThemeModeSetting.light,
                     onTap: () => onChanged(ThemeModeSetting.light),
                   ),
@@ -347,7 +352,7 @@ class _ThemeCard extends StatelessWidget {
                 Expanded(
                   child: _ThemeOption(
                     icon: Icons.nights_stay,
-                    label: 'Oscuro',
+                    label: l10n.themeOptionDark,
                     selected: themeMode == ThemeModeSetting.dark,
                     onTap: () => onChanged(ThemeModeSetting.dark),
                   ),
@@ -356,7 +361,7 @@ class _ThemeCard extends StatelessWidget {
                 Expanded(
                   child: _ThemeOption(
                     icon: Icons.settings_suggest,
-                    label: 'Sistema',
+                    label: l10n.themeOptionSystem,
                     selected: themeMode == ThemeModeSetting.system,
                     onTap: () => onChanged(ThemeModeSetting.system),
                   ),

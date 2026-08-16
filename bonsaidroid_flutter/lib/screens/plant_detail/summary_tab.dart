@@ -4,15 +4,11 @@ import 'package:intl/intl.dart';
 import '../../data/models.dart';
 import '../../data/species_registry.dart';
 import '../../data/work_task_type.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/stored_image.dart';
 import '../dialogs/change_profile_photo_dialog.dart';
-
-const _monthNamesEs = [
-  'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
-  'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre',
-];
 
 // Native's recommended-tasks grid shows this fixed 8-task subset.
 const _recommendedGridTasks = [
@@ -37,6 +33,7 @@ class SummaryTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = AppScope.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final plantLogs = vm.workLogs.where((l) => l.plantId == plant.id).toList();
     final species = SpeciesRegistry.find(plant.type);
     final now = DateTime.now();
@@ -50,9 +47,9 @@ class SummaryTab extends StatelessWidget {
           const SizedBox(height: 16),
           _RecommendedTasksCard(species: species, month: now.month - 1),
           const SizedBox(height: 20),
-          const Text(
-            'ÚLTIMO TRABAJO POR CATEGORÍA',
-            style: TextStyle(
+          Text(
+            l10n.lastWorkByType.toUpperCase(),
+            style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
                 color: kSoftGray,
@@ -83,16 +80,19 @@ class SummaryTab extends StatelessWidget {
 
   Future<void> _quickLog(BuildContext context, WorkTaskType type) async {
     final vm = AppScope.of(context);
+    final l10n = AppLocalizations.of(context)!;
     await vm.addWorkLog(
       plantId: plant.id,
       plantName: plant.name,
-      taskType: type.labelWithEmoji,
-      notes: 'Registro desde ficha de detalle',
+      taskType: type.localizedLabelWithEmoji(context),
+      notes: l10n.quickLogFromDetailSheet,
       rating: 5,
     );
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('¡Registrado: ${type.label} para ${plant.name}! 💚')),
+        SnackBar(
+            content: Text(l10n.toastQuickActionSuccess(
+                type.localizedLabel(context), plant.name))),
       );
     }
   }
@@ -117,6 +117,7 @@ class _HeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       elevation: 0,
       color: scheme.surfaceContainerHighest,
@@ -161,7 +162,7 @@ class _HeroCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              plant.type.isEmpty ? 'Especie no especificada' : plant.type,
+              plant.type.isEmpty ? l10n.plantNoType : plant.type,
               style: const TextStyle(fontSize: 14, color: kSoftGray),
             ),
             if (species != null) ...[
@@ -180,7 +181,7 @@ class _HeroCard extends StatelessWidget {
                 Expanded(
                   child: _StatItem(
                     icon: Icons.calendar_today,
-                    label: 'Fecha de obtención',
+                    label: l10n.plantAcquiredDateLabel,
                     value: DateFormat('dd/MM/yyyy')
                         .format(DateTime.fromMillisecondsSinceEpoch(plant.acquiredDate)),
                   ),
@@ -188,8 +189,8 @@ class _HeroCard extends StatelessWidget {
                 Expanded(
                   child: _StatItem(
                     icon: Icons.place,
-                    label: 'Ubicación',
-                    value: plant.location.isEmpty ? 'Sin ubicación' : plant.location,
+                    label: l10n.plantLocationLabel,
+                    value: plant.location.isEmpty ? l10n.plantNoLocation : plant.location,
                   ),
                 ),
               ],
@@ -277,6 +278,9 @@ class _RecommendedTasksCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toString();
+    final monthName = DateFormat.MMMM(locale).format(DateTime(2024, month + 1));
     return Card(
       elevation: 0,
       color: scheme.primaryContainer.withValues(alpha: 0.12),
@@ -294,7 +298,7 @@ class _RecommendedTasksCard extends StatelessWidget {
                 Icon(Icons.date_range, size: 18, color: scheme.primary),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text('Tareas Recomendadas (${_monthNamesEs[month]})',
+                  child: Text(l10n.recommendedTasksTitle(monthName),
                       style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ],
@@ -302,7 +306,8 @@ class _RecommendedTasksCard extends StatelessWidget {
             const SizedBox(height: 8),
             if (species != null) ...[
               Text(
-                'Calendario específico para ${species!.commonName} (${species!.scientificName}):',
+                l10n.recommendedTasksDesc(
+                    species!.localizedCommonName(context), species!.scientificName),
                 style: const TextStyle(fontSize: 12, color: kSoftGray),
               ),
               const SizedBox(height: 12),
@@ -328,9 +333,9 @@ class _RecommendedTasksCard extends StatelessWidget {
                 const SizedBox(height: 8),
               ],
             ] else
-              const Text(
-                'Edita la planta y elige una especie de bonsái predefinida para ver sus tareas recomendadas de este mes.',
-                style: TextStyle(fontSize: 13, color: kSoftGray),
+              Text(
+                l10n.recommendedTasksFallback,
+                style: const TextStyle(fontSize: 13, color: kSoftGray),
               ),
           ],
         ),
@@ -366,7 +371,7 @@ class _RecommendationChip extends StatelessWidget {
           const SizedBox(width: 6),
           Expanded(
             child: Text(
-              type.label,
+              type.localizedLabel(context),
               style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
@@ -389,6 +394,7 @@ class _LastWorkCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final log = this.log;
     return Card(
       elevation: 0,
@@ -415,7 +421,7 @@ class _LastWorkCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(type.label,
+                  Text(type.localizedLabel(context),
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
                   const SizedBox(height: 2),
                   if (log != null) ...[
@@ -449,8 +455,8 @@ class _LastWorkCard extends StatelessWidget {
                         style: const TextStyle(fontSize: 12, color: kSoftGray),
                       ),
                   ] else
-                    const Text('Sin registros aún',
-                        style: TextStyle(fontSize: 12, color: kSoftGray)),
+                    Text(l10n.noWorkRecorded,
+                        style: const TextStyle(fontSize: 12, color: kSoftGray)),
                 ],
               ),
             ),
@@ -460,7 +466,7 @@ class _LastWorkCard extends StatelessWidget {
               child: IconButton(
                 icon: Icon(Icons.add, size: 18, color: type.color),
                 onPressed: onQuickLog,
-                tooltip: 'Registro rápido',
+                tooltip: l10n.quickLogTooltip,
               ),
             ),
           ],

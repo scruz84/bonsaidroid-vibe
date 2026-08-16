@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/stored_image.dart';
@@ -28,6 +29,7 @@ class PhotosTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final sorted = [...photos]..sort((a, b) => b.addedDate.compareTo(a.addedDate));
 
     return Column(
@@ -37,10 +39,10 @@ class PhotosTab extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'FOTOS Y EVOLUCIÓN',
-                  style: TextStyle(
+                  l10n.titleBonsaiPhotos.toUpperCase(),
+                  style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: kSoftGray,
@@ -59,7 +61,7 @@ class PhotosTab extends StatelessWidget {
                   onPhotosChanged();
                 },
                 icon: const Icon(Icons.camera_alt, size: 16),
-                label: const Text('Añadir Foto'),
+                label: Text(l10n.btnAddPhoto),
               ),
             ],
           ),
@@ -68,18 +70,18 @@ class PhotosTab extends StatelessWidget {
           child: !photosLoaded
               ? const Center(child: CircularProgressIndicator())
               : sorted.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Padding(
-                        padding: EdgeInsets.all(24),
+                        padding: const EdgeInsets.all(24),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.photo_library_outlined, size: 48, color: kSoftGray),
-                            SizedBox(height: 12),
+                            const Icon(Icons.photo_library_outlined, size: 48, color: kSoftGray),
+                            const SizedBox(height: 12),
                             Text(
-                              'No hay fotos de evolución registradas. Añade una para empezar a documentar visualmente el desarrollo de tu bonsái.',
+                              l10n.emptyPhotosDesc,
                               textAlign: TextAlign.center,
-                              style: TextStyle(color: kSoftGray),
+                              style: const TextStyle(color: kSoftGray),
                             ),
                           ],
                         ),
@@ -111,21 +113,21 @@ class PhotosTab extends StatelessWidget {
 
   Future<void> _confirmDelete(BuildContext context, PlantPhoto photo) async {
     final vm = AppScope.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         icon: const Icon(Icons.warning_amber_rounded, color: Colors.red),
-        title: const Text('¿Eliminar foto?'),
-        content: const Text(
-            '¿Estás seguro de que deseas eliminar esta foto de evolución?'),
+        title: Text(l10n.dialogDeletePhotoTitle),
+        content: Text(l10n.dialogDeletePhotoMessage),
         actions: [
           TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancelar')),
+              child: Text(l10n.btnCancel)),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
+            child: Text(l10n.btnDelete, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -138,10 +140,11 @@ class PhotosTab extends StatelessWidget {
 
   Future<void> _setAsProfile(BuildContext context, PlantPhoto photo) async {
     final vm = AppScope.of(context);
+    final l10n = AppLocalizations.of(context)!;
     await vm.updatePlantProfilePhoto(plant.id, photo.imageUri);
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Foto de perfil actualizada 🖼️')),
+        SnackBar(content: Text(l10n.toastProfilePhotoUpdated)),
       );
     }
   }
@@ -163,6 +166,7 @@ class _PhotoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       elevation: 0,
       clipBehavior: Clip.antiAlias,
@@ -222,8 +226,8 @@ class _PhotoCard extends StatelessWidget {
             child: TextButton.icon(
               onPressed: onSetAsProfile,
               icon: const Icon(Icons.star, size: 16, color: kPolishPrimary),
-              label: const Text('Establecer como perfil',
-                  style: TextStyle(color: kPolishPrimary)),
+              label: Text(l10n.setAsProfilePhoto,
+                  style: const TextStyle(color: kPolishPrimary)),
             ),
           ),
         ],

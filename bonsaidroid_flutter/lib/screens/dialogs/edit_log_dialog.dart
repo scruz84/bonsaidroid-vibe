@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/models.dart';
 import '../../data/work_task_type.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
 import 'bonsai_date_picker.dart';
@@ -49,7 +50,7 @@ class _EditLogDialogState extends State<EditLogDialog> {
 
   Future<void> _submit() async {
     await AppScope.of(context).updateWorkLog(widget.log.copyWith(
-      taskType: _taskType.labelWithEmoji,
+      taskType: _taskType.localizedLabelWithEmoji(context),
       workDate: _workDate,
       rating: _rating,
       notes: _notesController.text.trim(),
@@ -59,25 +60,26 @@ class _EditLogDialogState extends State<EditLogDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AppFormDialog(
-      title: 'Editar Trabajo',
-      confirmLabel: 'Guardar Cambios',
+      title: l10n.editLogTitle,
+      confirmLabel: l10n.btnSave,
       onConfirm: _submit,
       children: [
-        const Text('Tipo de Trabajo',
-            style: TextStyle(
+        Text(l10n.dialogAddLogTypeLabel,
+            style: const TextStyle(
                 fontSize: 12, fontWeight: FontWeight.w600, color: kSoftGray)),
         TaskTypeChipRow(
           selected: _taskType,
           onSelected: (t) => setState(() => _taskType = t),
         ),
         DateTriggerField(
-          label: 'Fecha del trabajo (DD/MM/AAAA)',
+          label: l10n.dialogAddLogDateLabel,
           dateMillis: _workDate,
           onTap: _pickDate,
         ),
-        const Text('Estado de salud de la planta',
-            style: TextStyle(
+        Text(l10n.dialogAddLogHealthLabel,
+            style: const TextStyle(
                 fontSize: 12, fontWeight: FontWeight.w600, color: kSoftGray)),
         StarRatingRow(
           rating: _rating,
@@ -89,8 +91,7 @@ class _EditLogDialogState extends State<EditLogDialog> {
           minLines: 2,
           maxLines: 4,
           textCapitalization: TextCapitalization.sentences,
-          decoration:
-              const InputDecoration(labelText: 'Notas / Detalles del trabajo'),
+          decoration: InputDecoration(labelText: l10n.dialogAddLogNotesLabel),
         ),
       ],
     );

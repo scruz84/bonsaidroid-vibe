@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
+import 'l10n/app_localizations.dart';
 import 'screens/home/home_shell.dart';
 import 'state/app_scope.dart';
 import 'state/app_view_model.dart';
@@ -35,6 +37,14 @@ class BonsaiDroidApp extends StatelessWidget {
             theme: buildAppTheme(ThemeModeSetting.light, Brightness.light),
             darkTheme: buildAppTheme(ThemeModeSetting.dark, Brightness.dark),
             themeMode: themeMode,
+            locale: vm.resolvedLocale,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
             home: const HomeShell(),
           );
         },

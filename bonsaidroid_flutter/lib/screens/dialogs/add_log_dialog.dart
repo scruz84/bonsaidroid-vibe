@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/models.dart';
 import '../../data/work_task_type.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
 import 'bonsai_date_picker.dart';
@@ -60,7 +61,7 @@ class _AddLogDialogState extends State<AddLogDialog> {
     if (selectedPlants.isEmpty) return;
     await AppScope.of(context).addWorkLogsForPlants(
       plants: selectedPlants,
-      taskType: _taskType.labelWithEmoji,
+      taskType: _taskType.localizedLabelWithEmoji(context),
       notes: _notesController.text,
       rating: _rating,
       workDate: _workDate,
@@ -70,20 +71,21 @@ class _AddLogDialogState extends State<AddLogDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final allSelected = widget.plants.isNotEmpty &&
         _selectedPlantIds.length == widget.plants.length;
 
     return AppFormDialog(
-      title: 'Registrar Trabajo',
-      confirmLabel: 'Registrar',
+      title: l10n.dialogAddLogTitle,
+      confirmLabel: l10n.btnRegister,
       onConfirm: _selectedPlantIds.isEmpty ? null : _submit,
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            const Expanded(
-              child: Text('Selecciona una o varias Plantas',
-                  style: TextStyle(
+            Expanded(
+              child: Text(l10n.dialogAddLogPlantsLabel,
+                  style: const TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                       color: kSoftGray)),
@@ -95,8 +97,8 @@ class _AddLogDialogState extends State<AddLogDialog> {
                     : widget.plants.map((p) => p.id).toSet();
               }),
               child: Text(allSelected
-                  ? 'Desmarcar todas'
-                  : 'Todas (${widget.plants.length})'),
+                  ? l10n.dialogAddLogDeselectAll
+                  : l10n.dialogAddLogSelectAll(widget.plants.length)),
             ),
           ],
         ),
@@ -143,20 +145,20 @@ class _AddLogDialogState extends State<AddLogDialog> {
             ),
           ),
         ),
-        const Text('Tipo de Trabajo',
-            style: TextStyle(
+        Text(l10n.dialogAddLogTypeLabel,
+            style: const TextStyle(
                 fontSize: 12, fontWeight: FontWeight.w600, color: kSoftGray)),
         TaskTypeChipRow(
           selected: _taskType,
           onSelected: (t) => setState(() => _taskType = t),
         ),
         DateTriggerField(
-          label: 'Fecha del trabajo (DD/MM/AAAA)',
+          label: l10n.dialogAddLogDateLabel,
           dateMillis: _workDate,
           onTap: _pickDate,
         ),
-        const Text('Estado de salud de la planta',
-            style: TextStyle(
+        Text(l10n.dialogAddLogHealthLabel,
+            style: const TextStyle(
                 fontSize: 12, fontWeight: FontWeight.w600, color: kSoftGray)),
         StarRatingRow(
           rating: _rating,
@@ -166,9 +168,9 @@ class _AddLogDialogState extends State<AddLogDialog> {
           controller: _notesController,
           maxLines: 3,
           textCapitalization: TextCapitalization.sentences,
-          decoration: const InputDecoration(
-            labelText: 'Notas / Detalles del trabajo',
-            hintText: 'ej. Añadido abono, regado abundante.',
+          decoration: InputDecoration(
+            labelText: l10n.dialogAddLogNotesLabel,
+            hintText: l10n.dialogAddLogNotesPlaceholder,
           ),
         ),
       ],

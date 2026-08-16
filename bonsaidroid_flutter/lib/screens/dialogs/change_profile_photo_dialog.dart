@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/stored_image.dart';
@@ -17,20 +18,22 @@ class ChangeProfilePhotoDialog extends StatelessWidget {
   final List<PlantPhoto> photos;
 
   Future<void> _select(BuildContext context, String? uri) async {
+    final l10n = AppLocalizations.of(context)!;
     await AppScope.of(context).updatePlantProfilePhoto(plant.id, uri);
     if (context.mounted) {
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Foto de perfil actualizada 🖼️')),
+        SnackBar(content: Text(l10n.toastProfilePhotoUpdated)),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      title: const Text('Cambiar foto de perfil'),
+      title: Text(l10n.changeProfilePhotoTitle),
       content: SizedBox(
         width: 400,
         child: SingleChildScrollView(
@@ -39,8 +42,8 @@ class ChangeProfilePhotoDialog extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (photos.isNotEmpty) ...[
-                const Text('Seleccionar de tus fotos de evolución:',
-                    style: TextStyle(fontSize: 13, color: kSoftGray)),
+                Text(l10n.selectFromEvolutionPhotos,
+                    style: const TextStyle(fontSize: 13, color: kSoftGray)),
                 const SizedBox(height: 8),
                 SizedBox(
                   height: 70,
@@ -72,9 +75,9 @@ class ChangeProfilePhotoDialog extends StatelessWidget {
                   ),
                 ),
               ] else
-                const Text(
-                  'No hay fotos de evolución disponibles. Añade fotos de evolución para seleccionarlas como foto de perfil.',
-                  style: TextStyle(fontSize: 13, color: kSoftGray),
+                Text(
+                  l10n.noEvolutionPhotosAvailable,
+                  style: const TextStyle(fontSize: 13, color: kSoftGray),
                 ),
               if (plant.profileImageUri != null) ...[
                 const SizedBox(height: 16),
@@ -86,7 +89,7 @@ class ChangeProfilePhotoDialog extends StatelessWidget {
                     onPressed: () => _select(context, null),
                     style: OutlinedButton.styleFrom(foregroundColor: Colors.red),
                     icon: const Icon(Icons.delete),
-                    label: const Text('Quitar foto de perfil actual'),
+                    label: Text(l10n.btnRemoveCurrentProfilePhoto),
                   ),
                 ),
               ],
@@ -97,7 +100,7 @@ class ChangeProfilePhotoDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancelar'),
+          child: Text(l10n.btnCancel),
         ),
       ],
     );

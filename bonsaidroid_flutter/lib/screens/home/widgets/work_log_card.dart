@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../data/models.dart';
 import '../../../data/work_task_type.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
 
 /// Row item in the Logbook tab list — task icon badge, plant name + date
@@ -22,9 +23,10 @@ class WorkLogCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final taskType = WorkTaskType.fromString(log.taskType);
     final date = DateTime.fromMillisecondsSinceEpoch(log.workDate);
-    final dateLabel = _formatRelativeDate(date);
+    final dateLabel = _formatRelativeDate(context, date);
 
     return Card(
       elevation: 0,
@@ -94,7 +96,7 @@ class WorkLogCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(4),
                         ),
                         child: Text(
-                          taskType.label,
+                          taskType.localizedLabel(context),
                           style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
@@ -134,14 +136,14 @@ class WorkLogCard extends StatelessWidget {
                   IconButton(
                     icon: const Icon(Icons.edit, size: 18, color: kPolishPrimary),
                     onPressed: onEdit,
-                    tooltip: 'Editar',
+                    tooltip: l10n.btnEdit,
                   ),
                 IconButton(
                   icon: Icon(Icons.delete,
                       size: 18,
                       color: scheme.error.withValues(alpha: 0.7)),
                   onPressed: onDelete,
-                  tooltip: 'Eliminar',
+                  tooltip: l10n.btnDelete,
                 ),
               ],
             ),
@@ -151,13 +153,14 @@ class WorkLogCard extends StatelessWidget {
     );
   }
 
-  String _formatRelativeDate(DateTime date) {
+  String _formatRelativeDate(BuildContext context, DateTime date) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final target = DateTime(date.year, date.month, date.day);
     final diff = today.difference(target).inDays;
-    if (diff == 0) return 'Hoy';
-    if (diff == 1) return 'Ayer';
+    final l10n = AppLocalizations.of(context)!;
+    if (diff == 0) return l10n.dateToday;
+    if (diff == 1) return l10n.dateYesterday;
     return DateFormat('dd/MM/yyyy').format(date);
   }
 }

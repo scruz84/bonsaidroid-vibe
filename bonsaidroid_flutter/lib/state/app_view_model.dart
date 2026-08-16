@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/models.dart';
@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 
 const _keyThemeMode = 'key_theme_mode';
 const _keyTelemetryEnabled = 'key_telemetry_enabled';
+const _keyLanguageMode = 'key_language_mode';
 
 /// Single app-wide state owner, mirroring the native app's single
 /// `PlantViewModel`: holds plants/work logs, search/filter state, and
@@ -43,6 +44,19 @@ class AppViewModel extends ChangeNotifier {
   ThemeModeSetting _themeMode = ThemeModeSetting.system;
   ThemeModeSetting get themeMode => _themeMode;
 
+  LanguageModeSetting _languageMode = LanguageModeSetting.system;
+  LanguageModeSetting get languageMode => _languageMode;
+
+  /// `null` when following the system locale, so `MaterialApp.locale` falls
+  /// back to its own device-locale resolution within `supportedLocales`.
+  Locale? get resolvedLocale => switch (_languageMode) {
+        LanguageModeSetting.system => null,
+        LanguageModeSetting.es => const Locale('es'),
+        LanguageModeSetting.en => const Locale('en'),
+        LanguageModeSetting.fr => const Locale('fr'),
+        LanguageModeSetting.it => const Locale('it'),
+      };
+
   bool _isTelemetryEnabled = true;
   bool get isTelemetryEnabled => _isTelemetryEnabled;
 
@@ -66,6 +80,7 @@ class AppViewModel extends ChangeNotifier {
   Future<void> _init() async {
     final prefs = await SharedPreferences.getInstance();
     _themeMode = _parseThemeMode(prefs.getString(_keyThemeMode));
+    _languageMode = _parseLanguageMode(prefs.getString(_keyLanguageMode));
     _isTelemetryEnabled = prefs.getBool(_keyTelemetryEnabled) ?? true;
     await _reload();
     _isLoading = false;
@@ -80,6 +95,21 @@ class AppViewModel extends ChangeNotifier {
         return ThemeModeSetting.dark;
       default:
         return ThemeModeSetting.system;
+    }
+  }
+
+  LanguageModeSetting _parseLanguageMode(String? raw) {
+    switch (raw) {
+      case 'es':
+        return LanguageModeSetting.es;
+      case 'en':
+        return LanguageModeSetting.en;
+      case 'fr':
+        return LanguageModeSetting.fr;
+      case 'it':
+        return LanguageModeSetting.it;
+      default:
+        return LanguageModeSetting.system;
     }
   }
 
@@ -115,6 +145,13 @@ class AppViewModel extends ChangeNotifier {
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_keyThemeMode, mode.name);
+  }
+
+  Future<void> setLanguageMode(LanguageModeSetting mode) async {
+    _languageMode = mode;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_keyLanguageMode, mode.name);
   }
 
   Future<void> setTelemetryEnabled(bool enabled) async {

@@ -48,6 +48,15 @@ void main() {
       'Logbook empty state, Plants empty state, and full add-plant flow',
       (WidgetTester tester) async {
     await tester.runAsync(() async {
+      // Pin the test locale to Spanish: this test asserts the app's default
+      // (native-parity) copy, and the test harness otherwise defaults to
+      // en_US, which is itself a supported locale so it resolves for real
+      // rather than falling back.
+      tester.platformDispatcher.localeTestValue = const Locale('es');
+      tester.platformDispatcher.localesTestValue = const [Locale('es')];
+      addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
       final viewModel = AppViewModel();
       await tester.pumpWidget(BonsaiDroidApp(viewModel: viewModel));
       await tester.pump();

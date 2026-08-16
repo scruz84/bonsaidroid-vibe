@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 
 /// Tap-a-star-to-set 1-5 health rating, reused by the add and edit log
@@ -29,7 +30,7 @@ class StarRatingRow extends StatelessWidget {
             filled ? Icons.star : Icons.star_border,
             color: filled ? kPolishPrimary : kSoftGray.withValues(alpha: 0.4),
           ),
-          tooltip: 'Puntuar $starValue estrellas',
+          tooltip: AppLocalizations.of(context)!.accessibilityStarRating(starValue),
         );
       }),
     );

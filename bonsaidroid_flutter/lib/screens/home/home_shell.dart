@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
 import '../../state/app_view_model.dart';
 import '../../theme/app_theme.dart';
@@ -27,13 +28,6 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _tabIndex = 0;
 
-  static const _titles = ['Bitácora', 'Mis Plantas', 'Ajustes'];
-  static const _subtitles = [
-    'Resumen de trabajos realizados',
-    'Colección de plantas de tu jardín',
-    'Gestión y copia de seguridad de tus datos',
-  ];
-
   Future<void> _openAddPlant() {
     return showDialog(context: context, builder: (_) => const PlantFormDialog());
   }
@@ -47,9 +41,8 @@ class _HomeShellState extends State<HomeShell> {
       final vm = AppScope.of(context);
       if (vm.plants.isEmpty) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content:
-                  Text('Añade una planta primero antes de registrar un trabajo')),
+          SnackBar(
+              content: Text(AppLocalizations.of(context)!.toastNeedPlantFirst)),
         );
         await _openAddPlant();
       } else {
@@ -62,21 +55,18 @@ class _HomeShellState extends State<HomeShell> {
   }
 
   void _showHelpDialog() {
+    final l10n = AppLocalizations.of(context)!;
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         icon: const Icon(Icons.help_outline, color: kPolishPrimary),
-        title: const Text('¿Qué significa este porcentaje?'),
-        content: const Text(
-          'Este porcentaje calcula la proporción de tareas de mantenimiento y '
-          'cuidados registradas con una valoración excelente de salud (4 o 5 '
-          'estrellas) sobre el total de trabajos recientes en tu bitácora.',
-        ),
+        title: Text(l10n.helpProgressPercentageTitle),
+        content: Text(l10n.helpProgressPercentageDesc),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('Entendido'),
+            child: Text(l10n.btnUnderstood),
           ),
         ],
       ),
@@ -86,16 +76,20 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final vm = AppScope.of(context);
+    final l10n = AppLocalizations.of(context)!;
 
     if (vm.isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
 
+    final titles = [l10n.titleLogbook, l10n.titlePlants, l10n.titleSettings];
+    final subtitles = [l10n.subtitleLogbook, l10n.subtitlePlants, l10n.subtitleSettings];
+
     final now = DateTime.now().millisecondsSinceEpoch;
     final weekAgo = now - const Duration(days: 7).inMilliseconds;
     final weeklyLogs = vm.workLogs.where((l) => l.workDate >= weekAgo).toList();
     final tasksCount = weeklyLogs.isNotEmpty ? weeklyLogs.length : vm.workLogs.length;
-    final tasksText = '$tasksCount trabajos';
+    final tasksText = l10n.weeklyTasksCount(tasksCount);
     int percentage;
     if (weeklyLogs.isNotEmpty) {
       final good = weeklyLogs.where((l) => l.rating >= 4).length;
@@ -113,7 +107,7 @@ class _HomeShellState extends State<HomeShell> {
         child: Column(
           children: [
             HeaderSection(
-                title: _titles[_tabIndex], subtitle: _subtitles[_tabIndex]),
+                title: titles[_tabIndex], subtitle: subtitles[_tabIndex]),
             if (_tabIndex == 0)
               WeeklyProgressCard(
                 tasksText: tasksText,
@@ -167,6 +161,7 @@ class _HomeShellState extends State<HomeShell> {
 
   Widget _buildBottomBar(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       height: 80,
       decoration: BoxDecoration(
@@ -178,19 +173,19 @@ class _HomeShellState extends State<HomeShell> {
         children: [
           BottomNavItem(
             icon: Icons.assignment,
-            label: 'Inicio',
+            label: l10n.tabHome,
             selected: _tabIndex == 0,
             onTap: () => setState(() => _tabIndex = 0),
           ),
           BottomNavItem(
             icon: Icons.yard,
-            label: 'Plantas',
+            label: l10n.tabPlants,
             selected: _tabIndex == 1,
             onTap: () => setState(() => _tabIndex = 1),
           ),
           BottomNavItem(
             icon: Icons.settings,
-            label: 'Ajustes',
+            label: l10n.tabSettings,
             selected: _tabIndex == 2,
             onTap: () => setState(() => _tabIndex = 2),
           ),

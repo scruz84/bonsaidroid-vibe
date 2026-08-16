@@ -34,6 +34,11 @@ const kPillRadius = 100.0;
 /// App theme mode (mirrors the Android ThemeMode enum).
 enum ThemeModeSetting { system, light, dark }
 
+/// App display-language preference (mirrors the native app's language
+/// setting): `system` follows the device locale (falling back to Spanish if
+/// unsupported), the rest force a specific locale regardless of device.
+enum LanguageModeSetting { system, es, en, fr, it }
+
 class AppColors {
   static const ColorScheme light = ColorScheme(
     brightness: Brightness.light,

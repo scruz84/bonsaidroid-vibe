@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 
 /// Banner card on the Logbook tab summarizing recent activity, with a tap
@@ -19,6 +20,7 @@ class WeeklyProgressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Card(
@@ -35,7 +37,7 @@ class WeeklyProgressCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'PROGRESO SEMANAL',
+                    l10n.titleWeeklyProgress.toUpperCase(),
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
@@ -79,7 +81,7 @@ class WeeklyProgressCard extends StatelessWidget {
                         size: 22,
                         color: scheme.onPrimaryContainer.withValues(alpha: 0.85)),
                     onPressed: onHelpTap,
-                    tooltip: '¿Qué significa este porcentaje?',
+                    tooltip: l10n.helpProgressPercentageTitle,
                   ),
                 ],
               ),

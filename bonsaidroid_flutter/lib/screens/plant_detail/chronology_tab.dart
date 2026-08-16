@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
 import '../dialogs/add_log_dialog.dart';
@@ -48,6 +49,7 @@ class ChronologyTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = AppScope.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final logs = vm.workLogs.where((l) => l.plantId == plant.id);
 
     final items = <_ChronologyItem>[
@@ -62,10 +64,10 @@ class ChronologyTab extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'CRONOLOGÍA DE TRABAJOS',
-                  style: TextStyle(
+                  l10n.titleWorkHistory.toUpperCase(),
+                  style: const TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: kSoftGray,
@@ -84,7 +86,7 @@ class ChronologyTab extends StatelessWidget {
                       AddLogDialog(plants: [plant], preselectedPlant: plant),
                 ),
                 icon: const Icon(Icons.add, size: 16),
-                label: const Text('Registrar trabajo'),
+                label: Text(l10n.btnRegisterWork),
               ),
             ],
           ),
@@ -93,18 +95,18 @@ class ChronologyTab extends StatelessWidget {
           child: !photosLoaded
               ? const Center(child: CircularProgressIndicator())
               : items.isEmpty
-                  ? const Center(
+                  ? Center(
                       child: Padding(
-                        padding: EdgeInsets.all(24),
+                        padding: const EdgeInsets.all(24),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.history, size: 48, color: kSoftGray),
-                            SizedBox(height: 12),
+                            const Icon(Icons.history, size: 48, color: kSoftGray),
+                            const SizedBox(height: 12),
                             Text(
-                              'No hay trabajos registrados en la cronología de esta planta.',
+                              l10n.emptyHistoryDesc,
                               textAlign: TextAlign.center,
-                              style: TextStyle(color: kSoftGray),
+                              style: const TextStyle(color: kSoftGray),
                             ),
                           ],
                         ),
@@ -147,21 +149,21 @@ class ChronologyTab extends StatelessWidget {
 
   Future<void> _confirmDeleteLog(BuildContext context, PlantWorkLog log) async {
     final vm = AppScope.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         icon: const Icon(Icons.warning_amber_rounded, color: Colors.red),
-        title: const Text('¿Eliminar trabajo?'),
-        content: Text(
-            '¿Estás seguro de que deseas eliminar este registro de trabajo de ${log.plantName}?'),
+        title: Text(l10n.dialogDeleteLogTitle),
+        content: Text(l10n.dialogDeleteLogMessage(log.plantName)),
         actions: [
           TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancelar')),
+              child: Text(l10n.btnCancel)),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
+            child: Text(l10n.btnDelete, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -171,21 +173,21 @@ class ChronologyTab extends StatelessWidget {
 
   Future<void> _confirmDeletePhoto(BuildContext context, PlantPhoto photo) async {
     final vm = AppScope.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         icon: const Icon(Icons.warning_amber_rounded, color: Colors.red),
-        title: const Text('¿Eliminar foto?'),
-        content: const Text(
-            '¿Estás seguro de que deseas eliminar esta foto de evolución?'),
+        title: Text(l10n.dialogDeletePhotoTitle),
+        content: Text(l10n.dialogDeletePhotoMessage),
         actions: [
           TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancelar')),
+              child: Text(l10n.btnCancel)),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
+            child: Text(l10n.btnDelete, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),

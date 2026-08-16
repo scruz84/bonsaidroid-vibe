@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 
 /// Unified chrome for every add/edit form dialog in the app: a custom
@@ -52,8 +53,8 @@ class AppFormDialog extends StatelessWidget {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('Cancelar',
-                        style: TextStyle(color: kSoftGray)),
+                    child: Text(AppLocalizations.of(context)!.btnCancel,
+                        style: const TextStyle(color: kSoftGray)),
                   ),
                   const SizedBox(width: 12),
                   FilledButton(

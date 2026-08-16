@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/models.dart';
 import '../../data/species_registry.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
 import 'bonsai_date_picker.dart';
@@ -55,8 +56,8 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
       context: context,
       builder: (_) => const SpeciesPickerDialog(),
     );
-    if (species != null) {
-      setState(() => _typeController.text = species.commonName);
+    if (species != null && mounted) {
+      setState(() => _typeController.text = species.localizedCommonName(context));
     }
   }
 
@@ -101,24 +102,25 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
     return AnimatedBuilder(
       animation: _nameController,
       builder: (context, _) {
+        final l10n = AppLocalizations.of(context)!;
         return AppFormDialog(
-          title: _isEditing ? 'Editar Planta' : 'Añadir Nueva Planta',
-          confirmLabel: _isEditing ? 'Guardar Cambios' : 'Guardar Planta',
+          title: _isEditing ? l10n.editPlantTitle : l10n.dialogAddPlantTitle,
+          confirmLabel: _isEditing ? l10n.btnSave : l10n.btnSavePlant,
           onConfirm: _nameController.text.trim().isEmpty ? null : _submit,
           children: [
             TextField(
               controller: _nameController,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Nombre (ej. Monstera del Salón)',
-                hintText: 'Ficus, Aloe, etc.',
+              decoration: InputDecoration(
+                labelText: l10n.dialogAddPlantNameLabel,
+                hintText: l10n.dialogAddPlantNamePlaceholder,
               ),
             ),
             TextField(
               controller: _typeController,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
-                labelText: 'Especie/Variedad (ej. Monstera Deliciosa)',
+                labelText: l10n.dialogAddPlantTypeLabel,
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.list, color: kPolishPrimary),
                   onPressed: _pickSpecies,
@@ -128,12 +130,12 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
             TextField(
               controller: _locationController,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Ubicación (ej. Terraza, Interior, Balcón)',
+              decoration: InputDecoration(
+                labelText: l10n.dialogAddPlantLocationLabel,
               ),
             ),
             DateTriggerField(
-              label: 'Fecha de obtención (DD/MM/AAAA)',
+              label: l10n.dialogAddPlantAcquiredDateLabel,
               dateMillis: _acquiredDate,
               onTap: _pickDate,
             ),
@@ -141,8 +143,8 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
               controller: _notesController,
               textCapitalization: TextCapitalization.sentences,
               maxLines: 3,
-              decoration: const InputDecoration(
-                labelText: 'Notas iniciales (ej. Cuidados especiales)',
+              decoration: InputDecoration(
+                labelText: l10n.dialogAddPlantNotesLabel,
               ),
             ),
           ],

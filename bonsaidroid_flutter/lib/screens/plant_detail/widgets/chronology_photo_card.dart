@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../data/models.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/stored_image.dart';
 
@@ -22,8 +23,9 @@ class ChronologyPhotoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     final date = DateTime.fromMillisecondsSinceEpoch(photo.addedDate);
-    final dateLabel = _formatRelativeDate(date);
+    final dateLabel = _formatRelativeDate(context, date);
 
     return Card(
       elevation: 0,
@@ -49,12 +51,12 @@ class ChronologyPhotoCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
-                          'Fotos y Evolución',
+                          l10n.titleBonsaiPhotos,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -96,13 +98,13 @@ class ChronologyPhotoCard extends StatelessWidget {
                 IconButton(
                   icon: const Icon(Icons.edit, size: 18, color: kPolishPrimary),
                   onPressed: onEdit,
-                  tooltip: 'Editar',
+                  tooltip: l10n.btnEdit,
                 ),
                 IconButton(
                   icon: Icon(Icons.delete,
                       size: 18, color: scheme.error.withValues(alpha: 0.7)),
                   onPressed: onDelete,
-                  tooltip: 'Eliminar',
+                  tooltip: l10n.btnDelete,
                 ),
               ],
             ),
@@ -112,13 +114,14 @@ class ChronologyPhotoCard extends StatelessWidget {
     );
   }
 
-  String _formatRelativeDate(DateTime date) {
+  String _formatRelativeDate(BuildContext context, DateTime date) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final target = DateTime(date.year, date.month, date.day);
     final diff = today.difference(target).inDays;
-    if (diff == 0) return 'Hoy';
-    if (diff == 1) return 'Ayer';
+    final l10n = AppLocalizations.of(context)!;
+    if (diff == 0) return l10n.dateToday;
+    if (diff == 1) return l10n.dateYesterday;
     return DateFormat('dd/MM/yyyy').format(date);
   }
 }

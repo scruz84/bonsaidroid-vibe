@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../data/models.dart';
 import '../../data/work_task_type.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
 import '../../state/app_view_model.dart';
 import '../../theme/app_theme.dart';
@@ -27,6 +28,7 @@ class LogbookTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = AppScope.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final logs = vm.filteredWorkLogs;
 
     return Column(
@@ -37,7 +39,7 @@ class LogbookTab extends StatelessWidget {
             onChanged: vm.setSearchQuery,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              hintText: 'Buscar por planta o notas...',
+              hintText: l10n.searchPlaceholder,
               prefixIcon: const Icon(Icons.search),
               suffixIcon: vm.searchQuery.isEmpty
                   ? null
@@ -51,12 +53,12 @@ class LogbookTab extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Align(
             alignment: Alignment.centerLeft,
-            child: Text('FILTRAR TRABAJOS',
-                style: TextStyle(
+            child: Text(l10n.titleFilterJobs.toUpperCase(),
+                style: const TextStyle(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                     color: kSoftGray,
@@ -71,14 +73,14 @@ class LogbookTab extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             children: [
               CustomChip(
-                label: 'Todos',
+                label: l10n.filterAll,
                 selected: vm.filterTaskType == null,
                 onTap: () => vm.setFilterTaskType(null),
               ),
               const SizedBox(width: 8),
               for (final type in WorkTaskType.values) ...[
                 CustomChip(
-                  label: type.label,
+                  label: type.localizedLabel(context),
                   icon: type.icon,
                   selected: vm.filterTaskType == type,
                   onTap: () => vm.setFilterTaskType(type),
@@ -95,7 +97,7 @@ class LogbookTab extends StatelessWidget {
             child: Align(
               alignment: Alignment.centerLeft,
               child: _PlantFilterPill(
-                label: _plantNameFor(vm, vm.filterPlantId!),
+                label: l10n.filterByPlant(_plantNameFor(vm, vm.filterPlantId!)),
                 onClear: () => vm.setFilterPlantId(null),
               ),
             ),
@@ -106,13 +108,13 @@ class LogbookTab extends StatelessWidget {
           child: logs.isEmpty
               ? EmptyStateView(
                   emoji: '📝',
-                  title: 'No hay trabajos registrados',
+                  title: l10n.emptyLogsTitle,
                   description: hasPlants
-                      ? 'Registra tu primer riego, abonado o poda para llevar la bitácora de tus plantas al día.'
-                      : 'Primero debes registrar alguna planta para empezar a anotar trabajos sobre ella.',
+                      ? l10n.emptyLogsDescHasPlants
+                      : l10n.emptyLogsDescNoPlants,
                   buttonLabel: hasPlants
-                      ? 'Registrar Primer Trabajo'
-                      : 'Añadir Mi Primera Planta',
+                      ? l10n.btnRegisterFirstJob
+                      : l10n.btnAddFirstPlant,
                   buttonIcon: hasPlants ? Icons.assignment : Icons.add,
                   onPressed: hasPlants ? onAddLog : onAddPlant,
                 )
@@ -146,22 +148,22 @@ class LogbookTab extends StatelessWidget {
 
   Future<void> _confirmDelete(BuildContext context, PlantWorkLog log) async {
     final vm = AppScope.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         icon: const Icon(Icons.warning_amber_rounded, color: Colors.red),
-        title: const Text('¿Eliminar trabajo?'),
-        content: Text(
-            '¿Estás seguro de que deseas eliminar este registro de trabajo de ${log.plantName}?'),
+        title: Text(l10n.dialogDeleteLogTitle),
+        content: Text(l10n.dialogDeleteLogMessage(log.plantName)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancelar'),
+            child: Text(l10n.btnCancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
+            child: Text(l10n.btnDelete, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -175,6 +177,8 @@ class LogbookTab extends StatelessWidget {
 class _PlantFilterPill extends StatelessWidget {
   const _PlantFilterPill({required this.label, required this.onClear});
 
+  /// Already-formatted "Filtering by: X" text (see [AppLocalizations
+  /// .filterByPlant]).
   final String label;
   final VoidCallback onClear;
 
@@ -190,7 +194,7 @@ class _PlantFilterPill extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('Filtrando por: $label', style: const TextStyle(fontSize: 12)),
+          Text(label, style: const TextStyle(fontSize: 12)),
           const SizedBox(width: 4),
           InkWell(
             onTap: onClear,

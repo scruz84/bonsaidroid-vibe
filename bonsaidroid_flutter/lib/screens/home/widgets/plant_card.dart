@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../../data/models.dart';
 import '../../../data/work_task_type.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/stored_image.dart';
 import 'quick_action_button.dart';
@@ -34,6 +35,7 @@ class PlantCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       clipBehavior: Clip.antiAlias,
       elevation: 0,
@@ -68,7 +70,7 @@ class PlantCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Text(
                           plant.type.isEmpty
-                              ? 'Especie no especificada'
+                              ? l10n.plantNoType
                               : plant.type,
                           style: const TextStyle(fontSize: 13, color: kSoftGray),
                         ),
@@ -81,7 +83,7 @@ class PlantCard extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 plant.location.isEmpty
-                                    ? 'Sin ubicación'
+                                    ? l10n.plantNoLocation
                                     : plant.location,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -98,7 +100,9 @@ class PlantCard extends StatelessWidget {
                                 size: 12, color: kPolishPrimary),
                             const SizedBox(width: 4),
                             Text(
-                              'Obtenido: ${DateFormat('dd/MM/yyyy').format(DateTime.fromMillisecondsSinceEpoch(plant.acquiredDate))}',
+                              l10n.plantAcquiredDateFormat(DateFormat('dd/MM/yyyy')
+                                  .format(DateTime.fromMillisecondsSinceEpoch(
+                                      plant.acquiredDate))),
                               style: const TextStyle(
                                   fontSize: 12, color: kSoftGray),
                             ),
@@ -116,13 +120,13 @@ class PlantCard extends StatelessWidget {
                                 .error
                                 .withValues(alpha: 0.7)),
                         onPressed: onDelete,
-                        tooltip: 'Eliminar planta',
+                        tooltip: l10n.accessibilityDeletePlant,
                       ),
                       IconButton(
                         icon: const Icon(Icons.filter_list,
                             color: kPolishPrimary),
                         onPressed: onFilter,
-                        tooltip: 'Ver historial',
+                        tooltip: l10n.accessibilityViewHistory,
                       ),
                     ],
                   ),
@@ -143,9 +147,9 @@ class PlantCard extends StatelessWidget {
               const SizedBox(height: 12),
               Divider(color: scheme.outline.withValues(alpha: 0.15), height: 1),
               const SizedBox(height: 12),
-              const Text(
-                'REGISTRO RÁPIDO',
-                style: TextStyle(
+              Text(
+                l10n.titleQuickRegister.toUpperCase(),
+                style: const TextStyle(
                     fontSize: 10,
                     fontWeight: FontWeight.bold,
                     color: kSoftGray,
@@ -161,7 +165,7 @@ class PlantCard extends StatelessWidget {
                         QuickActionButton(
                           icon: type.icon,
                           color: scheme.primary,
-                          tooltip: type.label,
+                          tooltip: type.localizedLabel(context),
                           onTap: () => onQuickAction(type),
                         ),
                         const SizedBox(width: 8),
@@ -176,7 +180,7 @@ class PlantCard extends StatelessWidget {
                     ),
                     onPressed: onOpenDetail,
                     icon: const Icon(Icons.info_outline, size: 14),
-                    label: const Text('Ver detalles'),
+                    label: Text(l10n.viewDetails),
                   ),
                 ],
               ),

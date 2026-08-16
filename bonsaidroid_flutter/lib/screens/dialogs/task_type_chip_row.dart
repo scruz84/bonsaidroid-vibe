@@ -47,7 +47,7 @@ class TaskTypeChipRow extends StatelessWidget {
                       size: 18,
                       color: isSelected ? kPolishPrimary : kSoftGray),
                   const SizedBox(width: 6),
-                  Text(type.label),
+                  Text(type.localizedLabel(context)),
                 ],
               ),
             ),

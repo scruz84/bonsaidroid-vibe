@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/species_registry.dart';
+import '../../l10n/app_localizations.dart';
 import '../../theme/app_theme.dart';
 
 /// Search-as-you-type picker over [SpeciesRegistry.speciesList], matching
@@ -25,11 +26,13 @@ class _SpeciesPickerDialogState extends State<SpeciesPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final query = _query.trim().toLowerCase();
     final results = query.isEmpty
         ? SpeciesRegistry.speciesList
         : SpeciesRegistry.speciesList
             .where((s) =>
+                s.localizedCommonName(context).toLowerCase().contains(query) ||
                 s.commonName.toLowerCase().contains(query) ||
                 s.scientificName.toLowerCase().contains(query))
             .toList();
@@ -45,14 +48,14 @@ class _SpeciesPickerDialogState extends State<SpeciesPickerDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Seleccionar Especie de Bonsái',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              Text(l10n.speciesPickerTitle,
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               TextField(
                 controller: _searchController,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
-                  hintText: 'Buscar especie (ej. Arce, Olmo, Pino...)',
+                  hintText: l10n.speciesPickerSearch,
                   prefixIcon: const Icon(Icons.search),
                   suffixIcon: _query.isEmpty
                       ? null
@@ -69,11 +72,11 @@ class _SpeciesPickerDialogState extends State<SpeciesPickerDialog> {
               const SizedBox(height: 8),
               Flexible(
                 child: results.isEmpty
-                    ? const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 24),
+                    ? Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 24),
                         child: Center(
-                          child: Text('No se encontraron especies',
-                              style: TextStyle(color: kSoftGray)),
+                          child: Text(l10n.speciesPickerEmpty,
+                              style: const TextStyle(color: kSoftGray)),
                         ),
                       )
                     : ListView.separated(
@@ -91,7 +94,7 @@ class _SpeciesPickerDialogState extends State<SpeciesPickerDialog> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(species.commonName,
+                                  Text(species.localizedCommonName(context),
                                       style: const TextStyle(
                                           fontWeight: FontWeight.w600,
                                           fontSize: 15)),
@@ -112,7 +115,7 @@ class _SpeciesPickerDialogState extends State<SpeciesPickerDialog> {
                 alignment: Alignment.centerRight,
                 child: TextButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('Cancelar'),
+                  child: Text(l10n.btnCancel),
                 ),
               ),
             ],

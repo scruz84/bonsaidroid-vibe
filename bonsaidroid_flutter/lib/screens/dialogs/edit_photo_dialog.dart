@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
 import '../../widgets/stored_image.dart';
 import 'bonsai_date_picker.dart';
@@ -50,9 +51,10 @@ class _EditPhotoDialogState extends State<EditPhotoDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return AppFormDialog(
-      title: 'Editar Foto',
-      confirmLabel: 'Guardar Cambios',
+      title: l10n.editPhotoTitle,
+      confirmLabel: l10n.btnSave,
       onConfirm: _submit,
       children: [
         ClipRRect(
@@ -64,7 +66,7 @@ class _EditPhotoDialogState extends State<EditPhotoDialog> {
           ),
         ),
         DateTriggerField(
-          label: 'Fecha de la foto',
+          label: l10n.photoDateLabel,
           dateMillis: _addedDate,
           onTap: _pickDate,
         ),
@@ -73,8 +75,7 @@ class _EditPhotoDialogState extends State<EditPhotoDialog> {
           minLines: 2,
           maxLines: 4,
           textCapitalization: TextCapitalization.sentences,
-          decoration:
-              const InputDecoration(labelText: 'Notas de evolución o trabajos'),
+          decoration: InputDecoration(labelText: l10n.dialogAddPhotoNotesLabel),
         ),
       ],
     );

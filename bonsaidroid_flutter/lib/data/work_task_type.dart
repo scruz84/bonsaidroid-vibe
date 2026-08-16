@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../l10n/app_localizations.dart';
+
 /// Work task types for maintenance, with a stable machine key, an emoji, a
-/// Spanish display label, a distinct icon/color per type, and a lookup that
-/// tolerates the localized display names stored in older logs.
+/// Spanish fallback label (kept as the enum's compile-time default; UI code
+/// should call [WorkTaskTypeLocalization.localizedLabel] instead), a
+/// distinct icon/color per type, and a lookup that tolerates the localized
+/// display names stored in older logs.
 enum WorkTaskType {
   watering(
     'WATERING',
@@ -90,8 +94,6 @@ enum WorkTaskType {
   final IconData icon;
   final Color color;
 
-  String get labelWithEmoji => '$label $emoji';
-
   /// Maps an arbitrary stored task string (which may be a display name in any
   /// supported language, with or without emoji) to the closest [WorkTaskType].
   static WorkTaskType fromString(String raw) {
@@ -135,4 +137,32 @@ enum WorkTaskType {
     }
     return other;
   }
+}
+
+/// Locale-aware display text for [WorkTaskType], resolved through the
+/// generated [AppLocalizations] rather than the enum's hardcoded Spanish
+/// [WorkTaskType.label]. Storage sites (inserting a [WorkTaskType] into a
+/// work log's `taskType` field) use these too, so newly-recorded logs store
+/// text in whatever language is active — [WorkTaskType.fromString] already
+/// tolerates stored strings in any of the 4 supported languages.
+extension WorkTaskTypeLocalization on WorkTaskType {
+  String localizedLabel(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return switch (this) {
+      WorkTaskType.watering => l10n.taskTypeWatering,
+      WorkTaskType.fertilizing => l10n.taskTypeFertilizing,
+      WorkTaskType.pruning => l10n.taskTypePruning,
+      WorkTaskType.pinching => l10n.taskTypePinching,
+      WorkTaskType.wiring => l10n.taskTypeWiring,
+      WorkTaskType.defoliation => l10n.taskTypeDefoliation,
+      WorkTaskType.repotting => l10n.taskTypeRepotting,
+      WorkTaskType.cleaning => l10n.taskTypeCleaning,
+      WorkTaskType.woodwork => l10n.taskTypeWoodwork,
+      WorkTaskType.spraying => l10n.taskTypeSpraying,
+      WorkTaskType.other => l10n.taskTypeOther,
+    };
+  }
+
+  String localizedLabelWithEmoji(BuildContext context) =>
+      '${localizedLabel(context)} $emoji';
 }

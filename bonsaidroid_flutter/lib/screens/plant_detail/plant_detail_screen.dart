@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/models.dart';
+import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/stored_image.dart';
@@ -66,21 +67,21 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
 
   Future<void> _confirmDeletePlant(Plant plant) async {
     final vm = AppScope.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         icon: const Icon(Icons.warning_amber_rounded, color: Colors.red),
-        title: const Text('¿Eliminar planta?'),
-        content: Text(
-            '¿Estás seguro de que deseas eliminar la planta "${plant.name}"? Esta acción no se puede deshacer.'),
+        title: Text(l10n.dialogDeletePlantTitle),
+        content: Text(l10n.dialogDeletePlantMessage(plant.name)),
         actions: [
           TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancelar')),
+              child: Text(l10n.btnCancel)),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Eliminar', style: TextStyle(color: Colors.red)),
+            child: Text(l10n.btnDelete, style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -111,6 +112,7 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
     }
 
     final livePlant = plant;
+    final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
       appBar: AppBar(
@@ -130,7 +132,7 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   Text(
-                    livePlant.type.isEmpty ? 'Especie no especificada' : livePlant.type,
+                    livePlant.type.isEmpty ? l10n.plantNoType : livePlant.type,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 11, color: kSoftGray),
@@ -143,22 +145,22 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
         actions: [
           IconButton(
             icon: const Icon(Icons.edit, color: kPolishPrimary),
-            tooltip: 'Editar planta',
+            tooltip: l10n.accessibilityEditPlant,
             onPressed: () =>
                 showDialog(context: context, builder: (_) => PlantFormDialog(initial: livePlant)),
           ),
           IconButton(
             icon: Icon(Icons.delete, color: Theme.of(context).colorScheme.error),
-            tooltip: 'Eliminar planta',
+            tooltip: l10n.accessibilityDeletePlant,
             onPressed: () => _confirmDeletePlant(livePlant),
           ),
         ],
         bottom: TabBar(
           controller: _tabController,
-          tabs: const [
-            Tab(icon: Icon(Icons.info_outline, size: 16), text: 'Resumen'),
-            Tab(icon: Icon(Icons.history, size: 16), text: 'Cronología'),
-            Tab(icon: Icon(Icons.photo_library_outlined, size: 16), text: 'Fotos'),
+          tabs: [
+            Tab(icon: const Icon(Icons.info_outline, size: 16), text: l10n.tabSummary),
+            Tab(icon: const Icon(Icons.history, size: 16), text: l10n.tabChronology),
+            Tab(icon: const Icon(Icons.photo_library_outlined, size: 16), text: l10n.tabPhotos),
           ],
         ),
       ),
