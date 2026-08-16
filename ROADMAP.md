@@ -21,54 +21,27 @@ Flutter parity audit and what's worth doing next, roughly ordered by priority.
   `build.gradle.kts`/`settings.gradle.kts`/`gradle.properties`/`gradle/`) deleted —
   Flutter's own Android build is self-contained under `android/`. Verified with
   `flutter analyze`/`test`/`build apk --debug` from the new root.
-
-## High priority — do before any Play Store submission
-
-### 1. Application ID mismatch
-Native was published (or was going to be published) as `org.bergidum.bonsaidroid`.
-The Flutter Android project (`android/app/build.gradle.kts`) currently uses
-`org.bergidum.bonsaidroid_vibe` (both `namespace` and `applicationId`). If this app is
-meant to be an *update* to an existing native install rather than a fresh listing:
-- Play Store treats `applicationId` as the permanent identity of a listing — it cannot
-  be changed post-publish without creating a brand-new app entry, losing reviews,
-  install counts, and forcing every existing user to manually reinstall (and lose any
-  data that wasn't exported first, since Room's on-device DB is keyed to the package).
-- Decide deliberately: rename Flutter's `applicationId`/`namespace` to
-  `org.bergidum.bonsaidroid` now, while there's no live listing to break, **or**
-  confirm this is intentionally a fresh listing and document why.
-- Both were at `versionCode 1` / `versionName "1.0"` at the time `app/` was removed, so
-  if native was never actually published, this is a zero-cost fix right now — it only
-  gets expensive after the first release goes out.
-
-### 2. Species selection stores a locale-dependent string
-`plant_form_dialog.dart` writes `species.localizedCommonName(context)` into
-`Plant.type` — i.e. whatever the species is called in the *currently active app
-language* at the moment of selection. `SpeciesRegistry.find()` tolerates matching that
-text back in any of the 4 languages, so this is internally consistent, but it means:
-- Two plants of the same species picked in different languages end up with different
-  `type` strings in the same database.
-- Any external tooling/analytics grouping plants by the raw `type` field will
-  fragment by language.
-
-Consider switching `Plant.type` to store the stable machine `key` (e.g.
-`'arce_palmatum'`) instead of display text, resolving the localized name for display
-only via `SpeciesRegistry`. This also removes the need for `find()`'s multilingual
-string-matching entirely, which is currently a straight port of `WorkTaskType`'s
-by-necessity pattern for *free-text legacy data* — species selection, unlike work-log
-task type, doesn't need to tolerate arbitrary historical strings if it switches to a
-stable key going forward. (Would need a one-time migration for any already-created
-plants if this ships after real user data exists.)
+- **Application ID fixed**: `android/app/build.gradle.kts` `namespace`/`applicationId`
+  (and `MainActivity.kt`'s package) changed from `org.bergidum.bonsaidroid_vibe` to
+  `org.bergidum.bonsaidroid`, matching native. Verified via `aapt2 dump badging` on a
+  built debug APK.
+- **Species storage fixed**: `PlantFormDialog` now persists the picked species' stable
+  `key` into `Plant.type` instead of its locale-dependent display text (falling back to
+  free text for manual/non-catalog entries or hand-edited fields).
+  `SpeciesRegistry.find()` gained key matching (kept alongside its existing multilingual
+  name matching, for backward compatibility with plants saved before this fix), plus a
+  `displayName()` helper now used everywhere `plant.type` is rendered.
 
 ## Medium priority — quality/UX gaps vs native
 
-### 3. EXIF-based photo date auto-fill
+### 1. EXIF-based photo date auto-fill
 Native reads a photo's EXIF capture date to prefill the "date of this photo" field
 (`getPhotoInternalDate` in the old `MainActivity.kt`). Flutter's `add_photo_dialog.dart`
 already documents this as an intentional scope cut — it just defaults to today and lets
 the user edit manually. Worth adding via a plugin like `exif` or `native_exif` if photo
 dating accuracy matters for the evolution timeline feature.
 
-### 4. Telemetry toggle has no backing SDK
+### 2. Telemetry toggle has no backing SDK
 Settings' "send performance/crash data" toggle persists a preference but isn't wired to
 anything — native actually flipped `FirebaseCrashlytics`/`FirebasePerformance`
 collection on/off. Either:
@@ -88,19 +61,19 @@ collection on/off. Either:
 
 ## Lower priority — now that Flutter is the only app
 
-### 5. Test coverage
+### 3. Test coverage
 The Flutter test suite is currently one widget test (`test/widget_test.dart`) covering
 empty states and the add-plant flow. Native had `androidTest`/Robolectric coverage for
 comparison during the port; now that Flutter is the sole production app, it's worth
 building out real coverage of its own — CRUD flows, backup export/import round-trips
 (including the cross-language species-matching tolerance), and the language switcher.
 
-### 6. CI
+### 4. CI
 No CI configuration was found for either app. Worth adding a GitHub Actions workflow
 running `flutter analyze` + `flutter test` on PRs, now that there's a single app to
 gate.
 
-### 7. iOS
+### 5. iOS
 Native was Android-only. Flutter opens the door to iOS with comparatively little
 incremental work (the codebase has no Android-specific assumptions beyond the platform
 plugins already in use — `image_picker`, `file_picker`, `sqflite`, `path_provider` all
