@@ -90,13 +90,13 @@ class _HomeShellState extends State<HomeShell> {
     final weeklyLogs = vm.workLogs.where((l) => l.workDate >= weekAgo).toList();
     final tasksCount = weeklyLogs.isNotEmpty ? weeklyLogs.length : vm.workLogs.length;
     final tasksText = l10n.weeklyTasksCount(tasksCount);
+    // Always computed over all-time logs (not just the weekly subset used for
+    // tasksText above) — matches native's progressPercent and the help
+    // dialog copy, which explicitly describes it as a total-logbook ratio.
     int percentage;
-    if (weeklyLogs.isNotEmpty) {
-      final good = weeklyLogs.where((l) => l.rating >= 4).length;
-      percentage = ((good * 100) / weeklyLogs.length).round();
-    } else if (vm.workLogs.isNotEmpty) {
+    if (vm.workLogs.isNotEmpty) {
       final good = vm.workLogs.where((l) => l.rating >= 4).length;
-      percentage = ((good * 100) / vm.workLogs.length).round();
+      percentage = (good * 100) ~/ vm.workLogs.length;
     } else {
       percentage = 82;
     }
