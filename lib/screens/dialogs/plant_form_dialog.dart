@@ -29,6 +29,14 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
   late final TextEditingController _notesController;
   late int _acquiredDate;
 
+  /// Stable key of the catalog species currently reflected by
+  /// [_typeController]'s text, or null when the field holds free text (a
+  /// custom, non-catalog species/variety, or the user has edited the field
+  /// away from a picked species' display name). When non-null at submit
+  /// time, this key — not the display text — is what gets persisted into
+  /// `Plant.type`, so the stored value survives a later language switch.
+  String? _selectedSpeciesKey;
+
   bool get _isEditing => widget.initial != null;
 
   @override
@@ -40,15 +48,43 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
     _locationController = TextEditingController(text: p?.location ?? '');
     _notesController = TextEditingController(text: p?.notes ?? '');
     _acquiredDate = p?.acquiredDate ?? DateTime.now().millisecondsSinceEpoch;
+    _typeController.addListener(_onTypeTextChanged);
   }
 
   @override
   void dispose() {
+    _typeController.removeListener(_onTypeTextChanged);
     _nameController.dispose();
     _typeController.dispose();
     _locationController.dispose();
     _notesController.dispose();
     super.dispose();
+  }
+
+  /// Resolves the initial `Plant.type` (a stable key for plants saved after
+  /// this change, or legacy free text/localized name for older ones) against
+  /// the species catalog once a [BuildContext] is available, so an editing
+  /// session that doesn't touch the species field still round-trips through
+  /// the stable key on save rather than re-freezing legacy text.
+  bool _didResolveInitialType = false;
+  void _resolveInitialTypeIfNeeded() {
+    if (_didResolveInitialType) return;
+    _didResolveInitialType = true;
+    final initialType = widget.initial?.type;
+    if (initialType == null || initialType.isEmpty) return;
+    final species = SpeciesRegistry.find(initialType);
+    if (species != null) {
+      _selectedSpeciesKey = species.key;
+      _typeController.text = species.localizedCommonName(context);
+    }
+  }
+
+  void _onTypeTextChanged() {
+    if (_selectedSpeciesKey == null) return;
+    final species = SpeciesRegistry.find(_selectedSpeciesKey!);
+    if (species == null || _typeController.text != species.localizedCommonName(context)) {
+      _selectedSpeciesKey = null;
+    }
   }
 
   Future<void> _pickSpecies() async {
@@ -57,7 +93,10 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
       builder: (_) => const SpeciesPickerDialog(),
     );
     if (species != null && mounted) {
-      setState(() => _typeController.text = species.localizedCommonName(context));
+      setState(() {
+        _selectedSpeciesKey = species.key;
+        _typeController.text = species.localizedCommonName(context);
+      });
     }
   }
 
@@ -70,13 +109,17 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
   Future<void> _submit() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) return;
+    // Persist the stable species key when the field still reflects a picked
+    // species, so `Plant.type` survives a later language switch; otherwise
+    // fall back to whatever free text the user typed (a custom variety).
+    final type = _selectedSpeciesKey ?? _typeController.text.trim();
     final vm = AppScope.of(context);
     if (_isEditing) {
       final initial = widget.initial!;
       await vm.updatePlant(Plant(
         id: initial.id,
         name: name,
-        type: _typeController.text.trim(),
+        type: type,
         location: _locationController.text.trim(),
         emoji: initial.emoji.isEmpty ? '🪴' : initial.emoji,
         addedDate: initial.addedDate,
@@ -87,7 +130,7 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
     } else {
       await vm.addPlant(
         name: name,
-        type: _typeController.text.trim(),
+        type: type,
         location: _locationController.text.trim(),
         emoji: '🪴',
         acquiredDate: _acquiredDate,
@@ -99,6 +142,7 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
 
   @override
   Widget build(BuildContext context) {
+    _resolveInitialTypeIfNeeded();
     return AnimatedBuilder(
       animation: _nameController,
       builder: (context, _) {

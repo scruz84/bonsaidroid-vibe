@@ -162,7 +162,9 @@ class _HeroCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              plant.type.isEmpty ? l10n.plantNoType : plant.type,
+              plant.type.isEmpty
+                  ? l10n.plantNoType
+                  : (species?.localizedCommonName(context) ?? plant.type),
               style: const TextStyle(fontSize: 14, color: kSoftGray),
             ),
             if (species != null) ...[

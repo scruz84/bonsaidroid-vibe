@@ -226,14 +226,18 @@ class SpeciesRegistry {
     'jacaranda': {'es': 'Jacaranda', 'en': 'Jacaranda', 'fr': 'Jacaranda', 'it': 'Jacaranda'},
   };
 
-  /// Finds a species matching either the scientific name or a common name in
-  /// ANY of the app's 4 supported languages (case-insensitively) — mirrors
-  /// [WorkTaskType.fromString]'s multilingual tolerance, so a plant's `type`
-  /// text keeps matching its species after a language switch.
+  /// Finds a species matching its stable [BonsaiSpecies.key], its scientific
+  /// name, or a common name in ANY of the app's 4 supported languages
+  /// (case-insensitively). The key match covers newly-created plants (see
+  /// [PlantFormDialog], which now stores `Plant.type` as this stable key
+  /// rather than display text); the name matches are kept for backward
+  /// compatibility with plants saved before that change — mirrors
+  /// [WorkTaskType.fromString]'s multilingual tolerance for the same reason.
   static BonsaiSpecies? find(String type) {
     if (type.isEmpty) return null;
     final lower = type.toLowerCase();
     for (final s in speciesList) {
+      if (s.key == lower) return s;
       if (s.scientificName.toLowerCase() == lower) return s;
       final names = localizedNames[s.key];
       if (names != null) {
@@ -243,5 +247,14 @@ class SpeciesRegistry {
       }
     }
     return null;
+  }
+
+  /// Resolves a stored `Plant.type` string to display text: the localized
+  /// common name if it matches a known species (by key or by legacy
+  /// free-text name), or the raw stored text unchanged otherwise (a custom,
+  /// non-catalog species/variety the user typed by hand).
+  static String displayName(String type, BuildContext context) {
+    if (type.isEmpty) return type;
+    return find(type)?.localizedCommonName(context) ?? type;
   }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../data/models.dart';
+import '../../../data/species_registry.dart';
 import '../../../data/work_task_type.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../theme/app_theme.dart';
@@ -71,7 +72,7 @@ class PlantCard extends StatelessWidget {
                         Text(
                           plant.type.isEmpty
                               ? l10n.plantNoType
-                              : plant.type,
+                              : SpeciesRegistry.displayName(plant.type, context),
                           style: const TextStyle(fontSize: 13, color: kSoftGray),
                         ),
                         const SizedBox(height: 4),

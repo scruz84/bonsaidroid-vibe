@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/models.dart';
+import '../../data/species_registry.dart';
 import '../../data/work_task_type.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
@@ -137,7 +138,7 @@ class _AddLogDialogState extends State<AddLogDialog> {
                   ),
                   subtitle: plant.type.isEmpty
                       ? null
-                      : Text(plant.type,
+                      : Text(SpeciesRegistry.displayName(plant.type, context),
                           style: const TextStyle(
                               fontSize: 12, color: kSoftGray)),
                 );

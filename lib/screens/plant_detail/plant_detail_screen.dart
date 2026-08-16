@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/models.dart';
+import '../../data/species_registry.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
@@ -132,7 +133,9 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                   Text(
-                    livePlant.type.isEmpty ? l10n.plantNoType : livePlant.type,
+                    livePlant.type.isEmpty
+                        ? l10n.plantNoType
+                        : SpeciesRegistry.displayName(livePlant.type, context),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 11, color: kSoftGray),
