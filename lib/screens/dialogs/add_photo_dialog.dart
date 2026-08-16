@@ -28,7 +28,7 @@ final _exifDateTimePattern =
 /// camera capture on a platform that doesn't tag it). Mirrors native's
 /// `getPhotoInternalDate`, which tried `TAG_DATETIME_ORIGINAL` then
 /// `TAG_DATETIME` and silently fell back on any failure.
-Future<int> _resolvePhotoDate(String path) async {
+Future<int> resolvePhotoDate(String path) async {
   try {
     final bytes = await File(path).readAsBytes();
     final tags = await readExifFromBytes(bytes);
@@ -91,7 +91,7 @@ class _AddPhotoDialogState extends State<AddPhotoDialog> {
   /// in the background and applies it once available.
   Future<void> _selectImage(String uri) async {
     setState(() => _selectedUri = uri);
-    final date = await _resolvePhotoDate(uri);
+    final date = await resolvePhotoDate(uri);
     if (mounted) setState(() => _addedDate = date);
   }
 

@@ -1,0 +1,9 @@
+# AppDatabase (lib/data/plant_database.dart) caches its sqflite connection in
+# a static singleton against a single fixed on-disk file path
+# (.dart_tool/sqflite_common_ffi/databases/plant_database.db) rather than a
+# per-test-run path. `flutter test`'s default concurrency runs test *files*
+# in parallel, so any two files that both touch the database (directly, or
+# indirectly via AppViewModel) race on that same file and corrupt each
+# other's state. Forcing serial execution here is the straightforward fix
+# without changing production code just to make it test-path-configurable.
+concurrency: 1

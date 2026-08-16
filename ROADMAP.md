@@ -40,6 +40,24 @@ Flutter parity audit and what's worth doing next, roughly ordered by priority.
   prefills the photo date field with it, falling back to today when there's no EXIF data
   (bundled presets, some camera captures) — matches native's `getPhotoInternalDate`
   behavior, including its silent-fallback-on-failure semantics. Still user-editable.
+- **Test coverage added** (94 tests across `test/data/`, `test/state/`, `test/screens/`):
+  model JSON round-trips, `SpeciesRegistry`/`WorkTaskType` matching logic, `AppViewModel`
+  CRUD/filtering/backup/preference-persistence against a real `sqflite_common_ffi` DB,
+  and widget tests for the language switcher and the species-picker save/reopen flow.
+  Writing this coverage surfaced and fixed two real, currently-shipping bugs:
+  - **Critical**: `Plant`/`PlantWorkLog`/`PlantPhoto` defaulted `id` to `0` and always
+    included it in `INSERT` statements. SQLite only autoincrements on an explicit `NULL`
+    id, not a literal `0`, so the *second* insert into any of these three tables always
+    threw a UNIQUE-constraint exception — as shipped, a user could add exactly one
+    plant, one work log, and one photo, ever (also broke bulk-logging and importing
+    multi-row/onto-non-empty backups). Fixed in `lib/data/models.dart`: `toMap()` now
+    omits `id` when it's `0`, letting SQLite autoincrement for real.
+  - `WorkTaskType.fromString` silently misclassified 3 of the app's own fr/it ARB
+    strings: French "Défoliation" and Italian "Defogliazione" fell through to `.other`
+    (accented/non-matching substrings), Italian "Legatura" (wiring) likewise fell to
+    `.other`, and French "Rempotage" (repotting) was misclassified as pruning (matched
+    pruning's generic `POTA` substring before repotting's own check ran). Fixed in
+    `lib/data/work_task_type.dart`.
 
 ## Medium priority — quality/UX gaps vs native
 
@@ -54,19 +72,12 @@ collection on/off. Either:
 
 ## Lower priority — now that Flutter is the only app
 
-### 3. Test coverage
-The Flutter test suite is currently one widget test (`test/widget_test.dart`) covering
-empty states and the add-plant flow. Native had `androidTest`/Robolectric coverage for
-comparison during the port; now that Flutter is the sole production app, it's worth
-building out real coverage of its own — CRUD flows, backup export/import round-trips
-(including the cross-language species-matching tolerance), and the language switcher.
-
-### 4. CI
+### 2. CI
 No CI configuration was found for either app. Worth adding a GitHub Actions workflow
 running `flutter analyze` + `flutter test` on PRs, now that there's a single app to
-gate.
+gate — especially with real test coverage to actually run.
 
-### 5. iOS
+### 3. iOS
 Native was Android-only. Flutter opens the door to iOS with comparatively little
 incremental work (the codebase has no Android-specific assumptions beyond the platform
 plugins already in use — `image_picker`, `file_picker`, `sqflite`, `path_provider` all

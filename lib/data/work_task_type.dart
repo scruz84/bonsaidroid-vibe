@@ -106,6 +106,13 @@ enum WorkTaskType {
         upper.contains('ENGRAIS') || upper.contains('CONCIM')) {
       return fertilizing;
     }
+    // Checked before pruning: French "Rempotage" (repotting) contains "POTA"
+    // (pruning's Spanish/Italian "poda"/"potatura" check), so it must be
+    // matched here first or it's misclassified as pruning below.
+    if (upper.contains('REPOT') || upper.contains('TRANSPL') ||
+        upper.contains('REMPOT') || upper.contains('RINVAS')) {
+      return repotting;
+    }
     if (upper.contains('PRUN') || upper.contains('PODA') ||
         upper.contains('TAILLE') || upper.contains('POTA')) {
       return pruning;
@@ -113,15 +120,15 @@ enum WorkTaskType {
     if (upper.contains('PINCH') || upper.contains('PINZ') || upper.contains('PINCE')) {
       return pinching;
     }
-    if (upper.contains('WIR') || upper.contains('ALAMB') || upper.contains('LIGA')) {
+    if (upper.contains('WIR') || upper.contains('ALAMB') || upper.contains('LIGA') ||
+        upper.contains('LEGAT')) {
       return wiring;
     }
-    if (upper.contains('DEFOL')) {
+    // DEFOL alone misses French "Défoliation" (the accented É breaks the
+    // plain-ASCII match) and Italian "Defogliazione" (doesn't contain
+    // "DEFOL" at all).
+    if (upper.contains('DEFOL') || upper.contains('DÉFOL') || upper.contains('DEFOGL')) {
       return defoliation;
-    }
-    if (upper.contains('REPOT') || upper.contains('TRANSPL') ||
-        upper.contains('REMPOT') || upper.contains('RINVAS')) {
-      return repotting;
     }
     if (upper.contains('CLEAN') || upper.contains('LIMP') ||
         upper.contains('NETTOY') || upper.contains('PULIZ')) {

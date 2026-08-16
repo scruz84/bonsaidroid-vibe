@@ -47,9 +47,16 @@ class Plant {
     );
   }
 
+  /// Omits `id` entirely when it's the not-yet-persisted sentinel (`0`, the
+  /// default constructor value) so `INSERT` leaves the column NULL and
+  /// SQLite actually autoincrements it — an explicit literal `0` is a real
+  /// value to SQLite, not "please assign one", and collides on every insert
+  /// after the first. Never omitted for a real (already-inserted, always
+  /// >0 — AUTOINCREMENT never assigns 0) row, so `UPDATE ... WHERE id = ?`
+  /// call sites are unaffected.
   Map<String, Object?> toMap() {
     return {
-      'id': id,
+      if (id != 0) 'id': id,
       'name': name,
       'type': type,
       'location': location,
@@ -145,9 +152,11 @@ class PlantWorkLog {
     );
   }
 
+  /// See [Plant.toMap] — omits `id` when it's the not-yet-persisted `0`
+  /// sentinel so SQLite actually autoincrements a fresh one.
   Map<String, Object?> toMap() {
     return {
-      'id': id,
+      if (id != 0) 'id': id,
       'plantId': plantId,
       'plantName': plantName,
       'taskType': taskType,
@@ -226,9 +235,11 @@ class PlantPhoto {
     );
   }
 
+  /// See [Plant.toMap] — omits `id` when it's the not-yet-persisted `0`
+  /// sentinel so SQLite actually autoincrements a fresh one.
   Map<String, Object?> toMap() {
     return {
-      'id': id,
+      if (id != 0) 'id': id,
       'plantId': plantId,
       'imageUri': imageUri,
       'notes': notes,
