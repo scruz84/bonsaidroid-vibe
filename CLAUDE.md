@@ -39,13 +39,6 @@ flutter gen-l10n                     # regenerate lib/l10n/app_localizations*.da
 iOS builds require Xcode with the matching iOS platform SDK installed (Xcode > Settings >
 Components) and CocoaPods (`brew install cocoapods`, or `gem install cocoapods`).
 
-### Secrets
-
-`.env.example` documents a `GEMINI_API_KEY` placeholder left over from the native app, which never
-actually called the Gemini API (the dependency was declared but unused). There is currently no
-Gemini integration in the Flutter app either — treat `.env`/`GEMINI_API_KEY` as inert unless/until a
-Gemini-backed feature is actually added.
-
 ### Signing
 
 Android release signing is not currently configured in `android/app/build.gradle.kts` — debug builds

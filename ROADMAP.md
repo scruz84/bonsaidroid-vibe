@@ -31,6 +31,10 @@ Flutter parity audit and what's worth doing next, roughly ordered by priority.
   `SpeciesRegistry.find()` gained key matching (kept alongside its existing multilingual
   name matching, for backward compatibility with plants saved before this fix), plus a
   `displayName()` helper now used everywhere `plant.type` is rendered.
+- **Gemini API key reference removed**: deleted `.env.example` (its sole content was the
+  unused `GEMINI_API_KEY` placeholder), dropped `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API`
+  from `metadata.json`'s `majorCapabilities`, and removed the now-moot "Secrets" section
+  from `CLAUDE.md`.
 
 ## Medium priority — quality/UX gaps vs native
 
@@ -49,15 +53,6 @@ collection on/off. Either:
   for real, or
 - If Firebase isn't planned for the Flutter app, remove the toggle from Settings rather
   than leave a preference that visibly does nothing.
-
-## Remaining housekeeping
-
-- `metadata.json` (repo root) references `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API`,
-  presumably leftover from wherever this project was originally scaffolded — the native
-  app never actually called Gemini (dependency was declared, unused). Worth a look to
-  see if it's still meaningful for anything or safe to remove.
-- `.env.example`/`GEMINI_API_KEY` — same dead-dependency story as above; only relevant
-  if there's an actual plan to add a Gemini-backed feature to the Flutter app.
 
 ## Lower priority — now that Flutter is the only app
 

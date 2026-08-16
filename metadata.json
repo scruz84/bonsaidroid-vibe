@@ -2,7 +2,5 @@
   "name": "bonsaidroid",
   "description": "Un cuaderno de bitácora y evolución para registrar el cuidado, riego, poda y mantenimiento de tus bonsáis.",
   "requestFramePermissions": [],
-  "majorCapabilities": [
-    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
-  ]
+  "majorCapabilities": []
 }
