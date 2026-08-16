@@ -1,3 +1,6 @@
+import 'dart:io';
+
+import 'package:exif/exif.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -14,11 +17,45 @@ const _presetImages = [
   'assets/images/plant_icon.jpg',
 ];
 
+/// EXIF's own date format, e.g. "2024:03:07 14:22:05" — not ISO-8601, so
+/// DateTime.parse can't read it directly.
+final _exifDateTimePattern =
+    RegExp(r'^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})$');
+
+/// Reads a picked image's EXIF capture date (falling back to the file's
+/// generic EXIF datetime tag, then to "now" if neither is present or the
+/// file has no EXIF data at all — e.g. a bundled preset illustration, or a
+/// camera capture on a platform that doesn't tag it). Mirrors native's
+/// `getPhotoInternalDate`, which tried `TAG_DATETIME_ORIGINAL` then
+/// `TAG_DATETIME` and silently fell back on any failure.
+Future<int> _resolvePhotoDate(String path) async {
+  try {
+    final bytes = await File(path).readAsBytes();
+    final tags = await readExifFromBytes(bytes);
+    final tag = tags['EXIF DateTimeOriginal'] ?? tags['Image DateTime'];
+    final match =
+        tag == null ? null : _exifDateTimePattern.firstMatch(tag.printable.trim());
+    if (match != null) {
+      return DateTime(
+        int.parse(match.group(1)!),
+        int.parse(match.group(2)!),
+        int.parse(match.group(3)!),
+        int.parse(match.group(4)!),
+        int.parse(match.group(5)!),
+        int.parse(match.group(6)!),
+      ).millisecondsSinceEpoch;
+    }
+  } catch (_) {
+    // Not a real file (e.g. a bundled preset asset path), unreadable, or no
+    // EXIF data — fall back below, same as native's catch-and-ignore.
+  }
+  return DateTime.now().millisecondsSinceEpoch;
+}
+
 /// Add an evolution photo: gallery/camera pick (via image_picker) or one of
 /// 2 bundled illustration presets, plus date and notes. Matches native
-/// `AddPhotoDialog` — EXIF-based auto-date-fill is an explicit scope cut
-/// (would need a new dependency for one edge behavior); date always
-/// defaults to today and the user can still edit it.
+/// `AddPhotoDialog`, including EXIF-based auto-date-fill for the photo date
+/// field — the user can still edit it manually afterwards.
 class AddPhotoDialog extends StatefulWidget {
   const AddPhotoDialog({super.key, required this.plant});
 
@@ -42,12 +79,20 @@ class _AddPhotoDialogState extends State<AddPhotoDialog> {
 
   Future<void> _pickFromGallery() async {
     final file = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 90);
-    if (file != null) setState(() => _selectedUri = file.path);
+    if (file != null) await _selectImage(file.path);
   }
 
   Future<void> _pickFromCamera() async {
     final file = await _picker.pickImage(source: ImageSource.camera, imageQuality: 90);
-    if (file != null) setState(() => _selectedUri = file.path);
+    if (file != null) await _selectImage(file.path);
+  }
+
+  /// Sets the chosen image immediately, then resolves its EXIF capture date
+  /// in the background and applies it once available.
+  Future<void> _selectImage(String uri) async {
+    setState(() => _selectedUri = uri);
+    final date = await _resolvePhotoDate(uri);
+    if (mounted) setState(() => _addedDate = date);
   }
 
   Future<void> _pickDate() async {
@@ -104,7 +149,7 @@ class _AddPhotoDialogState extends State<AddPhotoDialog> {
               for (final preset in _presetImages) ...[
                 InkWell(
                   borderRadius: BorderRadius.circular(kFieldRadius),
-                  onTap: () => setState(() => _selectedUri = preset),
+                  onTap: () => _selectImage(preset),
                   child: Container(
                     width: 64,
                     height: 64,

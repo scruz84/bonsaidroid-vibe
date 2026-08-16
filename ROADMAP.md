@@ -35,17 +35,15 @@ Flutter parity audit and what's worth doing next, roughly ordered by priority.
   unused `GEMINI_API_KEY` placeholder), dropped `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API`
   from `metadata.json`'s `majorCapabilities`, and removed the now-moot "Secrets" section
   from `CLAUDE.md`.
+- **EXIF-based photo date auto-fill added**: `add_photo_dialog.dart` now reads a picked
+  image's EXIF `DateTimeOriginal`/`DateTime` tag (via the pure-Dart `exif` package) and
+  prefills the photo date field with it, falling back to today when there's no EXIF data
+  (bundled presets, some camera captures) — matches native's `getPhotoInternalDate`
+  behavior, including its silent-fallback-on-failure semantics. Still user-editable.
 
 ## Medium priority — quality/UX gaps vs native
 
-### 1. EXIF-based photo date auto-fill
-Native reads a photo's EXIF capture date to prefill the "date of this photo" field
-(`getPhotoInternalDate` in the old `MainActivity.kt`). Flutter's `add_photo_dialog.dart`
-already documents this as an intentional scope cut — it just defaults to today and lets
-the user edit manually. Worth adding via a plugin like `exif` or `native_exif` if photo
-dating accuracy matters for the evolution timeline feature.
-
-### 2. Telemetry toggle has no backing SDK
+### 1. Telemetry toggle has no backing SDK
 Settings' "send performance/crash data" toggle persists a preference but isn't wired to
 anything — native actually flipped `FirebaseCrashlytics`/`FirebasePerformance`
 collection on/off. Either:
