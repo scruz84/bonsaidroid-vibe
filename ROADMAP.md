@@ -1,9 +1,10 @@
 # Post-migration roadmap
 
 The native Android app (`app/`, Kotlin/Compose) has been removed from this repository.
-`bonsaidroid_flutter/` is now the single, canonical implementation of BonsaiDroid. This
-document tracks what came out of the native → Flutter parity audit and what's worth
-doing next, roughly ordered by priority.
+This Flutter app is now the single, canonical implementation of BonsaiDroid, living at
+the repo root (moved out of the former `bonsaidroid_flutter/` subdirectory once it
+became the only implementation). This document tracks what came out of the native →
+Flutter parity audit and what's worth doing next, roughly ordered by priority.
 
 ## Already done
 
@@ -14,6 +15,12 @@ doing next, roughly ordered by priority.
 - Full feature-parity audit against native across data layer, ViewModel, every
   screen/dialog, and the backup JSON schema — no functional gaps found beyond the items
   below.
+- Repo restructured now that Flutter is the only implementation: everything moved from
+  `bonsaidroid_flutter/` to the repo root, `CLAUDE.md`/`README.md` rewritten to describe
+  the Flutter-only layout, and the orphaned native Gradle scaffold (root
+  `build.gradle.kts`/`settings.gradle.kts`/`gradle.properties`/`gradle/`) deleted —
+  Flutter's own Android build is self-contained under `android/`. Verified with
+  `flutter analyze`/`test`/`build apk --debug` from the new root.
 
 ## High priority — do before any Play Store submission
 
@@ -70,22 +77,8 @@ collection on/off. Either:
 - If Firebase isn't planned for the Flutter app, remove the toggle from Settings rather
   than leave a preference that visibly does nothing.
 
-## Housekeeping — repo now describes a deleted app in places
+## Remaining housekeeping
 
-- **`CLAUDE.md`** (repo root) still documents `app/`'s architecture, Gradle commands, and
-  the "two parallel implementations" framing as if `app/` still exists — this is the
-  file that orients every future Claude Code session on this repo, so it should be
-  rewritten to describe `bonsaidroid_flutter/` as the only implementation.
-- **`README.md`** (repo root) is a (Spanish) walkthrough of the native Gradle/Kotlin
-  project structure for a general audience — now stale, since that code is gone.
-  `bonsaidroid_flutter/README.md` already has real Flutter-specific docs.
-- **Root-level Gradle scaffolding** — `build.gradle.kts`, `settings.gradle.kts` (its
-  `include(":app")` was removed alongside the deletion so the root project doesn't fail
-  to configure), `gradle.properties`, `gradle/`, `gradlew`/`gradlew.bat`,
-  `local.properties` — were all exclusively for the native `:app` module. With no
-  Gradle subproject left at the root, this entire scaffold is now dead weight (Flutter's
-  own Android build lives self-contained under `bonsaidroid_flutter/android/`). Safe to
-  delete once you've confirmed nothing else depends on it.
 - `metadata.json` (repo root) references `MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API`,
   presumably leftover from wherever this project was originally scaffolded — the native
   app never actually called Gemini (dependency was declared, unused). Worth a look to
