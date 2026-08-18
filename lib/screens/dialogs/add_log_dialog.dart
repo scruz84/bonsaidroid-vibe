@@ -6,6 +6,7 @@ import '../../data/work_task_type.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/stored_image.dart';
 import 'bonsai_date_picker.dart';
 import 'dialog_shell.dart';
 import 'star_rating_row.dart';
@@ -128,8 +129,7 @@ class _AddLogDialogState extends State<AddLogDialog> {
                       _selectedPlantIds.remove(plant.id);
                     }
                   }),
-                  secondary:
-                      Text(plant.emoji, style: const TextStyle(fontSize: 20)),
+                  secondary: _PlantAvatar(plant: plant),
                   title: Text(
                     plant.name,
                     style: TextStyle(
@@ -175,6 +175,39 @@ class _AddLogDialogState extends State<AddLogDialog> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Small circular plant thumbnail for the plant checklist — the plant's own
+/// profile photo when it has one, falling back to its emoji (matches the
+/// avatar shown for the plant everywhere else in the app: plant cards, the
+/// detail screen header, and its summary tab).
+class _PlantAvatar extends StatelessWidget {
+  const _PlantAvatar({required this.plant});
+
+  final Plant plant;
+
+  @override
+  Widget build(BuildContext context) {
+    final uri = plant.profileImageUri;
+    if (uri != null && uri.isNotEmpty) {
+      return Container(
+        width: 32,
+        height: 32,
+        decoration: BoxDecoration(
+            shape: BoxShape.circle, border: Border.all(color: kPolishPrimary, width: 1)),
+        clipBehavior: Clip.antiAlias,
+        child: StoredImage(uri: uri),
+      );
+    }
+    return Container(
+      width: 32,
+      height: 32,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+          shape: BoxShape.circle, color: Theme.of(context).colorScheme.primaryContainer),
+      child: Text(plant.emoji, style: const TextStyle(fontSize: 18)),
     );
   }
 }
