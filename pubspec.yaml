@@ -66,8 +66,25 @@ dev_dependencies:
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
 
+  # Generates the Android/iOS launcher icons from assets/icon/*.png — run via
+  # `dart run flutter_launcher_icons` after changing the source images.
+  flutter_launcher_icons: ^0.14.4
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
+
+# Source images are the BonsaiDroid tree logo (matching the original native
+# app's Play Store icon), padded to leave a safe zone so Android's adaptive
+# icon masks (circle/squircle/rounded square) don't clip the artwork.
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: true
+  image_path: "assets/icon/icon.png"
+  min_sdk_android: 21
+  remove_alpha_ios: true
+  background_color_ios: "#FFFFFF"
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/icon/icon_foreground.png"
 
 # The following section is specific to Flutter packages.
 flutter:
