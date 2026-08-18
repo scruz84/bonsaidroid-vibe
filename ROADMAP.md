@@ -70,6 +70,15 @@ collection on/off. Either:
 - If Firebase isn't planned for the Flutter app, remove the toggle from Settings rather
   than leave a preference that visibly does nothing.
 
+### 2. Reported lag navigating the work/log task-type picker
+User-reported on a real device (2026-08-18): a bit of lag when navigating through the
+different work types when adding a log. A code read of `TaskTypeChipRow`
+(`lib/screens/dialogs/task_type_chip_row.dart`) and `WorkTaskType`
+(`lib/data/work_task_type.dart`) found nothing obviously expensive — builder-pattern
+lists, `const` icon/color data per enum value, no IO/DB calls in `build()`. Needs
+on-device profiling (or at least a `flutter run --release` check, to rule out
+debug-build/DevTools overhead) to find an actual cause before attempting a fix.
+
 ## Lower priority — now that Flutter is the only app
 
 ### 2. CI

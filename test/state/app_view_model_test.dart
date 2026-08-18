@@ -199,17 +199,19 @@ void main() {
       expect(await File(photo.imageUri).readAsBytes(), [1, 2, 3, 4]);
     });
 
-    test('addPlantPhoto keeps a bundled asset preset path unchanged', () async {
+    test('addPlantPhoto keeps a bundled Flutter asset path unchanged '
+        '(no bundled illustrations ship today, but the mechanism is '
+        'general-purpose)', () async {
       final vm = AppViewModel();
       await _waitForLoad(vm);
       await vm.addPlant(name: 'Ficus', acquiredDate: 1000);
       final plant = vm.plants.single;
 
       await vm.addPlantPhoto(
-          plantId: plant.id, imageUri: 'assets/images/plant_hero.jpg');
+          plantId: plant.id, imageUri: 'assets/some_illustration.png');
       final photo = (await vm.getPhotosForPlant(plant.id)).single;
 
-      expect(photo.imageUri, 'assets/images/plant_hero.jpg');
+      expect(photo.imageUri, 'assets/some_illustration.png');
     });
   });
 

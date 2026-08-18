@@ -12,11 +12,6 @@ import '../../widgets/stored_image.dart';
 import 'bonsai_date_picker.dart';
 import 'dialog_shell.dart';
 
-const _presetImages = [
-  'assets/images/plant_hero.jpg',
-  'assets/images/plant_icon.jpg',
-];
-
 /// EXIF's own date format, e.g. "2024:03:07 14:22:05" — not ISO-8601, so
 /// DateTime.parse can't read it directly.
 final _exifDateTimePattern =
@@ -24,10 +19,10 @@ final _exifDateTimePattern =
 
 /// Reads a picked image's EXIF capture date (falling back to the file's
 /// generic EXIF datetime tag, then to "now" if neither is present or the
-/// file has no EXIF data at all — e.g. a bundled preset illustration, or a
-/// camera capture on a platform that doesn't tag it). Mirrors native's
-/// `getPhotoInternalDate`, which tried `TAG_DATETIME_ORIGINAL` then
-/// `TAG_DATETIME` and silently fell back on any failure.
+/// file has no EXIF data at all — e.g. a camera capture on a platform that
+/// doesn't tag it). Mirrors native's `getPhotoInternalDate`, which tried
+/// `TAG_DATETIME_ORIGINAL` then `TAG_DATETIME` and silently fell back on any
+/// failure.
 Future<int> resolvePhotoDate(String path) async {
   try {
     final bytes = await File(path).readAsBytes();
@@ -46,16 +41,16 @@ Future<int> resolvePhotoDate(String path) async {
       ).millisecondsSinceEpoch;
     }
   } catch (_) {
-    // Not a real file (e.g. a bundled preset asset path), unreadable, or no
-    // EXIF data — fall back below, same as native's catch-and-ignore.
+    // Not a real/readable file, or no EXIF data — fall back below, same as
+    // native's catch-and-ignore.
   }
   return DateTime.now().millisecondsSinceEpoch;
 }
 
-/// Add an evolution photo: gallery/camera pick (via image_picker) or one of
-/// 2 bundled illustration presets, plus date and notes. Matches native
-/// `AddPhotoDialog`, including EXIF-based auto-date-fill for the photo date
-/// field — the user can still edit it manually afterwards.
+/// Add an evolution photo: gallery/camera pick (via image_picker), plus date
+/// and notes. Matches native `AddPhotoDialog`, including EXIF-based
+/// auto-date-fill for the photo date field — the user can still edit it
+/// manually afterwards.
 class AddPhotoDialog extends StatefulWidget {
   const AddPhotoDialog({super.key, required this.plant});
 
@@ -138,31 +133,6 @@ class _AddPhotoDialogState extends State<AddPhotoDialog> {
                   label: Text(l10n.btnCamera),
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(l10n.dialogAddPhotoOptionOr,
-              style: const TextStyle(fontSize: 12, color: kSoftGray)),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              for (final preset in _presetImages) ...[
-                InkWell(
-                  borderRadius: BorderRadius.circular(kFieldRadius),
-                  onTap: () => _selectImage(preset),
-                  child: Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(kFieldRadius),
-                      border: Border.all(color: kPolishPrimary.withValues(alpha: 0.3)),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: StoredImage(uri: preset),
-                  ),
-                ),
-                const SizedBox(width: 8),
-              ],
             ],
           ),
         ] else

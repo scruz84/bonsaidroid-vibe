@@ -3,8 +3,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 /// Renders an image from a stored URI that's either a real file path (photos
-/// picked via camera/gallery) or one of the bundled `assets/...` illustration
-/// presets — both are stored in the same `imageUri` string field.
+/// picked via camera/gallery) or, if the app ever bundles one again, an
+/// `assets/...` Flutter asset — both are stored in the same `imageUri`
+/// string field.
 class StoredImage extends StatelessWidget {
   const StoredImage({
     super.key,

@@ -108,10 +108,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dialogAddLogDeselectAll => 'Deseleziona tutte';
 
   @override
-  String get dialogAddPhotoOptionOr =>
-      'O usa una delle nostre illustrazioni predefinite:';
-
-  @override
   String get photoDateLabel => 'Data della foto';
 
   @override

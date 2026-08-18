@@ -16,9 +16,9 @@ void main() {
       expect(result, lessThanOrEqualTo(after));
     });
 
-    test('falls back to ~now for a bundled preset asset path (not a real file)', () async {
+    test('falls back to ~now for a bundled Flutter asset path (not a real file)', () async {
       final before = DateTime.now().millisecondsSinceEpoch;
-      final result = await resolvePhotoDate('assets/images/plant_hero.jpg');
+      final result = await resolvePhotoDate('assets/some_illustration.png');
       final after = DateTime.now().millisecondsSinceEpoch;
 
       expect(result, greaterThanOrEqualTo(before));

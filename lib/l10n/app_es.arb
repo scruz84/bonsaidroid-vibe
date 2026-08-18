@@ -38,7 +38,6 @@
   "@dialogAddLogSelectAll": {"placeholders": {"count": {"type": "int"}}},
   "dialogAddLogDeselectAll": "Desmarcar todas",
 
-  "dialogAddPhotoOptionOr": "O usa una de nuestras ilustraciones predefinidas:",
   "photoDateLabel": "Fecha de la foto",
   "dialogAddPhotoNotesLabel": "Notas de evolución o trabajos",
   "dialogAddPhotoNotesPlaceholder": "Escribe una nota para esta foto...",

@@ -36,7 +36,6 @@
   "dialogAddLogSelectAll": "Tutte ({count})",
   "dialogAddLogDeselectAll": "Deseleziona tutte",
 
-  "dialogAddPhotoOptionOr": "O usa una delle nostre illustrazioni predefinite:",
   "photoDateLabel": "Data della foto",
   "dialogAddPhotoNotesLabel": "Note di evoluzione o lavori",
   "dialogAddPhotoNotesPlaceholder": "Scrivi una nota per questa foto...",

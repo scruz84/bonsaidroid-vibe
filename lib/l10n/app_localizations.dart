@@ -294,12 +294,6 @@ abstract class AppLocalizations {
   /// **'Desmarcar todas'**
   String get dialogAddLogDeselectAll;
 
-  /// No description provided for @dialogAddPhotoOptionOr.
-  ///
-  /// In es, this message translates to:
-  /// **'O usa una de nuestras ilustraciones predefinidas:'**
-  String get dialogAddPhotoOptionOr;
-
   /// No description provided for @photoDateLabel.
   ///
   /// In es, this message translates to:
