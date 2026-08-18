@@ -88,8 +88,13 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
       ),
     );
     if (confirmed == true) {
+      // No explicit pop here: deleting removes this plant from vm.plants,
+      // which build()'s "plant no longer found" branch below already
+      // detects and pops for — same safety net that handles the plant
+      // being deleted elsewhere while this screen is open. An explicit
+      // pop here raced with that safety net (both firing for this same
+      // deletion) and crashed the navigator from a double pop.
       await vm.deletePlant(plant.id);
-      if (mounted) Navigator.of(context).pop();
     }
   }
 
