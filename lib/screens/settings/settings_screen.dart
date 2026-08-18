@@ -262,22 +262,28 @@ class _LanguageCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            for (final option in _languageOptions)
-              ListTile(
-                dense: true,
-                contentPadding: EdgeInsets.zero,
-                leading: Text(option.flag, style: const TextStyle(fontSize: 20)),
-                title: Text(_labelFor(l10n, option.mode),
-                    style: TextStyle(
-                        fontWeight: vm.languageMode == option.mode
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                        color: vm.languageMode == option.mode ? kPolishPrimary : null)),
-                trailing: vm.languageMode == option.mode
-                    ? const Icon(Icons.check, color: kPolishPrimary, size: 18)
-                    : null,
-                onTap: () => vm.setLanguageMode(option.mode),
-              ),
+            DropdownButtonFormField<LanguageModeSetting>(
+              initialValue: vm.languageMode,
+              icon: const Icon(Icons.expand_more),
+              decoration: const InputDecoration(isDense: true),
+              items: [
+                for (final option in _languageOptions)
+                  DropdownMenuItem(
+                    value: option.mode,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(option.flag, style: const TextStyle(fontSize: 18)),
+                        const SizedBox(width: 10),
+                        Text(_labelFor(l10n, option.mode)),
+                      ],
+                    ),
+                  ),
+              ],
+              onChanged: (mode) {
+                if (mode != null) vm.setLanguageMode(mode);
+              },
+            ),
           ],
         ),
       ),

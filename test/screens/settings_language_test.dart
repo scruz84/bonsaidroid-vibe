@@ -10,6 +10,17 @@ import 'package:bonsaidroid_vibe/main.dart';
 import 'package:bonsaidroid_vibe/state/app_view_model.dart';
 import 'package:bonsaidroid_vibe/theme/app_theme.dart';
 
+/// Opens the language [DropdownButtonFormField] (which shows only the
+/// currently-selected option's label until tapped) and picks [label] from
+/// its popped-up menu.
+Future<void> _pickLanguage(WidgetTester tester, String label) async {
+  await tester.tap(find.byType(DropdownButtonFormField<LanguageModeSetting>));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label).last);
+  await tester.pump();
+  await tester.pumpAndSettle();
+}
+
 Future<void> _waitForLoad(WidgetTester tester) async {
   var attempts = 0;
   while (find.byType(CircularProgressIndicator).evaluate().isNotEmpty &&
@@ -50,10 +61,11 @@ void main() {
       await tester.tap(find.text('Ajustes'));
       await tester.pumpAndSettle();
       expect(find.text('IDIOMA'), findsOneWidget); // settingsSectionLanguage, uppercased
+      // Closed dropdown shows the current (default) selection — DropdownButton
+      // renders it twice (a visible copy plus an offstage sizing copy).
+      expect(find.text('Sistema'), findsWidgets); // langOptionSystem
 
-      await tester.tap(find.text('English'));
-      await tester.pump();
-      await tester.pumpAndSettle();
+      await _pickLanguage(tester, 'English');
 
       // The view model's preference flipped...
       expect(viewModel.languageMode, LanguageModeSetting.en);
@@ -62,7 +74,15 @@ void main() {
       // (this was the exact bug before the language switcher was wired up
       // for real).
       expect(find.text('LANGUAGE'), findsOneWidget); // settingsSectionLanguage
-      expect(find.text('Español'), findsOneWidget); // still an option, unselected
+      // Closed dropdown now reflects the newly-picked language.
+      expect(find.text('English'), findsWidgets);
+
+      // The dropdown's menu still offers the other languages, e.g. Spanish.
+      await tester.tap(find.byType(DropdownButtonFormField<LanguageModeSetting>));
+      await tester.pumpAndSettle();
+      expect(find.text('Español'), findsOneWidget);
+      await tester.tapAt(const Offset(1, 1)); // dismiss the open menu
+      await tester.pumpAndSettle();
 
       // Bottom nav re-labeled too — switch tabs to confirm.
       await tester.tap(find.text('Home'));
