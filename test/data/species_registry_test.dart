@@ -5,10 +5,10 @@ import 'package:bonsaidroid_vibe/data/work_task_type.dart';
 
 void main() {
   group('SpeciesRegistry.speciesList', () {
-    test('has 36 species with unique keys', () {
-      expect(SpeciesRegistry.speciesList.length, 36);
+    test('has 45 species with unique keys', () {
+      expect(SpeciesRegistry.speciesList.length, 45);
       final keys = SpeciesRegistry.speciesList.map((s) => s.key).toSet();
-      expect(keys.length, 36);
+      expect(keys.length, 45);
     });
 
     test('every species has a recommendedMonths entry for every task type except OTHER', () {

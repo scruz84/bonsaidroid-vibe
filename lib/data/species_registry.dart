@@ -59,6 +59,35 @@ class SpeciesRegistry {
   static const _tropicalWiring = {2, 3, 4, 5, 6, 7};
   static const _tropicalRepotting = {4, 5, 6};
 
+  /// Pines (unlike junipers) respond poorly to autumn root disturbance, so
+  /// repotting is narrowed to spring-only; candle work ("mekiri"/pinching)
+  /// happens once candles have extended, roughly May–Jul, narrower than the
+  /// generic conifer window.
+  static const _pineOverrides = {
+    'REPOTTING': {2, 3},
+    'PINCHING': {4, 5, 6},
+  };
+
+  /// Junipers are pinched with fingertips almost continuously through the
+  /// growing season, later into autumn than the generic conifer default.
+  static const _juniperOverrides = {
+    'PINCHING': {3, 4, 5, 6, 7, 8},
+  };
+
+  /// Full-leaf defoliation is a technique for vigorous, small-leaved
+  /// broadleaf deciduous trees (maple, elm...) to force ramification — it
+  /// doesn't apply to needle conifers, succulents (leaves are the water
+  /// store), or the narrow-leaved evergreens below, so it's cleared rather
+  /// than inherited from a shared category default.
+  static const _noDefoliation = {'DEFOLIATION': <int>{}};
+
+  /// Succulents (thick, water-storing leaves/stems) have a shorter active
+  /// growth window than woody tropicals, so feeding is narrowed to spring
+  /// through early autumn rather than the generic tropical Feb–Nov range.
+  static const _succulentFertilizing = {
+    'FERTILIZING': {2, 3, 4, 5, 6, 7, 8},
+  };
+
   static BonsaiSpecies _deciduous(String key, String common, String scientific) {
     return BonsaiSpecies(
       key: key,
@@ -139,47 +168,167 @@ class SpeciesRegistry {
     );
   }
 
+  /// Satsuki azalea's calendar is hand-built rather than derived from one of
+  /// the 4 categories above: it flowers on wood set the previous summer, so
+  /// pruning and repotting both happen right after bloom — pruning in
+  /// winter like a typical deciduous tree would simply cut off next year's
+  /// flowers, and it doesn't fit the conifer/Mediterranean/tropical molds
+  /// either.
+  static BonsaiSpecies _azalea(String key, String common, String scientific) {
+    return BonsaiSpecies(
+      key: key,
+      commonName: common,
+      scientificName: scientific,
+      recommendedMonths: {
+        'WATERING': _allYear,
+        'FERTILIZING': {2, 3, 6, 7, 8},
+        'PRUNING': {5, 6},
+        'PINCHING': {5, 6, 7},
+        'WIRING': {6, 7, 8},
+        'DEFOLIATION': const {},
+        'REPOTTING': {5, 6},
+        'SPRAYING': {2, 3, 8, 9},
+        'CLEANING': _allYear,
+        'WOODWORK': const {},
+      },
+    );
+  }
+
+  /// Returns [base] with select [BonsaiSpecies.recommendedMonths] task-type
+  /// entries replaced — for species whose care genuinely deviates from their
+  /// shared category default (see call sites below for the specific,
+  /// species-level reasoning) without needing a whole bespoke calendar.
+  static BonsaiSpecies _withOverrides(
+      BonsaiSpecies base, Map<String, Set<int>> overrides) {
+    return BonsaiSpecies(
+      key: base.key,
+      commonName: base.commonName,
+      scientificName: base.scientificName,
+      recommendedMonths: {...base.recommendedMonths, ...overrides},
+    );
+  }
+
   static final List<BonsaiSpecies> speciesList = <BonsaiSpecies>[
     // Deciduous
     _deciduous('arce_palmatum', 'Arce Palmatum', 'Acer palmatum'),
+    // Prized for ramification via repeated "clip and grow" pruning through
+    // the growing season, not just one winter structural pass.
+    _withOverrides(
+      _deciduous('arce_tridente', 'Arce Tridente', 'Acer buergerianum'),
+      {'PRUNING': {0, 1, 3, 4, 5, 6, 7, 10, 11}},
+    ),
     _deciduous('olmo_chino', 'Olmo Chino', 'Ulmus parvifolia'),
+    _deciduous('zelkova', 'Zelkova / Olmo Japonés', 'Zelkova serrata'),
     _deciduous('ginkgo_biloba', 'Ginkgo Biloba', 'Ginkgo biloba'),
-    _deciduous('manzano_silvestre', 'Manzano Silvestre', 'Malus halliana'),
+    // Flowers on old wood set the previous year — shape right after bloom
+    // too, not just in winter, or next year's flowers get cut off.
+    _withOverrides(
+      _deciduous('manzano_silvestre', 'Manzano Silvestre', 'Malus halliana'),
+      {'PRUNING': {0, 1, 3, 4, 10, 11}},
+    ),
     _deciduous('cotoneaster', 'Cotoneaster', 'Cotoneaster horizontalis'),
-    _deciduous('wisteria', 'Wisteria / Glicinia', 'Wisteria sinensis'),
+    // Vigorous vine: needs its long new shoots cut back repeatedly through
+    // spring–summer (not just one dormant-season structural pass) to keep
+    // it in bonsai scale.
+    _withOverrides(
+      _deciduous('wisteria', 'Wisteria / Glicinia', 'Wisteria sinensis'),
+      {'PRUNING': {0, 1, 3, 4, 5, 6, 7, 10, 11}},
+    ),
     _deciduous('higuera', 'Higuera', 'Ficus carica'),
-    _deciduous('membrillero', 'Membrillero de Japón', 'Chaenomeles speciosa'),
+    // Blooms in late winter/early spring on old wood — same post-bloom
+    // pruning caveat as crabapple/hawthorn.
+    _withOverrides(
+      _deciduous('membrillero', 'Membrillero de Japón', 'Chaenomeles speciosa'),
+      {'PRUNING': {0, 1, 3, 4, 10, 11}},
+    ),
+    // Blooms on new growth, so winter structural pruning doesn't cost next
+    // year's flowers — generic deciduous default is correct as-is.
     _deciduous('granado_enano', 'Granado Enano', "Punica granatum 'Nana'"),
     _deciduous('almez', 'Almez', 'Celtis australis'),
     _deciduous('carpe_japones', 'Carpe Japonés', 'Carpinus loose-flowered'),
     _deciduous('haya_japonesa', 'Haya Japonesa', 'Fagus crenata'),
-    _deciduous('espino_albar', 'Espino Albar', 'Crataegus monogyna'),
-    _deciduous('cerezo_flor', 'Cerezo de Flor / Sakura', 'Prunus serrulata'),
-    _deciduous('larix', 'Larix / Alerce', 'Larix decidua'),
+    // Blooms in spring on old wood — same post-bloom pruning caveat.
+    _withOverrides(
+      _deciduous('espino_albar', 'Espino Albar', 'Crataegus monogyna'),
+      {'PRUNING': {0, 1, 3, 4, 10, 11}},
+    ),
+    // Prunus is notoriously prone to dieback/disease from winter wounds and
+    // sets its flower buds on old wood — shape right after flowering
+    // instead of the usual dormant-season structural prune.
+    _withOverrides(
+      _deciduous('cerezo_flor', 'Cerezo de Flor / Sakura', 'Prunus serrulata'),
+      {'PRUNING': {3, 4}},
+    ),
+    // A needle-bearing conifer that happens to be deciduous, not a broadleaf
+    // tree — full-leaf "defoliation" doesn't apply to it.
+    _withOverrides(
+      _deciduous('larix', 'Larix / Alerce', 'Larix decidua'),
+      _noDefoliation,
+    ),
     // Conifers
-    _conifer('pino_negro', 'Pino Negro Japonés', 'Pinus thunbergii'),
-    _conifer('pino_silvestre', 'Pino Silvestre', 'Pinus sylvestris'),
-    _conifer('pino_blanco', 'Pino Blanco Japonés', 'Pinus parviflora'),
-    _conifer('junipero_shimpaku', "Junípero Shimpaku", "Juniperus chinensis 'Shimpaku'"),
-    _conifer('junipero_san_jose', 'Junípero San José', 'Juniperus californica'),
+    _withOverrides(_conifer('pino_negro', 'Pino Negro Japonés', 'Pinus thunbergii'), _pineOverrides),
+    _withOverrides(_conifer('pino_silvestre', 'Pino Silvestre', 'Pinus sylvestris'), _pineOverrides),
+    _withOverrides(_conifer('pino_blanco', 'Pino Blanco Japonés', 'Pinus parviflora'), _pineOverrides),
+    _withOverrides(
+      _conifer('junipero_shimpaku', "Junípero Shimpaku", "Juniperus chinensis 'Shimpaku'"),
+      _juniperOverrides,
+    ),
+    _withOverrides(
+      _conifer('junipero_san_jose', 'Junípero San José', 'Juniperus californica'),
+      _juniperOverrides,
+    ),
+    _withOverrides(
+      _conifer('junipero_procumbens', 'Junípero Procumbens', "Juniperus procumbens 'Nana'"),
+      _juniperOverrides,
+    ),
     _conifer('tejo', 'Tejo Común', 'Taxus baccata'),
     _conifer('cipres_pantanos', 'Ciprés de los Pantanos', 'Taxodium distichum'),
     _conifer('cipres_lawson', 'Ciprés de Lawson', 'Chamaecyparis lawsoniana'),
     _conifer('abeto_rojo', 'Abeto Rojo', 'Picea abies'),
+    _conifer('criptomeria', 'Criptomeria / Cedro Japonés', 'Cryptomeria japonica'),
     // Mediterranean
-    _mediterranean('olivo', 'Olivo', 'Olea europaea'),
-    _mediterranean('encina', 'Encina', 'Quercus ilex'),
-    _mediterranean('alcornoque', 'Alcornoque', 'Quercus suber'),
-    _mediterranean('acebuche', 'Acebuche / Olivo Silvestre', 'Olea europaea var. sylvestris'),
-    _mediterranean('pino_carrasco', 'Pino Carrasco', 'Pinus halepensis'),
+    // Full defoliation isn't a standard technique for broadleaf evergreens —
+    // it's associated with vigorous, small-leaved deciduous trees.
+    _withOverrides(_mediterranean('olivo', 'Olivo', 'Olea europaea'), _noDefoliation),
+    _withOverrides(_mediterranean('encina', 'Encina', 'Quercus ilex'), _noDefoliation),
+    _withOverrides(_mediterranean('alcornoque', 'Alcornoque', 'Quercus suber'), _noDefoliation),
+    _withOverrides(
+      _mediterranean('acebuche', 'Acebuche / Olivo Silvestre', 'Olea europaea var. sylvestris'),
+      _noDefoliation,
+    ),
+    // Actually a pine (Pinus halepensis), not a broadleaf evergreen — was
+    // previously built via _mediterranean, which wrongly recommended
+    // olive-grove-style pruning and broadleaf-only defoliation for it.
+    _withOverrides(_conifer('pino_carrasco', 'Pino Carrasco', 'Pinus halepensis'), _pineOverrides),
+    _withOverrides(_mediterranean('boj', 'Boj', 'Buxus sempervirens'), _noDefoliation),
+    _mediterranean('aligustre', 'Aligustre', 'Ligustrum sinense'),
     // Tropical / Indoor
     _tropical('ficus_retusa', 'Ficus Retusa', 'Ficus microcarpa'),
     _tropical('carmona', 'Carmona / Té de Fukien', 'Carmona microphylla'),
     _tropical('serissa', 'Serissa / Árbol de las mil estrellas', 'Serissa foetida'),
     _tropical('buganvilla', 'Buganvilla', 'Bougainvillea glabra'),
-    _tropical('portulacaria', 'Portulacaria Afra / Árbol de la abundancia', 'Portulacaria afra'),
-    _tropical('podocarpo', 'Podocarpo / Pino Budista', 'Podocarpus macrophyllus'),
+    // Succulent (Crassula relative): don't strip its water-storing leaves,
+    // and its active growth window is shorter than a woody tropical's.
+    _withOverrides(
+      _tropical('portulacaria', 'Portulacaria Afra / Árbol de la abundancia', 'Portulacaria afra'),
+      {..._noDefoliation, ..._succulentFertilizing},
+    ),
+    // Narrow, needle-like evergreen foliage — not a defoliation candidate
+    // despite the common "pine" name.
+    _withOverrides(
+      _tropical('podocarpo', 'Podocarpo / Pino Budista', 'Podocarpus macrophyllus'),
+      _noDefoliation,
+    ),
     _tropical('jacaranda', 'Jacaranda', 'Jacaranda mimosifolia'),
+    _tropical('schefflera', 'Schefflera / Árbol Sombrilla', 'Schefflera arboricola'),
+    // True jade (Crassula ovata) — a different, frost-tender succulent from
+    // Portulacaria afra ("dwarf jade"), already covered above.
+    _withOverrides(
+      _tropical('arbol_jade', 'Árbol de Jade', 'Crassula ovata'),
+      {..._noDefoliation, ..._succulentFertilizing},
+    ),
+    // Flowering / acid-loving — see _azalea's own doc comment.
+    _azalea('azalea_satsuki', 'Azalea Satsuki', 'Rhododendron indicum'),
   ]..sort((a, b) => a.commonName.compareTo(b.commonName));
 
   /// Common-name translations per species [BonsaiSpecies.key], keyed by
@@ -224,6 +373,15 @@ class SpeciesRegistry {
     'portulacaria': {'es': 'Portulacaria Afra / Árbol de la abundancia', 'en': 'Dwarf Jade', 'fr': 'Pourpier en arbre / Portulacaria', 'it': 'Portulacaria afra / Albero di giada'},
     'podocarpo': {'es': 'Podocarpo / Pino Budista', 'en': 'Buddhist Pine', 'fr': 'Podocarpus / Pin bouddhiste', 'it': 'Pino buddista'},
     'jacaranda': {'es': 'Jacaranda', 'en': 'Jacaranda', 'fr': 'Jacaranda', 'it': 'Jacaranda'},
+    'arce_tridente': {'es': 'Arce Tridente', 'en': 'Trident Maple', 'fr': 'Érable trident', 'it': 'Acero tridente'},
+    'zelkova': {'es': 'Zelkova / Olmo Japonés', 'en': 'Japanese Zelkova', 'fr': 'Zelkova du Japon', 'it': 'Zelkova giapponese'},
+    'junipero_procumbens': {'es': 'Junípero Procumbens', 'en': 'Procumbens Juniper', 'fr': 'Genévrier procumbens', 'it': 'Ginepro procumbens'},
+    'criptomeria': {'es': 'Criptomeria / Cedro Japonés', 'en': 'Japanese Cedar', 'fr': 'Cryptomère du Japon', 'it': 'Criptomeria giapponese'},
+    'boj': {'es': 'Boj', 'en': 'Boxwood', 'fr': 'Buis', 'it': 'Bosso'},
+    'aligustre': {'es': 'Aligustre', 'en': 'Privet', 'fr': 'Troène', 'it': 'Ligustro'},
+    'schefflera': {'es': 'Schefflera / Árbol Sombrilla', 'en': 'Umbrella Tree', 'fr': 'Arbre ombrelle', 'it': 'Albero ombrello'},
+    'arbol_jade': {'es': 'Árbol de Jade', 'en': 'Jade Plant', 'fr': 'Arbre de Jade', 'it': 'Albero di Giada'},
+    'azalea_satsuki': {'es': 'Azalea Satsuki', 'en': 'Satsuki Azalea', 'fr': 'Azalée Satsuki', 'it': 'Azalea Satsuki'},
   };
 
   /// Finds a species matching its stable [BonsaiSpecies.key], its scientific
