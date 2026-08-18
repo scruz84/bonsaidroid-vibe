@@ -176,6 +176,13 @@ class PlantRepository {
     await db.delete('work_logs', where: 'id = ?', whereArgs: [id]);
   }
 
+  /// All evolution photos across every plant, used by backup export.
+  Future<List<PlantPhoto>> getAllPlantPhotos() async {
+    final db = await _db;
+    final rows = await db.query('plant_photos', orderBy: 'addedDate DESC');
+    return rows.map(PlantPhoto.fromMap).toList();
+  }
+
   Future<List<PlantPhoto>> getPhotosByPlant(int plantId) async {
     final db = await _db;
     final rows = await db.query('plant_photos',

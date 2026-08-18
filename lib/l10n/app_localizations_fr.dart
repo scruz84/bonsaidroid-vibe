@@ -382,14 +382,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsDescExportFile =>
-      'Sauvegardez un fichier JSON sur votre appareil pour le transférer vers un autre mobile';
+      'Enregistrez un fichier de sauvegarde (avec vos photos) sur votre appareil pour le transférer vers un autre mobile';
 
   @override
   String get settingsBtnImportFile => 'Importer depuis un fichier';
 
   @override
   String get settingsDescImportFile =>
-      'Sélectionnez un fichier JSON précédemment exporté pour récupérer vos données';
+      'Sélectionnez un fichier de sauvegarde précédemment exporté pour récupérer vos données';
 
   @override
   String get settingsBtnClearAll => 'Effacer toute la base de données';

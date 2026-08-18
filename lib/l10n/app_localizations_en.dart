@@ -374,14 +374,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsDescExportFile =>
-      'Save a JSON file on your device to transfer it to another mobile phone';
+      'Save a backup file (including your photos) on your device to transfer it to another mobile phone';
 
   @override
   String get settingsBtnImportFile => 'Import from File';
 
   @override
   String get settingsDescImportFile =>
-      'Select a previously exported JSON file to restore your data';
+      'Select a previously exported backup file to restore your data';
 
   @override
   String get settingsBtnClearAll => 'Delete Entire Database';

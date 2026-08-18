@@ -1,8 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -11,6 +14,31 @@ import 'package:bonsaidroid_vibe/data/plant_database.dart';
 import 'package:bonsaidroid_vibe/data/work_task_type.dart';
 import 'package:bonsaidroid_vibe/state/app_view_model.dart';
 import 'package:bonsaidroid_vibe/theme/app_theme.dart';
+
+/// Fakes the app documents directory so photo-persistence and backup
+/// export/import (which use `path_provider` under the hood) work without a
+/// real platform channel.
+class _FakePathProviderPlatform extends PathProviderPlatform {
+  _FakePathProviderPlatform(this.path);
+  final String path;
+
+  @override
+  Future<String?> getApplicationDocumentsPath() async => path;
+}
+
+/// Builds a minimal single-plant-photo backup zip the same way
+/// `AppViewModel.exportBackup` would, for hand-built-fixture tests below.
+Uint8List _buildBackupZip(Map<String, dynamic> manifest,
+    {Map<String, List<int>> photoFiles = const {}}) {
+  final archive = Archive();
+  final manifestBytes =
+      utf8.encode(const JsonEncoder.withIndent('  ').convert(manifest));
+  archive.addFile(ArchiveFile('manifest.json', manifestBytes.length, manifestBytes));
+  for (final entry in photoFiles.entries) {
+    archive.addFile(ArchiveFile(entry.key, entry.value.length, entry.value));
+  }
+  return Uint8List.fromList(ZipEncoder().encode(archive));
+}
 
 /// Polls until the view model's initial async load (SharedPreferences +
 /// first DB read) has completed — mirrors widget_test.dart's _waitForLoad,
@@ -25,6 +53,8 @@ Future<void> _waitForLoad(AppViewModel vm) async {
 }
 
 void main() {
+  late Directory fakeDocumentsDir;
+
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
     sqfliteFfiInit();
@@ -32,6 +62,13 @@ void main() {
     final databasesPath = await databaseFactory.getDatabasesPath();
     final dbFile = File(join(databasesPath, 'plant_database.db'));
     if (dbFile.existsSync()) dbFile.deleteSync();
+
+    fakeDocumentsDir = Directory.systemTemp.createTempSync('bonsaidroid_test_docs');
+    PathProviderPlatform.instance = _FakePathProviderPlatform(fakeDocumentsDir.path);
+  });
+
+  tearDownAll(() {
+    if (fakeDocumentsDir.existsSync()) fakeDocumentsDir.deleteSync(recursive: true);
   });
 
   setUp(() async {
@@ -144,6 +181,36 @@ void main() {
       final afterDelete = await vm.getPhotosForPlant(plant.id);
       expect(afterDelete, isEmpty);
     });
+
+    test('addPlantPhoto copies a real picked file into app-owned storage '
+        'instead of keeping the raw (OS-cache) picker path', () async {
+      final vm = AppViewModel();
+      await _waitForLoad(vm);
+      await vm.addPlant(name: 'Ficus', acquiredDate: 1000);
+      final plant = vm.plants.single;
+
+      final sourceFile = File(join(fakeDocumentsDir.path, 'picker_cache_source.jpg'));
+      await sourceFile.writeAsBytes([1, 2, 3, 4]);
+
+      await vm.addPlantPhoto(plantId: plant.id, imageUri: sourceFile.path);
+      final photo = (await vm.getPhotosForPlant(plant.id)).single;
+
+      expect(photo.imageUri, isNot(sourceFile.path));
+      expect(await File(photo.imageUri).readAsBytes(), [1, 2, 3, 4]);
+    });
+
+    test('addPlantPhoto keeps a bundled asset preset path unchanged', () async {
+      final vm = AppViewModel();
+      await _waitForLoad(vm);
+      await vm.addPlant(name: 'Ficus', acquiredDate: 1000);
+      final plant = vm.plants.single;
+
+      await vm.addPlantPhoto(
+          plantId: plant.id, imageUri: 'assets/images/plant_hero.jpg');
+      final photo = (await vm.getPhotosForPlant(plant.id)).single;
+
+      expect(photo.imageUri, 'assets/images/plant_hero.jpg');
+    });
   });
 
   group('filteredWorkLogs', () {
@@ -223,6 +290,39 @@ void main() {
   });
 
   group('backup export/import', () {
+    test('exportBackup -> importBackup round-trip preserves evolution photos '
+        'and their actual image bytes (regression: photos used to be dropped '
+        'entirely, since exportBackup never serialized plant_photos)', () async {
+      final vm = AppViewModel();
+      await _waitForLoad(vm);
+      await vm.addPlant(name: 'Ficus', acquiredDate: 1000);
+      final plant = vm.plants.single;
+
+      final sourceFile = File(join(fakeDocumentsDir.path, 'evolution_source.jpg'));
+      await sourceFile.writeAsBytes([9, 8, 7, 6, 5]);
+      await vm.addPlantPhoto(
+          plantId: plant.id, imageUri: sourceFile.path, notes: 'first bloom');
+      final persistedPhoto = (await vm.getPhotosForPlant(plant.id)).single;
+      await vm.updatePlantProfilePhoto(plant.id, persistedPhoto.imageUri);
+
+      final zipBytes = await vm.exportBackup();
+
+      await vm.clearAllData();
+      expect(vm.plants, isEmpty);
+
+      await vm.importBackup(zipBytes);
+
+      final restoredPlant = vm.plants.single;
+      final restoredPhotos = await vm.getPhotosForPlant(restoredPlant.id);
+      expect(restoredPhotos, hasLength(1));
+      expect(restoredPhotos.single.notes, 'first bloom');
+      expect(restoredPhotos.single.imageUri, isNot(persistedPhoto.imageUri));
+      expect(await File(restoredPhotos.single.imageUri).readAsBytes(), [9, 8, 7, 6, 5]);
+
+      expect(restoredPlant.profileImageUri, isNot(persistedPhoto.imageUri));
+      expect(await File(restoredPlant.profileImageUri!).readAsBytes(), [9, 8, 7, 6, 5]);
+    });
+
     test('exportBackup -> importBackup round-trip preserves data (single plant)', () async {
       final vm = AppViewModel();
       await _waitForLoad(vm);
@@ -235,10 +335,13 @@ void main() {
           notes: 'backup note',
           rating: 4);
 
-      final json = vm.exportBackup();
-      final decoded = jsonDecode(json) as Map<String, dynamic>;
-      expect(decoded['plants'], hasLength(1));
-      expect(decoded['work_logs'], hasLength(1));
+      final zipBytes = await vm.exportBackup();
+      final archive = ZipDecoder().decodeBytes(zipBytes);
+      final manifest = jsonDecode(
+              utf8.decode(archive.findFile('manifest.json')!.content as List<int>))
+          as Map<String, dynamic>;
+      expect(manifest['plants'], hasLength(1));
+      expect(manifest['work_logs'], hasLength(1));
 
       // importBackup ADDS to existing data (it doesn't replace), matching
       // its native counterpart's "merge" semantics — clear first to test a
@@ -247,7 +350,7 @@ void main() {
       await vm.clearAllData();
       expect(vm.plants, isEmpty);
 
-      await vm.importBackup(json);
+      await vm.importBackup(zipBytes);
       expect(vm.plants, hasLength(1));
       expect(vm.plants.single.name, 'Ficus');
       expect(vm.plants.single.type, 'higuera');
@@ -261,14 +364,14 @@ void main() {
       final vm = AppViewModel();
       await _waitForLoad(vm);
 
-      // Hand-built backup JSON (rather than a real export) so the
+      // Hand-built backup zip (rather than a real export) so the
       // originally-exported plant id (5) is deliberately different from
       // whatever id it's assigned on import — a real export's first-ever
       // plant would itself be id 0 (see the bug group below), which would
       // make the "did remapping actually change anything" assertion
       // trivially true instead of meaningful.
-      final json = jsonEncode({
-        'version': 1,
+      final zipBytes = _buildBackupZip({
+        'version': 2,
         'plants': [
           {
             'id': 5,
@@ -294,7 +397,7 @@ void main() {
         ],
       });
 
-      await vm.importBackup(json);
+      await vm.importBackup(zipBytes);
 
       final imported = vm.plants.single;
       expect(imported.name, 'Ficus');
@@ -427,8 +530,8 @@ void main() {
         'more than one plant', () async {
       final vm = AppViewModel();
       await _waitForLoad(vm);
-      final json = jsonEncode({
-        'version': 1,
+      final zipBytes = _buildBackupZip({
+        'version': 2,
         'plants': [
           {
             'id': 1,
@@ -454,7 +557,7 @@ void main() {
         'work_logs': <dynamic>[],
       });
 
-      await vm.importBackup(json);
+      await vm.importBackup(zipBytes);
 
       expect(vm.plants, hasLength(2));
       expect(vm.plants.map((p) => p.id).toSet(), hasLength(2));
@@ -466,8 +569,8 @@ void main() {
       await _waitForLoad(vm);
       await vm.addPlant(name: 'Existing', acquiredDate: 1000);
 
-      final json = jsonEncode({
-        'version': 1,
+      final zipBytes = _buildBackupZip({
+        'version': 2,
         'plants': [
           {
             'id': 1,
@@ -483,7 +586,7 @@ void main() {
         'work_logs': <dynamic>[],
       });
 
-      await vm.importBackup(json);
+      await vm.importBackup(zipBytes);
 
       expect(vm.plants, hasLength(2));
       expect(vm.plants.map((p) => p.id).toSet(), hasLength(2));

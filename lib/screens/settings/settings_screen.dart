@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:typed_data';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -83,13 +80,13 @@ class SettingsScreen extends StatelessWidget {
   Future<void> _exportBackup(BuildContext context) async {
     final vm = AppScope.of(context);
     final l10n = AppLocalizations.of(context)!;
-    final json = vm.exportBackup();
     try {
+      final bytes = await vm.exportBackup();
       final uri = await FilePicker.saveFile(
         dialogTitle: l10n.exportBackupDialogTitle,
-        fileName: 'bonsaidroid_backup.json',
-        bytes: Uint8List.fromList(utf8.encode(json)),
-        mimeType: 'application/json',
+        fileName: 'bonsaidroid_backup.zip',
+        bytes: bytes,
+        mimeType: 'application/zip',
       );
       if (uri == null) return;
       if (context.mounted) {
@@ -112,11 +109,10 @@ class SettingsScreen extends StatelessWidget {
       final file = await FilePicker.pickFile(
         dialogTitle: l10n.importBackupDialogTitle,
         type: FileType.custom,
-        allowedExtensions: ['json'],
+        allowedExtensions: ['zip'],
       );
       if (file == null) return;
-      final json = utf8.decode(await file.readAsBytes());
-      await vm.importBackup(json);
+      await vm.importBackup(await file.readAsBytes());
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(l10n.toastImportSuccess)),

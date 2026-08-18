@@ -765,7 +765,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDescExportFile.
   ///
   /// In es, this message translates to:
-  /// **'Guarda un archivo JSON en tu dispositivo para transferirlo a otro móvil'**
+  /// **'Guarda un archivo de copia de seguridad (con tus fotos incluidas) en tu dispositivo para transferirlo a otro móvil'**
   String get settingsDescExportFile;
 
   /// No description provided for @settingsBtnImportFile.
@@ -777,7 +777,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsDescImportFile.
   ///
   /// In es, this message translates to:
-  /// **'Selecciona un archivo JSON previamente exportado para recuperar tus datos'**
+  /// **'Selecciona un archivo de copia de seguridad previamente exportado para recuperar tus datos'**
   String get settingsDescImportFile;
 
   /// No description provided for @settingsBtnClearAll.

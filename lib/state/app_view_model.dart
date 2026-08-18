@@ -1,6 +1,11 @@
 import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 
+import 'package:archive/archive.dart';
 import 'package:flutter/widgets.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/models.dart';
@@ -276,9 +281,10 @@ class AppViewModel extends ChangeNotifier {
     String notes = '',
     int? addedDate,
   }) async {
+    final storedUri = await _persistImageIfNeeded(imageUri);
     await _repository.insertPlantPhoto(PlantPhoto(
       plantId: plantId,
-      imageUri: imageUri,
+      imageUri: storedUri,
       notes: notes.trim(),
       addedDate: addedDate,
     ));
@@ -295,6 +301,42 @@ class AppViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  // --- Photo file storage ---
+
+  int _photoFileCounter = 0;
+
+  /// App-owned, persistent directory evolution/profile photos are copied
+  /// into — never the transient cache path `image_picker` hands back, which
+  /// the OS can purge and which a backup can't meaningfully reference on
+  /// restore.
+  Future<Directory> _photosDirectory() async {
+    final docsDir = await getApplicationDocumentsDirectory();
+    final dir = Directory(p.join(docsDir.path, 'photos'));
+    await dir.create(recursive: true);
+    return dir;
+  }
+
+  /// Copies a freshly-picked image into [_photosDirectory] under a unique
+  /// filename and returns the new stable path. Bundled `assets/...` presets
+  /// are returned unchanged, and a source file that can't be read (e.g. a
+  /// placeholder path in a test) is also returned unchanged rather than
+  /// throwing, so callers never lose the reference outright.
+  Future<String> _persistImageIfNeeded(String uri) async {
+    if (uri.startsWith('assets/')) return uri;
+    final source = File(uri);
+    if (!await source.exists()) return uri;
+    try {
+      final dir = await _photosDirectory();
+      final filename =
+          '${DateTime.now().microsecondsSinceEpoch}_${_photoFileCounter++}${p.extension(uri)}';
+      final destPath = p.join(dir.path, filename);
+      await source.copy(destPath);
+      return destPath;
+    } catch (_) {
+      return uri;
+    }
+  }
+
   // --- Backup ---
 
   Future<void> clearAllData() async {
@@ -304,19 +346,96 @@ class AppViewModel extends ChangeNotifier {
     await _refreshAndNotify();
   }
 
-  String exportBackup() {
-    final root = {
-      'version': 1,
-      'plants': _plants.map((p) => p.toJson()).toList(),
+  /// Builds a zip archive containing `manifest.json` (plants, work logs, and
+  /// evolution photo rows) plus a `photos/` folder with the actual image
+  /// bytes for every non-preset photo still present on disk — a plain-JSON
+  /// export can't carry image bytes, which previously meant every photo
+  /// silently vanished on restore.
+  Future<Uint8List> exportBackup() async {
+    final archive = Archive();
+    final photoRefs = <String, String>{}; // source path -> archive entry name
+    var counter = 0;
+
+    Future<String?> registerPhoto(String? uri) async {
+      if (uri == null) return null;
+      if (uri.startsWith('assets/')) return uri;
+      final existingRef = photoRefs[uri];
+      if (existingRef != null) return existingRef;
+      final file = File(uri);
+      if (!await file.exists()) return uri; // dangling: keep metadata as-is
+      final bytes = await file.readAsBytes();
+      final entryName = 'photos/${counter++}_${p.basename(uri)}';
+      photoRefs[uri] = entryName;
+      archive.addFile(ArchiveFile(entryName, bytes.length, bytes));
+      return entryName;
+    }
+
+    final plantsJson = <Map<String, dynamic>>[];
+    for (final plant in _plants) {
+      final json = plant.toJson();
+      final ref = await registerPhoto(plant.profileImageUri);
+      if (ref != null) {
+        json['profileImageUri'] = ref;
+      } else {
+        json.remove('profileImageUri');
+      }
+      plantsJson.add(json);
+    }
+
+    final photos = await _repository.getAllPlantPhotos();
+    final photosJson = <Map<String, dynamic>>[];
+    for (final photo in photos) {
+      final json = photo.toJson();
+      json['imageUri'] = await registerPhoto(photo.imageUri) ?? photo.imageUri;
+      photosJson.add(json);
+    }
+
+    final manifest = {
+      'version': 2,
+      'plants': plantsJson,
       'work_logs': _workLogs.map((l) => l.toJson()).toList(),
+      'plant_photos': photosJson,
     };
-    return const JsonEncoder.withIndent('  ').convert(root);
+    final manifestBytes =
+        utf8.encode(const JsonEncoder.withIndent('  ').convert(manifest));
+    archive.addFile(
+        ArchiveFile('manifest.json', manifestBytes.length, manifestBytes));
+
+    final zipBytes = ZipEncoder().encode(archive);
+    return Uint8List.fromList(zipBytes);
   }
 
-  Future<void> importBackup(String jsonString) async {
-    final root = jsonDecode(jsonString) as Map<String, dynamic>;
+  Future<void> importBackup(Uint8List zipBytes) async {
+    final archive = ZipDecoder().decodeBytes(zipBytes);
+    final manifestFile = archive.findFile('manifest.json');
+    if (manifestFile == null) {
+      throw const FormatException('Missing manifest.json in backup file');
+    }
+    final root = jsonDecode(utf8.decode(manifestFile.content as List<int>))
+        as Map<String, dynamic>;
     final plantsJson = root['plants'] as List<dynamic>;
     final logsJson = root['work_logs'] as List<dynamic>;
+    final photosJson = root['plant_photos'] as List<dynamic>? ?? [];
+
+    final resolvedRefs = <String, String>{}; // archive entry name -> new path
+    Directory? photosDir;
+    var counter = 0;
+
+    Future<String?> resolvePhoto(String? ref) async {
+      if (ref == null) return null;
+      if (ref.startsWith('assets/')) return ref;
+      final existing = resolvedRefs[ref];
+      if (existing != null) return existing;
+      final entry = archive.findFile(ref);
+      if (entry == null) return ref; // dangling: keep metadata as-is
+      photosDir ??= await _photosDirectory();
+      final filename =
+          '${DateTime.now().microsecondsSinceEpoch}_${counter++}${p.extension(ref)}';
+      final destPath = p.join(photosDir!.path, filename);
+      await File(destPath).writeAsBytes(entry.content as List<int>);
+      resolvedRefs[ref] = destPath;
+      return destPath;
+    }
 
     final plantIdMap = <int, int>{};
     for (final rawPlant in plantsJson) {
@@ -328,7 +447,7 @@ class AppViewModel extends ChangeNotifier {
         emoji: plant.emoji,
         addedDate: plant.addedDate,
         acquiredDate: plant.acquiredDate,
-        profileImageUri: plant.profileImageUri,
+        profileImageUri: await resolvePhoto(plant.profileImageUri),
         notes: plant.notes,
       ));
       plantIdMap[plant.id] = newId;
@@ -344,6 +463,19 @@ class AppViewModel extends ChangeNotifier {
         workDate: log.workDate,
         notes: log.notes,
         rating: log.rating,
+      ));
+    }
+
+    for (final rawPhoto in photosJson) {
+      final photo = PlantPhoto.fromJson(rawPhoto as Map<String, dynamic>);
+      final newPlantId = plantIdMap[photo.plantId] ?? photo.plantId;
+      final newUri = await resolvePhoto(photo.imageUri);
+      if (newUri == null) continue;
+      await _repository.insertPlantPhoto(PlantPhoto(
+        plantId: newPlantId,
+        imageUri: newUri,
+        notes: photo.notes,
+        addedDate: photo.addedDate,
       ));
     }
 
