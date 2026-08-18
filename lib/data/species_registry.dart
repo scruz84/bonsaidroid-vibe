@@ -88,6 +88,22 @@ class SpeciesRegistry {
     'FERTILIZING': {2, 3, 4, 5, 6, 7, 8},
   };
 
+  /// Species specifically prized for how well they back-bud and recover
+  /// from cutting — they're commonly shaped via repeated light "clip and
+  /// grow" pruning through the whole growing season, on top of the usual
+  /// dormant-season structural pass, rather than just once a year.
+  static const _extendedGrowingSeasonPruning = {
+    'PRUNING': {0, 1, 3, 4, 5, 6, 7, 10, 11},
+  };
+
+  /// Species that flower in spring on wood set the previous year — a
+  /// winter-only prune (the generic deciduous default) risks cutting off
+  /// that wood before it blooms, so a post-bloom pass is added alongside
+  /// the usual dormant-season structural one.
+  static const _postBloomPruning = {
+    'PRUNING': {0, 1, 3, 4, 10, 11},
+  };
+
   static BonsaiSpecies _deciduous(String key, String common, String scientific) {
     return BonsaiSpecies(
       key: key,
@@ -215,42 +231,79 @@ class SpeciesRegistry {
     // the growing season, not just one winter structural pass.
     _withOverrides(
       _deciduous('arce_tridente', 'Arce Tridente', 'Acer buergerianum'),
-      {'PRUNING': {0, 1, 3, 4, 5, 6, 7, 10, 11}},
+      _extendedGrowingSeasonPruning,
     ),
-    _deciduous('olmo_chino', 'Olmo Chino', 'Ulmus parvifolia'),
-    _deciduous('zelkova', 'Zelkova / Olmo Japonés', 'Zelkova serrata'),
+    // One of the most pruning-tolerant bonsai species there is — commonly
+    // clipped throughout the growing season, not just while dormant.
+    _withOverrides(
+      _deciduous('olmo_chino', 'Olmo Chino', 'Ulmus parvifolia'),
+      _extendedGrowingSeasonPruning,
+    ),
+    // Grown almost exclusively in the fine-ramified "broom" (hokidachi)
+    // style, which is maintained by repeated growing-season tip-pruning.
+    _withOverrides(
+      _deciduous('zelkova', 'Zelkova / Olmo Japonés', 'Zelkova serrata'),
+      _extendedGrowingSeasonPruning,
+    ),
+    // Slower to back-bud and to recover from cuts than maple/elm, so the
+    // single dormant-season structural prune (the generic deciduous
+    // default) is the right amount of intervention as-is.
     _deciduous('ginkgo_biloba', 'Ginkgo Biloba', 'Ginkgo biloba'),
     // Flowers on old wood set the previous year — shape right after bloom
     // too, not just in winter, or next year's flowers get cut off.
     _withOverrides(
       _deciduous('manzano_silvestre', 'Manzano Silvestre', 'Malus halliana'),
-      {'PRUNING': {0, 1, 3, 4, 10, 11}},
+      _postBloomPruning,
     ),
-    _deciduous('cotoneaster', 'Cotoneaster', 'Cotoneaster horizontalis'),
+    // Grown for its spring flowers/autumn berries, set on old wood — same
+    // post-bloom pruning caveat as crabapple/hawthorn.
+    _withOverrides(
+      _deciduous('cotoneaster', 'Cotoneaster', 'Cotoneaster horizontalis'),
+      _postBloomPruning,
+    ),
     // Vigorous vine: needs its long new shoots cut back repeatedly through
     // spring–summer (not just one dormant-season structural pass) to keep
     // it in bonsai scale.
     _withOverrides(
       _deciduous('wisteria', 'Wisteria / Glicinia', 'Wisteria sinensis'),
-      {'PRUNING': {0, 1, 3, 4, 5, 6, 7, 10, 11}},
+      _extendedGrowingSeasonPruning,
     ),
-    _deciduous('higuera', 'Higuera', 'Ficus carica'),
+    // Exceptionally vigorous and fast-recovering even by fig standards —
+    // tolerates growing-season clip-and-grow pruning and a later, longer
+    // defoliation window than most deciduous species.
+    _withOverrides(
+      _deciduous('higuera', 'Higuera', 'Ficus carica'),
+      {..._extendedGrowingSeasonPruning, 'DEFOLIATION': {5, 6, 7}},
+    ),
     // Blooms in late winter/early spring on old wood — same post-bloom
     // pruning caveat as crabapple/hawthorn.
     _withOverrides(
       _deciduous('membrillero', 'Membrillero de Japón', 'Chaenomeles speciosa'),
-      {'PRUNING': {0, 1, 3, 4, 10, 11}},
+      _postBloomPruning,
     ),
     // Blooms on new growth, so winter structural pruning doesn't cost next
     // year's flowers — generic deciduous default is correct as-is.
     _deciduous('granado_enano', 'Granado Enano', "Punica granatum 'Nana'"),
     _deciduous('almez', 'Almez', 'Celtis australis'),
-    _deciduous('carpe_japones', 'Carpe Japonés', 'Carpinus loose-flowered'),
-    _deciduous('haya_japonesa', 'Haya Japonesa', 'Fagus crenata'),
+    // Prized for fine ramification via repeated growing-season pruning,
+    // alongside elm/zelkova. Scientific name was previously the untranslated
+    // English common name ("loose-flowered hornbeam") instead of the actual
+    // binomial.
+    _withOverrides(
+      _deciduous('carpe_japones', 'Carpe Japonés', 'Carpinus laxiflora'),
+      _extendedGrowingSeasonPruning,
+    ),
+    // Slow to back-bud; winter pruning cuts risk dieback back to the next
+    // node since sap isn't flowing to seal/heal them. Commonly pruned in
+    // late summer instead, once the year's extension growth has hardened.
+    _withOverrides(
+      _deciduous('haya_japonesa', 'Haya Japonesa', 'Fagus crenata'),
+      {'PRUNING': {7, 8}},
+    ),
     // Blooms in spring on old wood — same post-bloom pruning caveat.
     _withOverrides(
       _deciduous('espino_albar', 'Espino Albar', 'Crataegus monogyna'),
-      {'PRUNING': {0, 1, 3, 4, 10, 11}},
+      _postBloomPruning,
     ),
     // Prunus is notoriously prone to dieback/disease from winter wounds and
     // sets its flower buds on old wood — shape right after flowering
@@ -284,7 +337,12 @@ class SpeciesRegistry {
     _conifer('tejo', 'Tejo Común', 'Taxus baccata'),
     _conifer('cipres_pantanos', 'Ciprés de los Pantanos', 'Taxodium distichum'),
     _conifer('cipres_lawson', 'Ciprés de Lawson', 'Chamaecyparis lawsoniana'),
-    _conifer('abeto_rojo', 'Abeto Rojo', 'Picea abies'),
+    // New candles are shortened/cut once extended but before needles
+    // harden — a narrower window than the generic conifer default.
+    _withOverrides(
+      _conifer('abeto_rojo', 'Abeto Rojo', 'Picea abies'),
+      {'PINCHING': {4, 5}},
+    ),
     _conifer('criptomeria', 'Criptomeria / Cedro Japonés', 'Cryptomeria japonica'),
     // Mediterranean
     // Full defoliation isn't a standard technique for broadleaf evergreens —
@@ -301,9 +359,19 @@ class SpeciesRegistry {
     // olive-grove-style pruning and broadleaf-only defoliation for it.
     _withOverrides(_conifer('pino_carrasco', 'Pino Carrasco', 'Pinus halepensis'), _pineOverrides),
     _withOverrides(_mediterranean('boj', 'Boj', 'Buxus sempervirens'), _noDefoliation),
-    _mediterranean('aligustre', 'Aligustre', 'Ligustrum sinense'),
+    // One of the most vigorous, cut-tolerant bonsai shrubs — commonly
+    // trimmed through almost the entire growing season, not just twice.
+    _withOverrides(
+      _mediterranean('aligustre', 'Aligustre', 'Ligustrum sinense'),
+      _extendedGrowingSeasonPruning,
+    ),
     // Tropical / Indoor
-    _tropical('ficus_retusa', 'Ficus Retusa', 'Ficus microcarpa'),
+    // One of the fastest-recovering bonsai species there is — commonly
+    // defoliated more than once across a longer window than most tropicals.
+    _withOverrides(
+      _tropical('ficus_retusa', 'Ficus Retusa', 'Ficus microcarpa'),
+      {'DEFOLIATION': {4, 5, 6, 7, 8}},
+    ),
     _tropical('carmona', 'Carmona / Té de Fukien', 'Carmona microphylla'),
     _tropical('serissa', 'Serissa / Árbol de las mil estrellas', 'Serissa foetida'),
     _tropical('buganvilla', 'Buganvilla', 'Bougainvillea glabra'),
