@@ -8,6 +8,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/stored_image.dart';
 import '../dialogs/add_photo_dialog.dart';
 import '../dialogs/edit_photo_dialog.dart';
+import 'widgets/photo_viewer_screen.dart';
 
 /// "Fotos" tab: single-column list of large photo cards (matches native —
 /// not a grid), each with overlaid edit/delete buttons and a "set as
@@ -95,6 +96,7 @@ class PhotosTab extends StatelessWidget {
                         final photo = sorted[index];
                         return _PhotoCard(
                           photo: photo,
+                          onTapImage: () => _openViewer(context, sorted, index),
                           onEdit: () async {
                             await showDialog(
                                 context: context,
@@ -109,6 +111,12 @@ class PhotosTab extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  void _openViewer(BuildContext context, List<PlantPhoto> photos, int index) {
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => PhotoViewerScreen(photos: photos, initialIndex: index),
+    ));
   }
 
   Future<void> _confirmDelete(BuildContext context, PlantPhoto photo) async {
@@ -153,12 +161,14 @@ class PhotosTab extends StatelessWidget {
 class _PhotoCard extends StatelessWidget {
   const _PhotoCard({
     required this.photo,
+    required this.onTapImage,
     required this.onEdit,
     required this.onDelete,
     required this.onSetAsProfile,
   });
 
   final PlantPhoto photo;
+  final VoidCallback onTapImage;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
   final VoidCallback onSetAsProfile;
@@ -180,10 +190,16 @@ class _PhotoCard extends StatelessWidget {
         children: [
           Stack(
             children: [
-              SizedBox(
-                height: 180,
-                width: double.infinity,
-                child: StoredImage(uri: photo.imageUri),
+              GestureDetector(
+                onTap: onTapImage,
+                child: Hero(
+                  tag: 'photo-${photo.id}',
+                  child: SizedBox(
+                    height: 180,
+                    width: double.infinity,
+                    child: StoredImage(uri: photo.imageUri),
+                  ),
+                ),
               ),
               Positioned(
                 left: 8,
