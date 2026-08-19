@@ -175,6 +175,9 @@ class AppViewModel extends ChangeNotifier {
     String emoji = '🪴',
     required int acquiredDate,
     String notes = '',
+    String style = '',
+    double? price,
+    String purchaseLocation = '',
   }) async {
     await _repository.insertPlant(Plant(
       name: name.trim(),
@@ -183,6 +186,9 @@ class AppViewModel extends ChangeNotifier {
       emoji: emoji.isEmpty ? '🪴' : emoji,
       acquiredDate: acquiredDate,
       notes: notes.trim(),
+      style: style.trim(),
+      price: price,
+      purchaseLocation: purchaseLocation.trim(),
     ));
     await _refreshAndNotify();
   }

@@ -21,7 +21,7 @@ class AppDatabase {
     final path = join(dir, 'plant_database.db');
     return openDatabase(
       path,
-      version: 4,
+      version: 5,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, version) async {
         await db.execute('''
@@ -34,7 +34,10 @@ class AppDatabase {
             addedDate INTEGER NOT NULL,
             acquiredDate INTEGER NOT NULL,
             profileImageUri TEXT,
-            notes TEXT NOT NULL
+            notes TEXT NOT NULL,
+            style TEXT NOT NULL DEFAULT '',
+            price REAL,
+            purchaseLocation TEXT NOT NULL DEFAULT ''
           )
         ''');
         await db.execute('''
@@ -80,7 +83,10 @@ class AppDatabase {
         addedDate INTEGER NOT NULL,
         acquiredDate INTEGER NOT NULL,
         profileImageUri TEXT,
-        notes TEXT NOT NULL
+        notes TEXT NOT NULL,
+        style TEXT NOT NULL DEFAULT '',
+        price REAL,
+        purchaseLocation TEXT NOT NULL DEFAULT ''
       )
     ''');
     await db.execute('''

@@ -25,7 +25,10 @@ class PlantFormDialog extends StatefulWidget {
 class _PlantFormDialogState extends State<PlantFormDialog> {
   late final TextEditingController _nameController;
   late final TextEditingController _typeController;
+  late final TextEditingController _styleController;
   late final TextEditingController _locationController;
+  late final TextEditingController _priceController;
+  late final TextEditingController _purchaseLocationController;
   late final TextEditingController _notesController;
   late int _acquiredDate;
 
@@ -45,10 +48,19 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
     final p = widget.initial;
     _nameController = TextEditingController(text: p?.name ?? '');
     _typeController = TextEditingController(text: p?.type ?? '');
+    _styleController = TextEditingController(text: p?.style ?? '');
     _locationController = TextEditingController(text: p?.location ?? '');
+    _priceController = TextEditingController(text: p?.price == null ? '' : _formatPrice(p!.price!));
+    _purchaseLocationController = TextEditingController(text: p?.purchaseLocation ?? '');
     _notesController = TextEditingController(text: p?.notes ?? '');
     _acquiredDate = p?.acquiredDate ?? DateTime.now().millisecondsSinceEpoch;
     _typeController.addListener(_onTypeTextChanged);
+  }
+
+  static String _formatPrice(double price) {
+    return price == price.roundToDouble()
+        ? price.toStringAsFixed(0)
+        : price.toString();
   }
 
   @override
@@ -56,7 +68,10 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
     _typeController.removeListener(_onTypeTextChanged);
     _nameController.dispose();
     _typeController.dispose();
+    _styleController.dispose();
     _locationController.dispose();
+    _priceController.dispose();
+    _purchaseLocationController.dispose();
     _notesController.dispose();
     super.dispose();
   }
@@ -113,6 +128,7 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
     // species, so `Plant.type` survives a later language switch; otherwise
     // fall back to whatever free text the user typed (a custom variety).
     final type = _selectedSpeciesKey ?? _typeController.text.trim();
+    final price = double.tryParse(_priceController.text.trim().replaceAll(',', '.'));
     final vm = AppScope.of(context);
     if (_isEditing) {
       final initial = widget.initial!;
@@ -126,6 +142,9 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
         acquiredDate: _acquiredDate,
         profileImageUri: initial.profileImageUri,
         notes: _notesController.text.trim(),
+        style: _styleController.text.trim(),
+        price: price,
+        purchaseLocation: _purchaseLocationController.text.trim(),
       ));
     } else {
       await vm.addPlant(
@@ -135,6 +154,9 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
         emoji: '🪴',
         acquiredDate: _acquiredDate,
         notes: _notesController.text.trim(),
+        style: _styleController.text.trim(),
+        price: price,
+        purchaseLocation: _purchaseLocationController.text.trim(),
       );
     }
     if (mounted) Navigator.of(context).pop();
@@ -172,6 +194,14 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
               ),
             ),
             TextField(
+              controller: _styleController,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: l10n.dialogAddPlantStyleLabel,
+                hintText: l10n.dialogAddPlantStylePlaceholder,
+              ),
+            ),
+            TextField(
               controller: _locationController,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
@@ -182,6 +212,20 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
               label: l10n.dialogAddPlantAcquiredDateLabel,
               dateMillis: _acquiredDate,
               onTap: _pickDate,
+            ),
+            TextField(
+              controller: _purchaseLocationController,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(
+                labelText: l10n.dialogAddPlantPurchaseLocationLabel,
+              ),
+            ),
+            TextField(
+              controller: _priceController,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(
+                labelText: l10n.dialogAddPlantPriceLabel,
+              ),
             ),
             TextField(
               controller: _notesController,

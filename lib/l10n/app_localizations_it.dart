@@ -128,12 +128,26 @@ class AppLocalizationsIt extends AppLocalizations {
       'Specie/Varietà (es. Monstera Deliciosa)';
 
   @override
+  String get dialogAddPlantStyleLabel => 'Stile (es. Chokkan, Moyogi)';
+
+  @override
+  String get dialogAddPlantStylePlaceholder =>
+      'Eretto formale, eretto informale, ecc.';
+
+  @override
   String get dialogAddPlantLocationLabel =>
       'Ubicazione (es. Terrazzo, Interno, Balcone)';
 
   @override
   String get dialogAddPlantAcquiredDateLabel =>
       'Data di acquisizione (GG/MM/AAAA)';
+
+  @override
+  String get dialogAddPlantPurchaseLocationLabel =>
+      'Luogo di acquisto (es. Vivaio Il Bonsai)';
+
+  @override
+  String get dialogAddPlantPriceLabel => 'Prezzo (€)';
 
   @override
   String get dialogAddPlantNotesLabel => 'Note iniziali (es. Cure speciali)';

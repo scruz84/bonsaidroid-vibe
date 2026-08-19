@@ -109,6 +109,29 @@ void main() {
       expect(vm.plants, isEmpty);
     });
 
+    test('addPlant persists style, price and purchaseLocation', () async {
+      final vm = AppViewModel();
+      await _waitForLoad(vm);
+
+      await vm.addPlant(
+        name: 'Ficus',
+        acquiredDate: 1000,
+        style: 'Chokkan',
+        price: 49.99,
+        purchaseLocation: 'Vivero El Bonsái',
+      );
+      final added = vm.plants.single;
+      expect(added.style, 'Chokkan');
+      expect(added.price, 49.99);
+      expect(added.purchaseLocation, 'Vivero El Bonsái');
+
+      await vm.updatePlant(added.copyWith(style: 'Moyogi', price: 60));
+      final updated = vm.plants.single;
+      expect(updated.style, 'Moyogi');
+      expect(updated.price, 60);
+      expect(updated.purchaseLocation, 'Vivero El Bonsái');
+    });
+
     test('deletePlant cascades its work logs', () async {
       final vm = AppViewModel();
       await _waitForLoad(vm);

@@ -79,6 +79,8 @@ void main() {
       // Fill in the name and save.
       await tester.enterText(find.byType(TextField).first, 'Ficus Test');
       await tester.pump();
+      await tester.ensureVisible(find.text('Guardar Planta'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Guardar Planta'));
       await tester.pump();
       await _waitUntilGone(tester, find.text('Añadir Nueva Planta'));

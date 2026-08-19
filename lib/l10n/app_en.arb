@@ -43,8 +43,12 @@
   "dialogAddPlantNameLabel": "Name (e.g., Living Room Monstera)",
   "dialogAddPlantNamePlaceholder": "Ficus, Aloe, etc.",
   "dialogAddPlantTypeLabel": "Species/Variety (e.g., Monstera Deliciosa)",
+  "dialogAddPlantStyleLabel": "Style (e.g., Chokkan, Moyogi)",
+  "dialogAddPlantStylePlaceholder": "Formal upright, informal upright, etc.",
   "dialogAddPlantLocationLabel": "Location (e.g., Terrace, Indoor, Balcony)",
   "dialogAddPlantAcquiredDateLabel": "Acquisition Date (DD/MM/YYYY)",
+  "dialogAddPlantPurchaseLocationLabel": "Place of purchase (e.g., Green Valley Nursery)",
+  "dialogAddPlantPriceLabel": "Price (€)",
   "dialogAddPlantNotesLabel": "Initial notes (e.g., Special care)",
 
   "speciesPickerSearch": "Search species (e.g., Maple, Elm, Pine...)",

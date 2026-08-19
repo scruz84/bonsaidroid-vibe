@@ -330,6 +330,18 @@ abstract class AppLocalizations {
   /// **'Especie/Variedad (ej. Monstera Deliciosa)'**
   String get dialogAddPlantTypeLabel;
 
+  /// No description provided for @dialogAddPlantStyleLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Estilo (ej. Chokkan, Moyogi)'**
+  String get dialogAddPlantStyleLabel;
+
+  /// No description provided for @dialogAddPlantStylePlaceholder.
+  ///
+  /// In es, this message translates to:
+  /// **'Formal erecto, informal erecto, etc.'**
+  String get dialogAddPlantStylePlaceholder;
+
   /// No description provided for @dialogAddPlantLocationLabel.
   ///
   /// In es, this message translates to:
@@ -341,6 +353,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Fecha de obtención (DD/MM/AAAA)'**
   String get dialogAddPlantAcquiredDateLabel;
+
+  /// No description provided for @dialogAddPlantPurchaseLocationLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Lugar de compra (ej. Vivero El Bonsái)'**
+  String get dialogAddPlantPurchaseLocationLabel;
+
+  /// No description provided for @dialogAddPlantPriceLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Precio (€)'**
+  String get dialogAddPlantPriceLabel;
 
   /// No description provided for @dialogAddPlantNotesLabel.
   ///

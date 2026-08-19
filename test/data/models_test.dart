@@ -15,6 +15,9 @@ void main() {
         acquiredDate: 2000,
         profileImageUri: '/path/to/photo.jpg',
         notes: 'Some notes',
+        style: 'Chokkan',
+        price: 49.99,
+        purchaseLocation: 'Vivero El Bonsái',
       );
 
       final restored = Plant.fromJson(plant.toJson());
@@ -28,16 +31,21 @@ void main() {
       expect(restored.acquiredDate, plant.acquiredDate);
       expect(restored.profileImageUri, plant.profileImageUri);
       expect(restored.notes, plant.notes);
+      expect(restored.style, plant.style);
+      expect(restored.price, plant.price);
+      expect(restored.purchaseLocation, plant.purchaseLocation);
     });
 
-    test('toJson omits profileImageUri when null, fromJson leaves it null', () {
+    test('toJson omits profileImageUri and price when null, fromJson leaves them null', () {
       final plant = Plant(name: 'Bare', addedDate: 1000, acquiredDate: 1000);
 
       final json = plant.toJson();
       expect(json.containsKey('profileImageUri'), isFalse);
+      expect(json.containsKey('price'), isFalse);
 
       final restored = Plant.fromJson(json);
       expect(restored.profileImageUri, isNull);
+      expect(restored.price, isNull);
     });
 
     test('fromJson tolerates missing optional fields with sane defaults', () {
@@ -49,6 +57,9 @@ void main() {
       expect(restored.emoji, '🪴');
       expect(restored.notes, '');
       expect(restored.profileImageUri, isNull);
+      expect(restored.style, '');
+      expect(restored.price, isNull);
+      expect(restored.purchaseLocation, '');
     });
 
     test('copyWith falls back to the old value for every field when omitted', () {
@@ -62,6 +73,9 @@ void main() {
         acquiredDate: 600,
         profileImageUri: '/old.jpg',
         notes: 'old notes',
+        style: 'Moyogi',
+        price: 12.5,
+        purchaseLocation: 'Old Nursery',
       );
 
       final copy = original.copyWith(name: 'Renamed');
@@ -74,6 +88,9 @@ void main() {
       expect(copy.acquiredDate, original.acquiredDate);
       expect(copy.profileImageUri, original.profileImageUri);
       expect(copy.notes, original.notes);
+      expect(copy.style, original.style);
+      expect(copy.price, original.price);
+      expect(copy.purchaseLocation, original.purchaseLocation);
     });
 
     test('copyWith cannot clear profileImageUri with an explicit null (uses ??)', () {

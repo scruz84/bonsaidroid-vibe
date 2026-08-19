@@ -9,6 +9,9 @@ class Plant {
   final int acquiredDate;
   final String? profileImageUri;
   final String notes;
+  final String style;
+  final double? price;
+  final String purchaseLocation;
 
   Plant({
     this.id = 0,
@@ -20,6 +23,9 @@ class Plant {
     int? acquiredDate,
     this.profileImageUri,
     this.notes = '',
+    this.style = '',
+    this.price,
+    this.purchaseLocation = '',
   })  : addedDate = addedDate ?? DateTime.now().millisecondsSinceEpoch,
         acquiredDate = acquiredDate ?? DateTime.now().millisecondsSinceEpoch;
 
@@ -33,6 +39,9 @@ class Plant {
     int? acquiredDate,
     String? profileImageUri,
     String? notes,
+    String? style,
+    double? price,
+    String? purchaseLocation,
   }) {
     return Plant(
       id: id ?? this.id,
@@ -44,6 +53,9 @@ class Plant {
       acquiredDate: acquiredDate ?? this.acquiredDate,
       profileImageUri: profileImageUri ?? this.profileImageUri,
       notes: notes ?? this.notes,
+      style: style ?? this.style,
+      price: price ?? this.price,
+      purchaseLocation: purchaseLocation ?? this.purchaseLocation,
     );
   }
 
@@ -65,6 +77,9 @@ class Plant {
       'acquiredDate': acquiredDate,
       'profileImageUri': profileImageUri,
       'notes': notes,
+      'style': style,
+      'price': price,
+      'purchaseLocation': purchaseLocation,
     };
   }
 
@@ -79,6 +94,9 @@ class Plant {
       acquiredDate: map['acquiredDate'] as int? ?? map['addedDate'] as int? ?? DateTime.now().millisecondsSinceEpoch,
       profileImageUri: map['profileImageUri'] as String?,
       notes: map['notes'] as String? ?? '',
+      style: map['style'] as String? ?? '',
+      price: (map['price'] as num?)?.toDouble(),
+      purchaseLocation: map['purchaseLocation'] as String? ?? '',
     );
   }
 
@@ -93,6 +111,9 @@ class Plant {
       'acquiredDate': acquiredDate,
       if (profileImageUri != null) 'profileImageUri': profileImageUri,
       'notes': notes,
+      'style': style,
+      if (price != null) 'price': price,
+      'purchaseLocation': purchaseLocation,
     };
   }
 
@@ -107,6 +128,9 @@ class Plant {
       acquiredDate: json['acquiredDate'] as int? ?? json['addedDate'] as int? ?? DateTime.now().millisecondsSinceEpoch,
       profileImageUri: json['profileImageUri'] as String?,
       notes: json['notes'] as String? ?? '',
+      style: json['style'] as String? ?? '',
+      price: (json['price'] as num?)?.toDouble(),
+      purchaseLocation: json['purchaseLocation'] as String? ?? '',
     );
   }
 }

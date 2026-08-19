@@ -80,6 +80,8 @@ void main() {
       expect(find.text('Arce Palmatum'), findsOneWidget);
 
       // Save the plant.
+      await tester.ensureVisible(find.text('Guardar Planta'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Guardar Planta'));
       await tester.pump();
       await _waitUntilGone(tester, find.text('Añadir Nueva Planta'));

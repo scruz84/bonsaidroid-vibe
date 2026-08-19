@@ -43,8 +43,12 @@
   "dialogAddPlantNameLabel": "Nome (es. Monstera del soggiorno)",
   "dialogAddPlantNamePlaceholder": "Ficus, Aloe, ecc.",
   "dialogAddPlantTypeLabel": "Specie/Varietà (es. Monstera Deliciosa)",
+  "dialogAddPlantStyleLabel": "Stile (es. Chokkan, Moyogi)",
+  "dialogAddPlantStylePlaceholder": "Eretto formale, eretto informale, ecc.",
   "dialogAddPlantLocationLabel": "Ubicazione (es. Terrazzo, Interno, Balcone)",
   "dialogAddPlantAcquiredDateLabel": "Data di acquisizione (GG/MM/AAAA)",
+  "dialogAddPlantPurchaseLocationLabel": "Luogo di acquisto (es. Vivaio Il Bonsai)",
+  "dialogAddPlantPriceLabel": "Prezzo (€)",
   "dialogAddPlantNotesLabel": "Note iniziali (es. Cure speciali)",
 
   "speciesPickerSearch": "Cerca specie (es. Acero, Olmo, Pino...)",
