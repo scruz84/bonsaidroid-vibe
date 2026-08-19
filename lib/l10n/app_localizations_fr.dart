@@ -285,16 +285,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get plantNoLocation => 'Aucun emplacement';
 
   @override
-  String plantAcquiredDateFormat(String date) {
-    return 'Acquis : $date';
-  }
-
-  @override
-  String plantLastWateringFormat(String date) {
-    return 'Dernier arrosage : $date';
-  }
-
-  @override
   String get plantNoWateringLogged => 'Aucun arrosage enregistré';
 
   @override

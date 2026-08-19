@@ -594,18 +594,6 @@ abstract class AppLocalizations {
   /// **'Sin ubicación'**
   String get plantNoLocation;
 
-  /// No description provided for @plantAcquiredDateFormat.
-  ///
-  /// In es, this message translates to:
-  /// **'Obtenido: {date}'**
-  String plantAcquiredDateFormat(String date);
-
-  /// No description provided for @plantLastWateringFormat.
-  ///
-  /// In es, this message translates to:
-  /// **'Último riego: {date}'**
-  String plantLastWateringFormat(String date);
-
   /// No description provided for @plantNoWateringLogged.
   ///
   /// In es, this message translates to:

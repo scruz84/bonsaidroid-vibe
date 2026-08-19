@@ -129,68 +129,30 @@ class PlantCard extends StatelessWidget {
                         const SizedBox(height: 2),
                         Row(
                           children: [
-                            Flexible(
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.calendar_today,
-                                      size: 12, color: kPolishPrimary),
-                                  const SizedBox(width: 4),
-                                  Flexible(
-                                    child: Text(
-                                      l10n.plantAcquiredDateFormat(DateFormat('dd/MM/yyyy')
-                                          .format(DateTime.fromMillisecondsSinceEpoch(
-                                              plant.acquiredDate))),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
-                                          fontSize: 12, color: kSoftGray),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                            Icon(Icons.water_drop,
+                                size: 13,
+                                color: watering.isOverdue ? scheme.error : kPolishPrimary),
+                            const SizedBox(width: 4),
+                            Text(
+                              watering.lastWateringDate == null
+                                  ? l10n.plantNoWateringLogged
+                                  : DateFormat('dd/MM/yy').format(
+                                      DateTime.fromMillisecondsSinceEpoch(
+                                          watering.lastWateringDate!)),
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  color: watering.isOverdue ? scheme.error : kSoftGray,
+                                  fontWeight:
+                                      watering.isOverdue ? FontWeight.w600 : FontWeight.normal),
                             ),
-                            const SizedBox(width: 10),
-                            Flexible(
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(Icons.water_drop,
-                                      size: 12,
-                                      color: watering.isOverdue
-                                          ? scheme.error
-                                          : kPolishPrimary),
-                                  const SizedBox(width: 4),
-                                  Flexible(
-                                    child: Text(
-                                      watering.lastWateringDate == null
-                                          ? l10n.plantNoWateringLogged
-                                          : l10n.plantLastWateringFormat(DateFormat('dd/MM/yyyy')
-                                              .format(DateTime.fromMillisecondsSinceEpoch(
-                                                  watering.lastWateringDate!))),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(
-                                          fontSize: 12,
-                                          color: watering.isOverdue
-                                              ? scheme.error
-                                              : kSoftGray,
-                                          fontWeight: watering.isOverdue
-                                              ? FontWeight.w600
-                                              : FontWeight.normal),
-                                    ),
-                                  ),
-                                  if (watering.isOverdue) ...[
-                                    const SizedBox(width: 3),
-                                    Tooltip(
-                                      message: l10n.accessibilityWateringOverdue,
-                                      child: Icon(Icons.warning_amber_rounded,
-                                          size: 14, color: scheme.error),
-                                    ),
-                                  ],
-                                ],
+                            if (watering.isOverdue) ...[
+                              const SizedBox(width: 4),
+                              Tooltip(
+                                message: l10n.accessibilityWateringOverdue,
+                                child: Icon(Icons.warning_amber_rounded,
+                                    size: 14, color: scheme.error),
                               ),
-                            ),
+                            ],
                           ],
                         ),
                       ],
