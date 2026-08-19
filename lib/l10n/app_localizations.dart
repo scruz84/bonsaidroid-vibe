@@ -600,6 +600,24 @@ abstract class AppLocalizations {
   /// **'Obtenido: {date}'**
   String plantAcquiredDateFormat(String date);
 
+  /// No description provided for @plantLastWateringFormat.
+  ///
+  /// In es, this message translates to:
+  /// **'Último riego: {date}'**
+  String plantLastWateringFormat(String date);
+
+  /// No description provided for @plantNoWateringLogged.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin riego registrado'**
+  String get plantNoWateringLogged;
+
+  /// No description provided for @accessibilityWateringOverdue.
+  ///
+  /// In es, this message translates to:
+  /// **'Riego atrasado respecto a la media'**
+  String get accessibilityWateringOverdue;
+
   /// No description provided for @titleQuickRegister.
   ///
   /// In es, this message translates to:

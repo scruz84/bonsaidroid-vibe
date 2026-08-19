@@ -96,6 +96,9 @@
   "plantNoType": "Espèce non spécifiée",
   "plantNoLocation": "Aucun emplacement",
   "plantAcquiredDateFormat": "Acquis : {date}",
+  "plantLastWateringFormat": "Dernier arrosage : {date}",
+  "plantNoWateringLogged": "Aucun arrosage enregistré",
+  "accessibilityWateringOverdue": "Arrosage en retard par rapport à la moyenne",
   "titleQuickRegister": "Enregistrement rapide",
   "viewDetails": "Voir les détails",
 

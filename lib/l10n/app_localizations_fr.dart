@@ -290,6 +290,18 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String plantLastWateringFormat(String date) {
+    return 'Dernier arrosage : $date';
+  }
+
+  @override
+  String get plantNoWateringLogged => 'Aucun arrosage enregistré';
+
+  @override
+  String get accessibilityWateringOverdue =>
+      'Arrosage en retard par rapport à la moyenne';
+
+  @override
   String get titleQuickRegister => 'Enregistrement rapide';
 
   @override

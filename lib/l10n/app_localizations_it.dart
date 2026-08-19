@@ -288,6 +288,18 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String plantLastWateringFormat(String date) {
+    return 'Ultima annaffiatura: $date';
+  }
+
+  @override
+  String get plantNoWateringLogged => 'Nessuna annaffiatura registrata';
+
+  @override
+  String get accessibilityWateringOverdue =>
+      'Annaffiatura in ritardo rispetto alla media';
+
+  @override
   String get titleQuickRegister => 'Registrazione rapida';
 
   @override

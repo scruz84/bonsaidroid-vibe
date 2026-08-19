@@ -105,6 +105,10 @@
   "plantNoLocation": "Sin ubicación",
   "plantAcquiredDateFormat": "Obtenido: {date}",
   "@plantAcquiredDateFormat": {"placeholders": {"date": {"type": "String"}}},
+  "plantLastWateringFormat": "Último riego: {date}",
+  "@plantLastWateringFormat": {"placeholders": {"date": {"type": "String"}}},
+  "plantNoWateringLogged": "Sin riego registrado",
+  "accessibilityWateringOverdue": "Riego atrasado respecto a la media",
   "titleQuickRegister": "Registro rápido",
   "viewDetails": "Ver detalles",
 

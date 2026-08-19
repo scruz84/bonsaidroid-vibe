@@ -96,6 +96,9 @@
   "plantNoType": "Species not specified",
   "plantNoLocation": "No location",
   "plantAcquiredDateFormat": "Acquired: {date}",
+  "plantLastWateringFormat": "Last watering: {date}",
+  "plantNoWateringLogged": "No watering logged",
+  "accessibilityWateringOverdue": "Watering overdue compared to average",
   "titleQuickRegister": "Quick record",
   "viewDetails": "View details",
 

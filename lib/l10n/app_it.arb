@@ -96,6 +96,9 @@
   "plantNoType": "Specie non specificata",
   "plantNoLocation": "Nessuna ubicazione",
   "plantAcquiredDateFormat": "Acquisito: {date}",
+  "plantLastWateringFormat": "Ultima annaffiatura: {date}",
+  "plantNoWateringLogged": "Nessuna annaffiatura registrata",
+  "accessibilityWateringOverdue": "Annaffiatura in ritardo rispetto alla media",
   "titleQuickRegister": "Registrazione rapida",
   "viewDetails": "Vedi dettagli",
 
