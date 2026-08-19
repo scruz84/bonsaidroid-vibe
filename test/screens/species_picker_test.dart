@@ -106,4 +106,63 @@ void main() {
       expect(find.text('Arce Palmatum'), findsWidgets);
     });
   });
+
+  testWidgets('the unfiltered species list is sorted alphabetically',
+      (WidgetTester tester) async {
+    await tester.runAsync(() async {
+      tester.platformDispatcher.localeTestValue = const Locale('es');
+      tester.platformDispatcher.localesTestValue = const [Locale('es')];
+      addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+      final viewModel = AppViewModel();
+      await tester.pumpWidget(BonsaiDroidApp(viewModel: viewModel));
+      await tester.pump();
+      await _waitForLoad(tester);
+
+      await tester.tap(find.text('Plantas'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.list));
+      await tester.pumpAndSettle();
+
+      // Each result row is a common-name Text followed by a scientific-name
+      // Text, in that order — so every even index is a common name. Only
+      // the items within the dialog's fixed viewport get built, but that's
+      // still enough to catch a non-alphabetical (declaration) order,
+      // including the accented "Árbol de Jade" entry that a naive
+      // case-insensitive compareTo would misplace after every 'z' name.
+      final texts = tester
+          .widgetList<Text>(find.descendant(
+              of: find.byKey(const Key('speciesPickerList')),
+              matching: find.byType(Text)))
+          .map((t) => t.data!)
+          .toList();
+      final commonNames = [for (var i = 0; i < texts.length; i += 2) texts[i]];
+      expect(commonNames, isNotEmpty);
+
+      final folded = commonNames.map(_foldDiacritics).toList();
+      final sorted = [...folded]..sort();
+      expect(folded, sorted);
+    });
+  });
+}
+
+const _diacriticsFold = {
+  'á': 'a', 'à': 'a', 'â': 'a', 'ã': 'a', 'ä': 'a', 'å': 'a',
+  'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e',
+  'í': 'i', 'ì': 'i', 'î': 'i', 'ï': 'i',
+  'ó': 'o', 'ò': 'o', 'ô': 'o', 'õ': 'o', 'ö': 'o', 'ø': 'o',
+  'ú': 'u', 'ù': 'u', 'û': 'u', 'ü': 'u',
+  'ñ': 'n', 'ç': 'c', 'ý': 'y', 'ÿ': 'y',
+};
+
+String _foldDiacritics(String input) {
+  final buffer = StringBuffer();
+  for (final rune in input.toLowerCase().runes) {
+    final ch = String.fromCharCode(rune);
+    buffer.write(_diacriticsFold[ch] ?? ch);
+  }
+  return buffer.toString();
 }
