@@ -137,7 +137,11 @@ ThemeData buildAppTheme(ThemeModeSetting mode, Brightness platformBrightness) {
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: scheme.surface,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      isDense: true,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      labelStyle: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant),
+      floatingLabelStyle: const TextStyle(fontSize: 12, color: kPolishPrimary),
+      hintStyle: TextStyle(fontSize: 13, color: scheme.onSurfaceVariant.withValues(alpha: 0.7)),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: scheme.outline.withValues(alpha: 0.5)),
