@@ -822,6 +822,24 @@ abstract class AppLocalizations {
   /// **'Ayuda a mejorar BonsaiDroid enviando telemetría de rendimiento y reportes de errores de forma 100% anónima'**
   String get settingsTelemetryDesc;
 
+  /// No description provided for @telemetryPromptTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayúdanos a mejorar BonsaiDroid'**
+  String get telemetryPromptTitle;
+
+  /// No description provided for @telemetryPromptDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Antes de continuar, decide si quieres compartir datos anónimos de rendimiento y fallos. Puedes cambiarlo cuando quieras desde Ajustes.'**
+  String get telemetryPromptDesc;
+
+  /// No description provided for @btnContinue.
+  ///
+  /// In es, this message translates to:
+  /// **'Continuar'**
+  String get btnContinue;
+
   /// No description provided for @settingsSectionContact.
   ///
   /// In es, this message translates to:

@@ -72,3 +72,50 @@ If a change can't be made compatible without a real migration (e.g.
 converting existing values to a new format), write the migration —
 don't ship a model change that silently drops or misreads data for anyone
 who installed the app before the change.
+
+---
+
+## 2. Telemetry/crash-reporting consent
+
+**Effective 2026-08-20.** Crashlytics and Performance Monitoring
+(`lib/services/telemetry_service.dart`) may **only** collect or send data
+when the user has explicitly allowed it. There is no code path, present or
+future, that may enable collection any other way — no default-on
+initialization, no "send once then ask," no silently re-enabling on update.
+
+### How consent is tracked
+
+- `AppViewModel.hasSeenTelemetryPrompt` — false until the user has resolved
+  the first-run consent dialog (`TelemetryConsentDialog`). While false,
+  telemetry collection must stay off regardless of
+  `isTelemetryEnabled`'s value.
+- `AppViewModel.isTelemetryEnabled` — the user's actual on/off choice,
+  defaulting to `true` (suggested, not assumed) but never acted on until
+  `hasSeenTelemetryPrompt` is true.
+- Actual sending only happens when **both** are true. `main()` computes this
+  once at startup (before Crashlytics can queue anything) and
+  `AppViewModel.completeTelemetryPrompt`/`setTelemetryEnabled` re-sync it
+  every time either value changes.
+
+### Rules
+
+1. **Never call `FirebaseCrashlytics`/`FirebasePerformance` directly**
+   outside `TelemetryService` — it's the one place that's allowed to talk to
+   Firebase, specifically so the consent gate can't be bypassed by a call
+   site that forgets to check it.
+2. **`TelemetryService.setCollectionEnabled(false)` must be the effective
+   state on every fresh install and every first launch after this feature
+   shipped**, until the user explicitly confirms the prompt. Don't change
+   the prompt to default to "already answered" or skip it for any user
+   segment.
+3. **Firebase init failures must fail silently.** No real Firebase project
+   is configured yet (see `lib/firebase_options.dart`'s setup comment) —
+   `TelemetryService.initialize()` swallows that and leaves telemetry
+   unavailable rather than crashing the app. Keep that contract even after a
+   real project is wired in — a Firebase-side outage should never break the
+   app.
+4. **Any new telemetry-adjacent SDK** (analytics, remote config, etc.) added
+   later must follow the same pattern: routed through `TelemetryService`,
+   gated on the same two flags, no separate consent UI unless the data
+   category genuinely differs from "performance/crash data" as described in
+   the existing prompt copy.

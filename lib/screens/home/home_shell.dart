@@ -6,6 +6,7 @@ import '../../state/app_scope.dart';
 import '../../state/app_view_model.dart';
 import '../dialogs/add_log_dialog.dart';
 import '../dialogs/plant_form_dialog.dart';
+import '../dialogs/telemetry_consent_dialog.dart';
 import '../plant_detail/plant_detail_screen.dart';
 import '../settings/settings_screen.dart';
 import 'header_section.dart';
@@ -26,6 +27,20 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tabIndex = 0;
+  bool _telemetryPromptRequested = false;
+
+  void _maybeShowTelemetryPrompt(AppViewModel vm) {
+    if (_telemetryPromptRequested || vm.hasSeenTelemetryPrompt) return;
+    _telemetryPromptRequested = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const TelemetryConsentDialog(),
+      );
+    });
+  }
 
   Future<void> _openAddPlant() {
     return showDialog(context: context, builder: (_) => const PlantFormDialog());
@@ -61,6 +76,8 @@ class _HomeShellState extends State<HomeShell> {
     if (vm.isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+
+    _maybeShowTelemetryPrompt(vm);
 
     final titles = [l10n.titleLogbook, l10n.titlePlants, l10n.titleSettings];
     final subtitles = [l10n.subtitleLogbook, l10n.subtitlePlants, l10n.subtitleSettings];

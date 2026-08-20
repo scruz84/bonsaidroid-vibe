@@ -11,11 +11,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/models.dart';
 import '../data/plant_database.dart';
 import '../data/work_task_type.dart';
+import '../services/telemetry_service.dart';
 import '../theme/app_theme.dart';
 
 const _keyThemeMode = 'key_theme_mode';
-const _keyTelemetryEnabled = 'key_telemetry_enabled';
 const _keyLanguageMode = 'key_language_mode';
+
+/// Public (not private to this file) because main() also reads them,
+/// synchronously ahead of AppViewModel's own async load, to decide whether
+/// Crashlytics/Performance collection may start this session — see
+/// TelemetryService and DEVELOPMENT_RULES.md.
+const keyTelemetryEnabled = 'key_telemetry_enabled';
+const keyHasSeenTelemetryPrompt = 'key_has_seen_telemetry_prompt';
 
 /// Single app-wide state owner, mirroring the native app's single
 /// `PlantViewModel`: holds plants/work logs, search/filter state, and
@@ -65,6 +72,13 @@ class AppViewModel extends ChangeNotifier {
   bool _isTelemetryEnabled = true;
   bool get isTelemetryEnabled => _isTelemetryEnabled;
 
+  /// Whether the first-run telemetry consent prompt has been resolved yet.
+  /// Until this is true, Crashlytics/Performance collection stays off
+  /// regardless of [isTelemetryEnabled]'s default — see
+  /// [completeTelemetryPrompt] and DEVELOPMENT_RULES.md.
+  bool _hasSeenTelemetryPrompt = false;
+  bool get hasSeenTelemetryPrompt => _hasSeenTelemetryPrompt;
+
   /// Mirrors `PlantViewModel.kt`'s `combine(allWorkLogs, searchQuery,
   /// filterTaskType, filterPlantId)` — all three conditions AND together.
   List<PlantWorkLog> get filteredWorkLogs {
@@ -86,7 +100,8 @@ class AppViewModel extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     _themeMode = _parseThemeMode(prefs.getString(_keyThemeMode));
     _languageMode = _parseLanguageMode(prefs.getString(_keyLanguageMode));
-    _isTelemetryEnabled = prefs.getBool(_keyTelemetryEnabled) ?? true;
+    _isTelemetryEnabled = prefs.getBool(keyTelemetryEnabled) ?? true;
+    _hasSeenTelemetryPrompt = prefs.getBool(keyHasSeenTelemetryPrompt) ?? false;
     await _reload();
     _isLoading = false;
     notifyListeners();
@@ -163,7 +178,25 @@ class AppViewModel extends ChangeNotifier {
     _isTelemetryEnabled = enabled;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_keyTelemetryEnabled, enabled);
+    await prefs.setBool(keyTelemetryEnabled, enabled);
+    // Reachable only from Settings, i.e. after the app has fully booted, so
+    // the first-run prompt (which gates initial collection) has always
+    // already been resolved by this point.
+    await TelemetryService.instance.setCollectionEnabled(enabled);
+  }
+
+  /// Resolves the first-run telemetry consent prompt (see
+  /// [hasSeenTelemetryPrompt]) with the user's choice — this is the only
+  /// path, besides [setTelemetryEnabled], allowed to turn telemetry
+  /// collection on.
+  Future<void> completeTelemetryPrompt(bool enabled) async {
+    _isTelemetryEnabled = enabled;
+    _hasSeenTelemetryPrompt = true;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(keyTelemetryEnabled, enabled);
+    await prefs.setBool(keyHasSeenTelemetryPrompt, true);
+    await TelemetryService.instance.setCollectionEnabled(enabled);
   }
 
   // --- Plants ---

@@ -61,14 +61,28 @@ Flutter parity audit and what's worth doing next, roughly ordered by priority.
 
 ## Medium priority — quality/UX gaps vs native
 
-### 1. Telemetry toggle has no backing SDK
-Settings' "send performance/crash data" toggle persists a preference but isn't wired to
-anything — native actually flipped `FirebaseCrashlytics`/`FirebasePerformance`
-collection on/off. Either:
-- Add `firebase_crashlytics`/`firebase_performance` Flutter plugins and wire the toggle
-  for real, or
-- If Firebase isn't planned for the Flutter app, remove the toggle from Settings rather
-  than leave a preference that visibly does nothing.
+### 1. Telemetry toggle now has a backing SDK, but needs a real Firebase project
+`firebase_core`/`firebase_crashlytics`/`firebase_performance` are wired in
+(`lib/services/telemetry_service.dart`), gated on explicit user consent: a first-run
+dialog (`lib/screens/dialogs/telemetry_consent_dialog.dart`) must be confirmed before
+any collection starts (`AppViewModel.hasSeenTelemetryPrompt`/`completeTelemetryPrompt`),
+and the Settings toggle keeps controlling it afterward
+(`AppViewModel.setTelemetryEnabled`). See `DEVELOPMENT_RULES.md` rule 2 for the full
+consent contract this must keep respecting.
+
+Still needed before this actually collects anything: a real Firebase project.
+`lib/firebase_options.dart` is a placeholder with fake credentials (see the comment at
+its top) — nothing will be collected/sent until someone runs:
+```
+dart pub global activate flutterfire_cli
+firebase login          # interactive, needs a Google account
+flutterfire configure
+```
+which links a real project, registers the Android (`org.bergidum.bonsaidroid`) and iOS
+apps, downloads `android/app/google-services.json` (+ iOS's
+`GoogleService-Info.plist`), and regenerates `firebase_options.dart` for real.
+`TelemetryService.initialize()` already fails safe (telemetry just stays off) as long as
+that hasn't happened, so this is safe to leave pending indefinitely.
 
 ### 2. Reported lag navigating the work/log task-type picker
 User-reported on a real device (2026-08-18): a bit of lag when navigating through the
