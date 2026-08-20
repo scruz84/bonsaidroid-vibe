@@ -59,9 +59,9 @@ Flutter parity audit and what's worth doing next, roughly ordered by priority.
     pruning's generic `POTA` substring before repotting's own check ran). Fixed in
     `lib/data/work_task_type.dart`.
 
-## Medium priority — quality/UX gaps vs native
+## Next up (do this first)
 
-### 1. Telemetry toggle now has a backing SDK, but needs a real Firebase project
+### 0. Finish the real Firebase project setup for telemetry
 `firebase_core`/`firebase_crashlytics`/`firebase_performance` are wired in
 (`lib/services/telemetry_service.dart`), gated on explicit user consent: a first-run
 dialog (`lib/screens/dialogs/telemetry_consent_dialog.dart`) must be confirmed before
@@ -74,8 +74,8 @@ Still needed before this actually collects anything: a real Firebase project.
 `lib/firebase_options.dart` is a placeholder with fake credentials (see the comment at
 its top) — nothing will be collected/sent until someone runs:
 ```
-dart pub global activate flutterfire_cli
-firebase login          # interactive, needs a Google account
+dart pub global activate flutterfire_cli   # already done on this machine (2026-08-20)
+firebase login                             # interactive, needs a Google account
 flutterfire configure
 ```
 which links a real project, registers the Android (`org.bergidum.bonsaidroid`) and iOS
@@ -84,7 +84,23 @@ apps, downloads `android/app/google-services.json` (+ iOS's
 `TelemetryService.initialize()` already fails safe (telemetry just stays off) as long as
 that hasn't happened, so this is safe to leave pending indefinitely.
 
-### 2. Reported lag navigating the work/log task-type picker
+**Blocker hit 2026-08-20, unresolved**: `firebase login` (interactive, browser-based)
+completed successfully when run from a `!`-prefixed shell command, but the resulting
+credential isn't visible to Claude's own sandboxed Bash tool — `firebase login:list`
+from that tool still reports no authorized accounts, and neither
+`~/.config/configstore/firebase-tools.json` nor macOS Keychain
+(`security find-generic-password -s firebase-tools`) show anything, suggesting
+firebase-tools' credential storage isn't shared between the two shell contexts on this
+machine. The documented CI workaround, `firebase login:ci` (prints a portable token
+instead of using keychain), refuses to run at all in that same non-interactive-feeling
+context ("Cannot run login:ci in non-interactive mode"), including when wrapped in a
+pty via `script`. Next session should either: have the user run every
+`firebase`/`flutterfire` command themselves via `!` and relay output back
+command-by-command (tedious but should work, since the interactive browser flow itself
+does work there), or investigate why login:ci's TTY detection fails specifically in
+that shell context.
+
+### 1. Reported lag navigating the work/log task-type picker
 User-reported on a real device (2026-08-18): a bit of lag when navigating through the
 different work types when adding a log. A code read of `TaskTypeChipRow`
 (`lib/screens/dialogs/task_type_chip_row.dart`) and `WorkTaskType`

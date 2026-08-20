@@ -348,6 +348,70 @@ void main() {
       expect(await File(restoredPlant.profileImageUri!).readAsBytes(), [9, 8, 7, 6, 5]);
     });
 
+    test('exportBackup -> importBackup round-trip preserves multiple evolution photos '
+        'across multiple plants, only one of which is set as profile', () async {
+      final vm = AppViewModel();
+      await _waitForLoad(vm);
+
+      await vm.addPlant(name: 'Jade', acquiredDate: 1000);
+      await vm.addPlant(name: 'Olivo', acquiredDate: 1000);
+      final jade = vm.plants.firstWhere((p) => p.name == 'Jade');
+      final olivo = vm.plants.firstWhere((p) => p.name == 'Olivo');
+
+      Future<PlantPhoto> addPhoto(
+          Plant plant, String filename, List<int> bytes, String marker) async {
+        final sourceFile = File(join(fakeDocumentsDir.path, filename));
+        await sourceFile.writeAsBytes(bytes);
+        await vm.addPlantPhoto(plantId: plant.id, imageUri: sourceFile.path, notes: marker);
+        final photos = await vm.getPhotosForPlant(plant.id);
+        return photos.firstWhere((p) => p.notes == marker);
+      }
+
+      final jadePhoto1 = await addPhoto(jade, 'jade1.jpg', [1, 1, 1], 'jade-1');
+      final jadePhoto2 = await addPhoto(jade, 'jade2.jpg', [2, 2, 2], 'jade-2');
+      final olivoPhoto1 = await addPhoto(olivo, 'olivo1.jpg', [3, 3, 3], 'olivo-1');
+
+      // Only Jade has a profile photo set, and it's jadePhoto2 (not the
+      // first one added) — Olivo's profile stays unset, matching a plant
+      // with evolution photos but no chosen profile picture.
+      await vm.updatePlantProfilePhoto(jade.id, jadePhoto2.imageUri);
+
+      final zipBytes = await vm.exportBackup();
+      await vm.clearAllData();
+      expect(vm.plants, isEmpty);
+
+      await vm.importBackup(zipBytes);
+
+      final restoredJade = vm.plants.firstWhere((p) => p.name == 'Jade');
+      final restoredOlivo = vm.plants.firstWhere((p) => p.name == 'Olivo');
+
+      final restoredJadePhotos = await vm.getPhotosForPlant(restoredJade.id);
+      final restoredOlivoPhotos = await vm.getPhotosForPlant(restoredOlivo.id);
+
+      expect(restoredJadePhotos, hasLength(2));
+      expect(restoredOlivoPhotos, hasLength(1));
+
+      final jadeBytes = <List<int>>[];
+      for (final photo in restoredJadePhotos) {
+        jadeBytes.add(await File(photo.imageUri).readAsBytes());
+      }
+      expect(jadeBytes, containsAll([
+        [1, 1, 1],
+        [2, 2, 2],
+      ]));
+      expect(await File(restoredOlivoPhotos.single.imageUri).readAsBytes(), [3, 3, 3]);
+
+      expect(restoredJade.profileImageUri, isNotNull);
+      expect(await File(restoredJade.profileImageUri!).readAsBytes(), [2, 2, 2]);
+      expect(restoredOlivo.profileImageUri, isNull);
+
+      // Sanity check the original photo objects too, so a future edit that
+      // breaks addPlantPhoto itself fails loudly here instead of only in
+      // the restored-side assertions above.
+      expect(jadePhoto1.imageUri, isNot(jadePhoto2.imageUri));
+      expect(olivoPhoto1.plantId, olivo.id);
+    });
+
     test('exportBackup -> importBackup round-trip preserves data (single plant)', () async {
       final vm = AppViewModel();
       await _waitForLoad(vm);
