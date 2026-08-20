@@ -73,8 +73,6 @@
   "tabSettings": "Ajustes",
 
   "toastNeedPlantFirst": "Añade una planta primero antes de registrar un trabajo",
-  "helpProgressPercentageTitle": "¿Qué significa este porcentaje?",
-  "helpProgressPercentageDesc": "Este porcentaje calcula la proporción de tareas de mantenimiento y cuidados registradas con una valoración excelente de salud (4 o 5 estrellas) sobre el total de trabajos recientes en tu bitácora.",
 
   "searchPlaceholder": "Buscar por planta o notas...",
   "titleFilterJobs": "Filtrar trabajos",
@@ -93,13 +91,13 @@
   "dialogDeletePlantTitle": "¿Eliminar planta?",
   "dialogDeletePlantMessage": "¿Estás seguro de que deseas eliminar la planta \"{name}\"? Esta acción no se puede deshacer.",
   "@dialogDeletePlantMessage": {"placeholders": {"name": {"type": "String"}}},
-  "quickLogFromPlantSheetNotes": "Registro rápido desde la ficha de planta",
   "toastQuickActionSuccess": "¡Registrado: {task} para {plant}! 💚",
   "@toastQuickActionSuccess": {"placeholders": {"task": {"type": "String"}, "plant": {"type": "String"}}},
 
-  "titleWeeklyProgress": "Progreso semanal",
-  "weeklyTasksCount": "{count} trabajos",
-  "@weeklyTasksCount": {"placeholders": {"count": {"type": "int"}}},
+  "titleHomeSummary": "Resumen",
+  "statPlantsLabel": "Plantas",
+  "statWorksThisWeekLabel": "Trabajos esta semana",
+  "statWateringWarningsLabel": "Riegos pendientes",
 
   "plantNoType": "Especie no especificada",
   "plantNoLocation": "Sin ubicación",
@@ -128,7 +126,6 @@
   "tabPhotos": "Fotos",
 
   "lastWorkByType": "Último trabajo por categoría",
-  "quickLogFromDetailSheet": "Registro desde ficha de detalle",
   "plantAcquiredDateLabel": "Fecha de obtención",
   "plantLocationLabel": "Ubicación",
   "recommendedTasksTitle": "Tareas Recomendadas ({month})",

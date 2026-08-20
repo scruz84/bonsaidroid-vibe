@@ -468,18 +468,6 @@ abstract class AppLocalizations {
   /// **'Añade una planta primero antes de registrar un trabajo'**
   String get toastNeedPlantFirst;
 
-  /// No description provided for @helpProgressPercentageTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'¿Qué significa este porcentaje?'**
-  String get helpProgressPercentageTitle;
-
-  /// No description provided for @helpProgressPercentageDesc.
-  ///
-  /// In es, this message translates to:
-  /// **'Este porcentaje calcula la proporción de tareas de mantenimiento y cuidados registradas con una valoración excelente de salud (4 o 5 estrellas) sobre el total de trabajos recientes en tu bitácora.'**
-  String get helpProgressPercentageDesc;
-
   /// No description provided for @searchPlaceholder.
   ///
   /// In es, this message translates to:
@@ -558,29 +546,35 @@ abstract class AppLocalizations {
   /// **'¿Estás seguro de que deseas eliminar la planta \"{name}\"? Esta acción no se puede deshacer.'**
   String dialogDeletePlantMessage(String name);
 
-  /// No description provided for @quickLogFromPlantSheetNotes.
-  ///
-  /// In es, this message translates to:
-  /// **'Registro rápido desde la ficha de planta'**
-  String get quickLogFromPlantSheetNotes;
-
   /// No description provided for @toastQuickActionSuccess.
   ///
   /// In es, this message translates to:
   /// **'¡Registrado: {task} para {plant}! 💚'**
   String toastQuickActionSuccess(String task, String plant);
 
-  /// No description provided for @titleWeeklyProgress.
+  /// No description provided for @titleHomeSummary.
   ///
   /// In es, this message translates to:
-  /// **'Progreso semanal'**
-  String get titleWeeklyProgress;
+  /// **'Resumen'**
+  String get titleHomeSummary;
 
-  /// No description provided for @weeklyTasksCount.
+  /// No description provided for @statPlantsLabel.
   ///
   /// In es, this message translates to:
-  /// **'{count} trabajos'**
-  String weeklyTasksCount(int count);
+  /// **'Plantas'**
+  String get statPlantsLabel;
+
+  /// No description provided for @statWorksThisWeekLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Trabajos esta semana'**
+  String get statWorksThisWeekLabel;
+
+  /// No description provided for @statWateringWarningsLabel.
+  ///
+  /// In es, this message translates to:
+  /// **'Riegos pendientes'**
+  String get statWateringWarningsLabel;
 
   /// No description provided for @plantNoType.
   ///
@@ -713,12 +707,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Último trabajo por categoría'**
   String get lastWorkByType;
-
-  /// No description provided for @quickLogFromDetailSheet.
-  ///
-  /// In es, this message translates to:
-  /// **'Registro desde ficha de detalle'**
-  String get quickLogFromDetailSheet;
 
   /// No description provided for @plantAcquiredDateLabel.
   ///

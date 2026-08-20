@@ -70,8 +70,6 @@
   "tabSettings": "Impostazioni",
 
   "toastNeedPlantFirst": "Aggiungi prima una pianta prima di registrare un lavoro",
-  "helpProgressPercentageTitle": "Cosa significa questa percentuale?",
-  "helpProgressPercentageDesc": "Questa percentuale calcola la proporzione di attività di cura e manutenzione registrate con un'ottima valutazione della salute (4 o 5 stelle) sul totale dei lavori recenti nel tuo registro.",
 
   "searchPlaceholder": "Cerca per pianta o note...",
   "titleFilterJobs": "Filtra lavori",
@@ -87,11 +85,12 @@
   "emptyPlantsDesc": "Aggiungi le tue piante per tenere un controllo rigoroso delle loro annaffiature, concimazioni e potature.",
   "dialogDeletePlantTitle": "Eliminare la pianta?",
   "dialogDeletePlantMessage": "Sei sicuro di voler eliminare la pianta \"{name}\"? Questa azione non può essere annullata.",
-  "quickLogFromPlantSheetNotes": "Registrazione rapida dalla scheda della pianta",
   "toastQuickActionSuccess": "Registrato: {task} per {plant}! 💚",
 
-  "titleWeeklyProgress": "Progresso settimanale",
-  "weeklyTasksCount": "{count} lavori",
+  "titleHomeSummary": "Riepilogo",
+  "statPlantsLabel": "Piante",
+  "statWorksThisWeekLabel": "Lavori questa settimana",
+  "statWateringWarningsLabel": "Annaffiature in sospeso",
 
   "plantNoType": "Specie non specificata",
   "plantNoLocation": "Nessuna ubicazione",
@@ -120,7 +119,6 @@
   "tabPhotos": "Foto",
 
   "lastWorkByType": "Ultimi lavori per categoria",
-  "quickLogFromDetailSheet": "Registrazione dalla scheda di dettaglio",
   "plantAcquiredDateLabel": "Data di acquisizione",
   "plantLocationLabel": "Posizione",
   "recommendedTasksTitle": "Compiti consigliati ({month})",

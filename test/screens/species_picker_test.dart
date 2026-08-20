@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:bonsaidroid_vibe/main.dart';
+import 'package:bonsaidroid_vibe/screens/home/widgets/bottom_nav_item.dart';
 import 'package:bonsaidroid_vibe/state/app_view_model.dart';
 
 Future<void> _waitForLoad(WidgetTester tester) async {
@@ -53,7 +54,7 @@ void main() {
       await _waitForLoad(tester);
 
       // Open the add-plant dialog from the Plantas tab.
-      await tester.tap(find.text('Plantas'));
+      await tester.tap(find.widgetWithText(BottomNavItem, 'Plantas'));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();
@@ -120,7 +121,7 @@ void main() {
       await tester.pump();
       await _waitForLoad(tester);
 
-      await tester.tap(find.text('Plantas'));
+      await tester.tap(find.widgetWithText(BottomNavItem, 'Plantas'));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(FloatingActionButton));
       await tester.pumpAndSettle();

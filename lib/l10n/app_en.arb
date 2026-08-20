@@ -70,8 +70,6 @@
   "tabSettings": "Settings",
 
   "toastNeedPlantFirst": "Add a plant first before recording work",
-  "helpProgressPercentageTitle": "What does this percentage mean?",
-  "helpProgressPercentageDesc": "This percentage calculates the proportion of care and maintenance tasks logged with an excellent health rating (4 or 5 stars) out of the total recent work entries in your logbook.",
 
   "searchPlaceholder": "Search by plant or notes...",
   "titleFilterJobs": "Filter jobs",
@@ -87,11 +85,12 @@
   "emptyPlantsDesc": "Add your plants to keep strict track of their waterings, fertilizations, and prunings.",
   "dialogDeletePlantTitle": "Delete plant?",
   "dialogDeletePlantMessage": "Are you sure you want to delete the plant \"{name}\"? This action cannot be undone.",
-  "quickLogFromPlantSheetNotes": "Quick record from plant card",
   "toastQuickActionSuccess": "Recorded: {task} for {plant}! 💚",
 
-  "titleWeeklyProgress": "Weekly progress",
-  "weeklyTasksCount": "{count} tasks",
+  "titleHomeSummary": "Summary",
+  "statPlantsLabel": "Plants",
+  "statWorksThisWeekLabel": "Works this week",
+  "statWateringWarningsLabel": "Watering due",
 
   "plantNoType": "Species not specified",
   "plantNoLocation": "No location",
@@ -120,7 +119,6 @@
   "tabPhotos": "Photos",
 
   "lastWorkByType": "Latest work by category",
-  "quickLogFromDetailSheet": "Record from detail sheet",
   "plantAcquiredDateLabel": "Acquisition Date",
   "plantLocationLabel": "Location",
   "recommendedTasksTitle": "Recommended Tasks ({month})",

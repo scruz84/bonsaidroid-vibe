@@ -118,25 +118,19 @@ class WorkLogCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (log.notes.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      log.notes,
-                      style: TextStyle(
-                          fontSize: 13,
-                          color: scheme.onSurface.withValues(alpha: 0.8)),
-                    ),
-                  ],
                 ],
               ),
             ),
             Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 if (onEdit != null)
                   IconButton(
                     icon: const Icon(Icons.edit, size: 18, color: kPolishPrimary),
                     onPressed: onEdit,
                     tooltip: l10n.btnEdit,
+                    visualDensity: VisualDensity.compact,
+                    padding: EdgeInsets.zero,
                   ),
                 IconButton(
                   icon: Icon(Icons.delete,
@@ -144,6 +138,8 @@ class WorkLogCard extends StatelessWidget {
                       color: scheme.error.withValues(alpha: 0.7)),
                   onPressed: onDelete,
                   tooltip: l10n.btnDelete,
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
                 ),
               ],
             ),

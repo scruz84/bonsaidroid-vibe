@@ -7,20 +7,34 @@ import '../../state/app_scope.dart';
 import '../../state/app_view_model.dart';
 import '../../theme/app_theme.dart';
 import '../dialogs/edit_log_dialog.dart';
+import 'header_section.dart';
+import 'home_stats_card.dart';
 import 'widgets/custom_chip.dart';
 import 'widgets/empty_state.dart';
 import 'widgets/work_log_card.dart';
 
-/// "Bitácora" tab body: search field, task-type filter chips, active
-/// plant-filter pill, and the filtered work-log list (or empty state).
+/// "Bitácora" tab body: header, summary card, search field, task-type filter
+/// chips, active plant-filter pill, and the filtered work-log list (or empty
+/// state) — all in a single scroll view, so the header/summary scroll away
+/// with the list instead of staying pinned above it.
 class LogbookTab extends StatelessWidget {
   const LogbookTab({
     super.key,
+    required this.headerTitle,
+    required this.headerSubtitle,
+    required this.plantsCount,
+    required this.worksThisWeekCount,
+    required this.wateringWarningsCount,
     required this.hasPlants,
     required this.onAddLog,
     required this.onAddPlant,
   });
 
+  final String headerTitle;
+  final String headerSubtitle;
+  final int plantsCount;
+  final int worksThisWeekCount;
+  final int wateringWarningsCount;
   final bool hasPlants;
   final VoidCallback onAddLog;
   final VoidCallback onAddPlant;
@@ -31,6 +45,60 @@ class LogbookTab extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final logs = vm.filteredWorkLogs;
 
+    return CustomScrollView(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Column(
+            children: [
+              HeaderSection(title: headerTitle, subtitle: headerSubtitle),
+              HomeStatsCard(
+                plantsCount: plantsCount,
+                worksThisWeekCount: worksThisWeekCount,
+                wateringWarningsCount: wateringWarningsCount,
+              ),
+              _buildFilters(context, vm, l10n),
+            ],
+          ),
+        ),
+        if (logs.isEmpty)
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: EmptyStateView(
+              emoji: '📝',
+              title: l10n.emptyLogsTitle,
+              description: hasPlants
+                  ? l10n.emptyLogsDescHasPlants
+                  : l10n.emptyLogsDescNoPlants,
+              buttonLabel:
+                  hasPlants ? l10n.btnRegisterFirstJob : l10n.btnAddFirstPlant,
+              buttonIcon: hasPlants ? Icons.assignment : Icons.add,
+              onPressed: hasPlants ? onAddLog : onAddPlant,
+            ),
+          )
+        else
+          SliverPadding(
+            padding: const EdgeInsets.all(16),
+            sliver: SliverList.separated(
+              itemCount: logs.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                final log = logs[index];
+                return WorkLogCard(
+                  log: log,
+                  onEdit: () => showDialog(
+                    context: context,
+                    builder: (_) => EditLogDialog(log: log),
+                  ),
+                  onDelete: () => _confirmDelete(context, log),
+                );
+              },
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildFilters(BuildContext context, AppViewModel vm, AppLocalizations l10n) {
     return Column(
       children: [
         Padding(
@@ -104,37 +172,6 @@ class LogbookTab extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 8),
-        Expanded(
-          child: logs.isEmpty
-              ? EmptyStateView(
-                  emoji: '📝',
-                  title: l10n.emptyLogsTitle,
-                  description: hasPlants
-                      ? l10n.emptyLogsDescHasPlants
-                      : l10n.emptyLogsDescNoPlants,
-                  buttonLabel: hasPlants
-                      ? l10n.btnRegisterFirstJob
-                      : l10n.btnAddFirstPlant,
-                  buttonIcon: hasPlants ? Icons.assignment : Icons.add,
-                  onPressed: hasPlants ? onAddLog : onAddPlant,
-                )
-              : ListView.separated(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: logs.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, index) {
-                    final log = logs[index];
-                    return WorkLogCard(
-                      log: log,
-                      onEdit: () => showDialog(
-                        context: context,
-                        builder: (_) => EditLogDialog(log: log),
-                      ),
-                      onDelete: () => _confirmDelete(context, log),
-                    );
-                  },
-                ),
-        ),
       ],
     );
   }

@@ -205,13 +205,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Añade una planta primero antes de registrar un trabajo';
 
   @override
-  String get helpProgressPercentageTitle => '¿Qué significa este porcentaje?';
-
-  @override
-  String get helpProgressPercentageDesc =>
-      'Este porcentaje calcula la proporción de tareas de mantenimiento y cuidados registradas con una valoración excelente de salud (4 o 5 estrellas) sobre el total de trabajos recientes en tu bitácora.';
-
-  @override
   String get searchPlaceholder => 'Buscar por planta o notas...';
 
   @override
@@ -260,21 +253,21 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get quickLogFromPlantSheetNotes =>
-      'Registro rápido desde la ficha de planta';
-
-  @override
   String toastQuickActionSuccess(String task, String plant) {
     return '¡Registrado: $task para $plant! 💚';
   }
 
   @override
-  String get titleWeeklyProgress => 'Progreso semanal';
+  String get titleHomeSummary => 'Resumen';
 
   @override
-  String weeklyTasksCount(int count) {
-    return '$count trabajos';
-  }
+  String get statPlantsLabel => 'Plantas';
+
+  @override
+  String get statWorksThisWeekLabel => 'Trabajos esta semana';
+
+  @override
+  String get statWateringWarningsLabel => 'Riegos pendientes';
 
   @override
   String get plantNoType => 'Especie no especificada';
@@ -347,9 +340,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get lastWorkByType => 'Último trabajo por categoría';
-
-  @override
-  String get quickLogFromDetailSheet => 'Registro desde ficha de detalle';
 
   @override
   String get plantAcquiredDateLabel => 'Fecha de obtención';

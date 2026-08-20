@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../data/watering_status.dart';
 import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
 import '../../state/app_view_model.dart';
-import '../../theme/app_theme.dart';
 import '../dialogs/add_log_dialog.dart';
 import '../dialogs/plant_form_dialog.dart';
 import '../plant_detail/plant_detail_screen.dart';
@@ -11,7 +11,6 @@ import '../settings/settings_screen.dart';
 import 'header_section.dart';
 import 'logbook_tab.dart';
 import 'plants_tab.dart';
-import 'weekly_progress_card.dart';
 import 'widgets/bottom_nav_item.dart';
 
 /// The main app scaffold: owns which of the 3 tabs (Bitácora/Plantas/Ajustes)
@@ -54,25 +53,6 @@ class _HomeShellState extends State<HomeShell> {
     }
   }
 
-  void _showHelpDialog() {
-    final l10n = AppLocalizations.of(context)!;
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        icon: const Icon(Icons.help_outline, color: kPolishPrimary),
-        title: Text(l10n.helpProgressPercentageTitle),
-        content: Text(l10n.helpProgressPercentageDesc),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.btnUnderstood),
-          ),
-        ],
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final vm = AppScope.of(context);
@@ -87,36 +67,33 @@ class _HomeShellState extends State<HomeShell> {
 
     final now = DateTime.now().millisecondsSinceEpoch;
     final weekAgo = now - const Duration(days: 7).inMilliseconds;
-    final weeklyLogs = vm.workLogs.where((l) => l.workDate >= weekAgo).toList();
-    final tasksCount = weeklyLogs.isNotEmpty ? weeklyLogs.length : vm.workLogs.length;
-    final tasksText = l10n.weeklyTasksCount(tasksCount);
-    // Always computed over all-time logs (not just the weekly subset used for
-    // tasksText above) — matches native's progressPercent and the help
-    // dialog copy, which explicitly describes it as a total-logbook ratio.
-    int percentage;
-    if (vm.workLogs.isNotEmpty) {
-      final good = vm.workLogs.where((l) => l.rating >= 4).length;
-      percentage = (good * 100) ~/ vm.workLogs.length;
-    } else {
-      percentage = 82;
-    }
+    final worksThisWeekCount = vm.workLogs.where((l) => l.workDate >= weekAgo).length;
+    final wateringWarningsCount = vm.plants.where((plant) {
+      final plantLogs = vm.workLogs.where((l) => l.plantId == plant.id).toList();
+      return WateringStatus.from(plantLogs).isOverdue;
+    }).length;
 
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: Column(
-          children: [
-            HeaderSection(
-                title: titles[_tabIndex], subtitle: subtitles[_tabIndex]),
-            if (_tabIndex == 0)
-              WeeklyProgressCard(
-                tasksText: tasksText,
-                percentage: percentage,
-                onHelpTap: _showHelpDialog,
+        child: _tabIndex == 0
+            ? LogbookTab(
+                headerTitle: titles[0],
+                headerSubtitle: subtitles[0],
+                plantsCount: vm.plants.length,
+                worksThisWeekCount: worksThisWeekCount,
+                wateringWarningsCount: wateringWarningsCount,
+                hasPlants: vm.plants.isNotEmpty,
+                onAddLog: _handleFabTap,
+                onAddPlant: _openAddPlant,
+              )
+            : Column(
+                children: [
+                  HeaderSection(
+                      title: titles[_tabIndex], subtitle: subtitles[_tabIndex]),
+                  Expanded(child: _buildBody(vm)),
+                ],
               ),
-            Expanded(child: _buildBody(vm)),
-          ],
-        ),
       ),
       floatingActionButton: _tabIndex == 2
           ? null
@@ -134,12 +111,6 @@ class _HomeShellState extends State<HomeShell> {
 
   Widget _buildBody(AppViewModel vm) {
     switch (_tabIndex) {
-      case 0:
-        return LogbookTab(
-          hasPlants: vm.plants.isNotEmpty,
-          onAddLog: _handleFabTap,
-          onAddPlant: _openAddPlant,
-        );
       case 1:
         return PlantsTab(
           plants: vm.plants,

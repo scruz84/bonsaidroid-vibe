@@ -87,7 +87,6 @@ class PlantsTab extends StatelessWidget {
       plantId: plant.id,
       plantName: plant.name,
       taskType: type.localizedLabelWithEmoji(context),
-      notes: l10n.quickLogFromPlantSheetNotes,
       rating: 5,
     );
     if (context.mounted) {

@@ -70,8 +70,6 @@
   "tabSettings": "Paramètres",
 
   "toastNeedPlantFirst": "Ajoutez d'abord une plante avant d'enregistrer un travail",
-  "helpProgressPercentageTitle": "Que signifie ce pourcentage ?",
-  "helpProgressPercentageDesc": "Ce pourcentage calcule la proportion de tâches d'entretien enregistrées avec une excellente évaluation de santé (4 ou 5 étoiles) par rapport au nombre total de travaux récents dans votre carnet.",
 
   "searchPlaceholder": "Rechercher par plante ou notes...",
   "titleFilterJobs": "Filtrer les travaux",
@@ -87,11 +85,12 @@
   "emptyPlantsDesc": "Ajoutez vos plantes pour assurer un suivi rigoureux de leurs arrosages, engrais et tailles.",
   "dialogDeletePlantTitle": "Supprimer la plante ?",
   "dialogDeletePlantMessage": "Êtes-vous sûr de vouloir supprimer la plante « {name} » ? Cette action est irréversible.",
-  "quickLogFromPlantSheetNotes": "Enregistrement rapide depuis la fiche de plante",
   "toastQuickActionSuccess": "Enregistré : {task} pour {plant} ! 💚",
 
-  "titleWeeklyProgress": "Progrès hebdomadaire",
-  "weeklyTasksCount": "{count} travaux",
+  "titleHomeSummary": "Résumé",
+  "statPlantsLabel": "Plantes",
+  "statWorksThisWeekLabel": "Travaux cette semaine",
+  "statWateringWarningsLabel": "Arrosages en attente",
 
   "plantNoType": "Espèce non spécifiée",
   "plantNoLocation": "Aucun emplacement",
@@ -120,7 +119,6 @@
   "tabPhotos": "Photos",
 
   "lastWorkByType": "Derniers travaux par catégorie",
-  "quickLogFromDetailSheet": "Enregistrement depuis la fiche détaillée",
   "plantAcquiredDateLabel": "Date d'obtention",
   "plantLocationLabel": "Emplacement",
   "recommendedTasksTitle": "Tâches recommandées ({month})",

@@ -3,41 +3,13 @@ import 'package:intl/intl.dart';
 
 import '../../../data/models.dart';
 import '../../../data/species_registry.dart';
+import '../../../data/watering_status.dart';
 import '../../../data/work_task_type.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../state/app_scope.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/stored_image.dart';
 import 'quick_action_button.dart';
-
-/// Last-watering summary for one plant's card: the most recent "Riego" date
-/// (if any), and whether it's overdue relative to that plant's own average
-/// watering interval (needs at least 2 past waterings to have an average to
-/// compare against — a single or zero logs never trigger the warning).
-class _WateringStatus {
-  const _WateringStatus({this.lastWateringDate, this.isOverdue = false});
-
-  final int? lastWateringDate;
-  final bool isOverdue;
-
-  factory _WateringStatus.from(List<PlantWorkLog> plantLogs) {
-    final waterings = plantLogs
-        .where((l) => WorkTaskType.fromString(l.taskType) == WorkTaskType.watering)
-        .toList()
-      ..sort((a, b) => a.workDate.compareTo(b.workDate));
-    if (waterings.isEmpty) return const _WateringStatus();
-    final last = waterings.last.workDate;
-    if (waterings.length < 2) return _WateringStatus(lastWateringDate: last);
-
-    var totalInterval = 0;
-    for (var i = 1; i < waterings.length; i++) {
-      totalInterval += waterings[i].workDate - waterings[i - 1].workDate;
-    }
-    final avgIntervalMs = totalInterval / (waterings.length - 1);
-    final sinceLastMs = DateTime.now().millisecondsSinceEpoch - last;
-    return _WateringStatus(lastWateringDate: last, isOverdue: sinceLastMs > avgIntervalMs);
-  }
-}
 
 /// Row item in the Plants tab list — avatar, name/species/location/date,
 /// delete/filter actions, notes, and 3 quick-log buttons + "Ver detalles".
@@ -68,7 +40,7 @@ class PlantCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
     final plantLogs = AppScope.of(context).workLogs.where((l) => l.plantId == plant.id).toList();
-    final watering = _WateringStatus.from(plantLogs);
+    final watering = WateringStatus.from(plantLogs);
     return Card(
       clipBehavior: Clip.antiAlias,
       elevation: 0,

@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:bonsaidroid_vibe/main.dart';
+import 'package:bonsaidroid_vibe/screens/home/widgets/bottom_nav_item.dart';
 import 'package:bonsaidroid_vibe/state/app_view_model.dart';
 import 'package:bonsaidroid_vibe/theme/app_theme.dart';
 
@@ -67,7 +68,7 @@ void main() {
       expect(find.text('Añadir Mi Primera Planta'), findsOneWidget);
 
       // Switch to the Plantas tab.
-      await tester.tap(find.text('Plantas'));
+      await tester.tap(find.widgetWithText(BottomNavItem, 'Plantas'));
       await tester.pumpAndSettle();
       expect(find.text('Tu jardín está vacío'), findsOneWidget);
 
@@ -116,7 +117,7 @@ void main() {
       expect(find.text('Riego'), findsWidgets);
 
       // Open the plant's detail screen from the Plantas tab.
-      await tester.tap(find.text('Plantas'));
+      await tester.tap(find.widgetWithText(BottomNavItem, 'Plantas'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Ver detalles'));
       await tester.pumpAndSettle();
@@ -174,7 +175,7 @@ void main() {
       await _waitUntilGone(tester, find.text('¿Borrar todos los datos?'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Plantas'));
+      await tester.tap(find.widgetWithText(BottomNavItem, 'Plantas'));
       await tester.pumpAndSettle();
       expect(find.text('Tu jardín está vacío'), findsOneWidget);
     });

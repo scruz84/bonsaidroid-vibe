@@ -202,13 +202,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get toastNeedPlantFirst => 'Add a plant first before recording work';
 
   @override
-  String get helpProgressPercentageTitle => 'What does this percentage mean?';
-
-  @override
-  String get helpProgressPercentageDesc =>
-      'This percentage calculates the proportion of care and maintenance tasks logged with an excellent health rating (4 or 5 stars) out of the total recent work entries in your logbook.';
-
-  @override
   String get searchPlaceholder => 'Search by plant or notes...';
 
   @override
@@ -257,20 +250,21 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get quickLogFromPlantSheetNotes => 'Quick record from plant card';
-
-  @override
   String toastQuickActionSuccess(String task, String plant) {
     return 'Recorded: $task for $plant! 💚';
   }
 
   @override
-  String get titleWeeklyProgress => 'Weekly progress';
+  String get titleHomeSummary => 'Summary';
 
   @override
-  String weeklyTasksCount(int count) {
-    return '$count tasks';
-  }
+  String get statPlantsLabel => 'Plants';
+
+  @override
+  String get statWorksThisWeekLabel => 'Works this week';
+
+  @override
+  String get statWateringWarningsLabel => 'Watering due';
 
   @override
   String get plantNoType => 'Species not specified';
@@ -342,9 +336,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get lastWorkByType => 'Latest work by category';
-
-  @override
-  String get quickLogFromDetailSheet => 'Record from detail sheet';
 
   @override
   String get plantAcquiredDateLabel => 'Acquisition Date';
