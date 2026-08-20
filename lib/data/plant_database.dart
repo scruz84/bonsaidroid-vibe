@@ -62,53 +62,26 @@ class AppDatabase {
         ''');
       },
       onUpgrade: (db, oldVersion, newVersion) async {
-        // Destructive migration to keep the schema in sync (mirrors the
-        // original fallbackToDestructiveMigration behavior).
-        await db.execute('DROP TABLE IF EXISTS plants');
-        await db.execute('DROP TABLE IF EXISTS work_logs');
-        await db.execute('DROP TABLE IF EXISTS plant_photos');
-        await _createAll(db);
+        // NON-DESTRUCTIVE migrations only from here on — see
+        // DEVELOPMENT_RULES.md. This used to drop and recreate every
+        // table on each version bump, wiping all user data; that path is
+        // gone.
+        //
+        // Nothing to migrate for existing version-5 installs: onCreate's
+        // schema above already matches version 5 exactly (any install that
+        // went through the old destructive migration already landed on this
+        // full schema, just with its rows lost at the time — a past
+        // incident, not an ongoing one).
+        //
+        // Add future steps as additive, data-preserving statements gated on
+        // oldVersion, e.g.:
+        //
+        // if (oldVersion < 6) {
+        //   await db.execute(
+        //       "ALTER TABLE plants ADD COLUMN newField TEXT NOT NULL DEFAULT ''");
+        // }
       },
     );
-  }
-
-  static Future<void> _createAll(Database db) async {
-    await db.execute('''
-      CREATE TABLE plants (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        type TEXT NOT NULL,
-        location TEXT NOT NULL,
-        emoji TEXT NOT NULL,
-        addedDate INTEGER NOT NULL,
-        acquiredDate INTEGER NOT NULL,
-        profileImageUri TEXT,
-        notes TEXT NOT NULL,
-        style TEXT NOT NULL DEFAULT '',
-        price REAL,
-        purchaseLocation TEXT NOT NULL DEFAULT ''
-      )
-    ''');
-    await db.execute('''
-      CREATE TABLE work_logs (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        plantId INTEGER NOT NULL,
-        plantName TEXT NOT NULL,
-        taskType TEXT NOT NULL,
-        workDate INTEGER NOT NULL,
-        notes TEXT NOT NULL,
-        rating INTEGER NOT NULL
-      )
-    ''');
-    await db.execute('''
-      CREATE TABLE plant_photos (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        plantId INTEGER NOT NULL,
-        imageUri TEXT NOT NULL,
-        notes TEXT NOT NULL,
-        addedDate INTEGER NOT NULL
-      )
-    ''');
   }
 
   static Future<void> close() async {
