@@ -134,10 +134,29 @@ than a bulk taxonomy dump.
 **Biggest gap: BonsaiDroid has no reminder/notification system at all.** No
 `flutter_local_notifications` (or any scheduling code) exists in `pubspec.yaml`/`lib/` — a user
 has to remember to open the app themselves. Both competitors lead their store listings with
-reminders, and a forgotten watering is the exact failure mode this app exists to prevent. This
-is folded into "Next up" below, ahead of the pre-existing CI/iOS items.
+reminders, and a forgotten watering is the exact failure mode this app exists to prevent.
+
+**Decision (2026-08-22): no accounts, no network dependency — ever.** BonsaiDroid stays
+fully offline and registration-free; that's a differentiator, not a gap to close. This rules
+out Bonsai Care App's social feed (comments/likes/following) outright — it's dropped from the
+roadmap rather than deprioritized — and it also rules out doing "climate-aware" reminders the
+way competitors do (geolocation + a live weather API). The plan below gets the same
+species-and-time-of-year awareness the competitors advertise entirely from data already on the
+device (the species monthly calendar + the phone's own clock), and gets substrate/climate
+awareness for the soil-mix calculator from a self-selected local proxy instead of a weather
+call. See the detailed plan in "Next up" below.
 
 ## Next up (do this first)
+
+### 0. Enable Analytics in the Firebase console
+`firebase_analytics` is wired in code (`lib/services/telemetry_service.dart`, gated on
+the same `TelemetryService` consent flags as Crashlytics/Performance — see
+`DEVELOPMENT_RULES.md` rule 2), and the "bonsaidroid" Firebase project is linked
+(`lib/firebase_options.dart`, `google-services.json`/`GoogleService-Info.plist`). But
+`flutterfire configure` only registers the Android/iOS apps — it does not itself turn on
+the Analytics product for a project. Confirm in the Firebase console (Project settings →
+Integrations, or the Analytics tab) that Analytics is actually enabled for "bonsaidroid";
+otherwise consented events will be sent by the SDK but never show up anywhere.
 
 ### 1. Reported lag navigating the work/log task-type picker
 User-reported on a real device (2026-08-18): a bit of lag when navigating through the
@@ -148,58 +167,123 @@ lists, `const` icon/color data per enum value, no IO/DB calls in `build()`. Need
 on-device profiling (or at least a `flutter run --release` check, to rule out
 debug-build/DevTools overhead) to find an actual cause before attempting a fix.
 
-### 2. Local care reminders/notifications (competitive gap — highest priority)
-Add `flutter_local_notifications` and schedule per-plant reminders derived from
-`SpeciesRegistry`'s monthly care calendar and/or a plant's most recent logged
-`WorkTaskType` (e.g. "no watering logged in N days"). Gate it behind an explicit
-Settings toggle, following the same opt-in pattern telemetry consent already uses
-(`DEVELOPMENT_RULES.md` rule 2) — default off until the user turns it on, and respect the
-Android 13+/iOS notification-permission prompt. This is the single feature both competitors
-lead their store listings with.
+### 2. Local care reminders/notifications (highest priority)
+The single feature both competitors lead their store listings with, and the one gap that
+actively costs retention. Fully on-device, opt-in, no account/server involved.
+
+- **Dependencies**: `flutter_local_notifications` + `timezone` (the plugin's dependency for
+  exact-time scheduling). Both are pure on-device plugins — no server, no account, works with
+  the radio off.
+- **New `lib/services/reminder_service.dart`** — the sole call site for the notifications
+  plugin, mirroring `TelemetryService`'s "one gatekeeper" shape: `initialize()`,
+  `rescheduleAll(AppViewModel)`, `cancelAll()`.
+- **"Time of year" source of truth**: `SpeciesRegistry.recommendedMonths` (already keyed by
+  `WorkTaskType` → months) plus the device's own clock — *not* geolocation/weather, per the
+  offline decision above. A task is "due" for a plant when the current month is in its
+  species' recommended set for that `WorkTaskType` *and* no matching `PlantWorkLog` has been
+  logged for that plant in the current window — so a task already logged this month doesn't
+  also nag. This reuses data the app already has; no new persisted state, so it's zero-risk
+  under `DEVELOPMENT_RULES.md` rule 1 (nothing added to the SQLite schema — reminders are
+  computed, not stored).
+- **Non-catalog plants**: fall back to the generic per-category calendar from item #5 below,
+  so free-text/manual species still get reminders instead of silently getting none.
+- **Scheduling mechanics**: local-notification plugins can't run Dart on a background timer
+  while the app is killed, so schedule a rolling window of concrete `zonedSchedule` calls
+  (e.g. the next 14 days) rather than trying to compute "live." Recompute and reschedule
+  whenever `AppViewModel` mutates work logs/plants and once per foreground launch.
+- **Settings**: a new toggle in `screens/settings/`, **default off**, following the exact
+  opt-in shape `hasSeenTelemetryPrompt`/`isTelemetryEnabled` already use (persisted via
+  `SharedPreferences` on `AppViewModel`) — see `DEVELOPMENT_RULES.md` rule 2 for the pattern
+  to copy. The OS notification-permission prompt (`POST_NOTIFICATIONS` on Android 13+,
+  `UNUserNotificationCenter` authorization on iOS) is requested only when the user turns the
+  toggle on, never at first launch.
+- **Tap-through**: notification payload carries a plant id; tapping opens that plant's detail
+  screen via the existing dialog/tab-index navigation (no navigation library to wire up).
+- **Tests**: extract the pure "which tasks are due for plant X right now" computation into a
+  standalone function with no plugin calls, and cover it in `test/state/` against a real
+  `sqflite_common_ffi` DB — catalog species, non-catalog/fallback species, and the
+  already-logged-this-window suppression case.
 
 ### 3. Seasonal progress-photo nudges
-A lighter companion to #2: periodically prompt "no photos logged for this plant in N weeks."
-Bonsai Care App does this explicitly to drive its progress-tracking narrative; we already have
-the Photos tab and evolution-photo data, just nothing that nudges users to keep it current.
+Reuses the `ReminderService` infrastructure from #2 — no new dependency.
 
-### 4. Soil/substrate mix helper
-A static calculator (species + pot/development stage → drainage/retention/pH mix ratios)
-matching Appy Bonsai's standout feature. Can start as a lookup table keyed off
-`SpeciesRegistry`'s existing per-species data rather than needing a backend or AI.
+- Per plant, track the most recent `PlantPhoto.date` (already stored, no schema change).
+- If a plant has zero photos, or its newest is older than a configurable threshold (default
+  ~30 days, exposed next to the reminder toggle in Settings), schedule a local notification
+  ("Time for a new photo of *Plant Name*").
+- Tapping it opens `AddPhotoDialog` for that plant directly (same deep-link payload mechanism
+  as #2, routed to the Photos tab's add-photo flow instead of plant detail).
+- Nest this under the same Settings section/toggle as care reminders rather than a second
+  separate consent flow.
 
-### 5. Monetization decision
-Both competitors are freemium (item/tree caps + a paid unlock). BonsaiDroid currently has no
-IAP and no artificial limits. Worth an explicit product decision — stay fully free
-(free/offline/no-account as the differentiator) vs. add a premium tier — before investing
-further in the items below, since it changes how much of this is worth building.
+### 4. Substrate/soil-mix generator
+A fully static, on-device calculator — matches Appy Bonsai's standout feature without needing
+a backend, AI, or the weather/geolocation data it actually uses for "climate."
+
+- `BonsaiSpecies` (`lib/data/species_registry.dart`) has no explicit category field today —
+  the deciduous/conifer/pine/juniper/tropical/succulent/Mediterranean grouping only exists
+  implicitly in which private builder (`_deciduous`, `_conifer`, ...) constructed each entry.
+  Add an explicit `SpeciesCategory` enum field, populated at each builder call site, so it can
+  be queried directly — additive to a static in-code catalog, not the SQLite schema, so
+  `DEVELOPMENT_RULES.md` rule 1 doesn't apply, but every existing species entry needs the new
+  field filled in.
+- New pure function (e.g. `lib/data/soil_mix_calculator.dart`):
+  `SoilMix calculate({required SpeciesCategory category, required DevelopmentStage stage,
+  required WateringHabit habit})` returning component ratios (akadama/pumice/lava
+  rock/organic compost, or equivalent) from a static, hand-authored table keyed by
+  category × stage × habit — same spirit as the existing hand-curated care calendars, not a
+  bulk-imported formula.
+- **Inputs, kept fully offline**: species (already known from the plant record → category),
+  a simple development-stage picker (seedling/developing/mature/refinement — UI-only, not
+  necessarily persisted), and a **self-selected watering habit** (e.g. "I water
+  lightly/normally/heavily") as the local, no-network stand-in for the "climate" input
+  competitors pull from geolocation + a weather API.
+- **UI**: a "Soil mix" action from the plant detail Summary tab or the species picker,
+  opening a calculator dialog in the existing shared dialog shell, showing the ratio
+  breakdown plus a one-line rationale.
+- **Tests**: pure function, trivially table-driven over the category × stage × habit matrix.
+
+### 5. Species coverage — without chasing the 20,000+ number
+Appy Bonsai's 20,000+ figure reads as a bulk taxonomy import; our differentiator is
+hand-authored monthly calendars per entry, not raw count, and that's worth keeping rather than
+racing to match it. Two tracks, both content-only (no architecture change beyond #4's
+`SpeciesCategory` field):
+
+1. **Modest expansion of the curated 45**: add realistic gaps (common species a BonsaiDroid
+   user is likely to actually own) the same way existing entries are added — a private
+   builder call in `species_registry.dart` plus `localizedNames` entries in all four locales.
+2. **Generic per-category fallback for anything not in the catalog**: today a plant whose
+   species doesn't match `SpeciesRegistry.find()` gets free text and *zero* calendar — no
+   care guidance, and (per #2 above) no reminders either. Add one generic, conservative
+   monthly profile per `SpeciesCategory` (generic deciduous / conifer / tropical / succulent /
+   Mediterranean). When adding/editing a plant with a non-catalog species, let the user
+   optionally pick the closest category — defaulting to "none," never forced — so most plants
+   end up with *some* calendar-driven care guidance and reminders instead of none.
+
+This directly unblocks #2 for the long tail of plants that aren't one of the 45 named
+species, so it's worth sequencing alongside the reminder work rather than strictly after it.
 
 ## Lower priority — now that Flutter is the only app
 
-### 6. CI
+### 6. Monetization decision
+Both competitors are freemium (item/tree caps + a paid unlock). BonsaiDroid currently has no
+IAP and no artificial limits. A one-time or subscription unlock via Play Billing/App Store
+doesn't require an account either, so it's compatible with the no-registration decision above
+— but still worth an explicit product call (stay fully free vs. add a premium tier) before
+investing further, since it changes how much of the above is worth polishing.
+
+### 7. CI
 No CI configuration was found for either app. Worth adding a GitHub Actions workflow
 running `flutter analyze` + `flutter test` on PRs, now that there's a single app to
 gate — especially with real test coverage to actually run.
 
-### 7. iOS
+### 8. iOS
 Native was Android-only. Flutter opens the door to iOS with comparatively little
 incremental work (the codebase has no Android-specific assumptions beyond the platform
 plugins already in use — `image_picker`, `file_picker`, `sqflite`, `path_provider` all
 support iOS). Not urgent, but worth deciding intentionally rather than by default.
 
-### 8. Broaden inventory beyond the plant itself
+### 9. Broaden inventory beyond the plant itself
 Appy Bonsai tracks pots, tools, stands, and companion plants as first-class inventory items,
 not just the tree. A larger data-model change (and needs the backwards-compatibility rules in
 `DEVELOPMENT_RULES.md` rule 1) — only worth it once the reminder gap (#2) is closed.
-
-### 9. Community/social feed
-Bonsai Care App's biggest differentiator, but the highest-effort item here — needs a real
-backend (Firestore, since Firebase is already wired in for Crashlytics/Performance/Analytics)
-plus moderation. Cuts against the current offline-first architecture and the consent-first
-posture in `DEVELOPMENT_RULES.md` rule 2 without real design work first — flag for a
-deliberate go/no-go conversation rather than default inclusion.
-
-### 10. Expand species coverage
-Our 45 species are hand-curated with real monthly calendars, which is worth keeping —
-Appy Bonsai's 20,000+ figure isn't apples-to-apples against that. Still, growing beyond 45 for
-common gaps a user might hit is worth doing, as is a graceful non-catalog fallback with generic
-(non-species-specific) care guidance rather than only free-text with no calendar at all.
