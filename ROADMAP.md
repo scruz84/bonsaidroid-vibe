@@ -58,47 +58,32 @@ Flutter parity audit and what's worth doing next, roughly ordered by priority.
     `.other`, and French "Rempotage" (repotting) was misclassified as pruning (matched
     pruning's generic `POTA` substring before repotting's own check ran). Fixed in
     `lib/data/work_task_type.dart`.
+- **Real Firebase project linked (2026-08-22)**: `flutterfire configure` ran
+  successfully against a real "bonsaidroid" project, resolving the 2026-08-20 blocker
+  where the `firebase login` credential wasn't visible to the sandboxed Bash tool.
+  `lib/firebase_options.dart` now holds real credentials (no longer the placeholder),
+  and `android/app/google-services.json`/`ios/Runner/GoogleService-Info.plist`/
+  `firebase.json` are checked in. `firebase_analytics` was also added alongside
+  Crashlytics/Performance, behind the same `TelemetryService` consent gate (no separate
+  consent UI) — see `DEVELOPMENT_RULES.md` rule 2. Telemetry now actually collects data
+  once a user opts in; before this it silently stayed off regardless of the toggle.
+- **Work-log card compacted** (`lib/screens/home/widgets/work_log_card.dart`, shared by
+  the Bitácora tab and the plant-detail Cronología tab): tighter padding/icon sizing, and
+  the trailing edit/delete `IconButton`s now set
+  `style: IconButton.styleFrom(tapTargetSize: MaterialTapTargetSize.shrinkWrap)` —
+  Material 3's default `.padded` tap target silently enforces a 48×48 minimum per button
+  regardless of a smaller `constraints`, which is what was inflating the card even after
+  shrinking other values; worth remembering next time an `IconButton` needs to be small.
+- **Profile photo opens the full-screen viewer**: tapping a plant's profile photo
+  (`_HeaderAvatar` in the AppBar, or the Summary tab's hero avatar) now pushes the same
+  `PhotoViewerScreen` (swipeable, pinch-to-zoom) the Fotos tab uses, via a new
+  `openProfilePhotoViewer` helper in
+  `lib/screens/plant_detail/widgets/photo_viewer_screen.dart` — it matches
+  `plant.profileImageUri` against the plant's evolution photos (sorted the same way the
+  Fotos tab sorts them) and opens on that index, so swiping steps through the rest.
+  No-ops if the plant has no profile photo set.
 
 ## Next up (do this first)
-
-### 0. Finish the real Firebase project setup for telemetry
-`firebase_core`/`firebase_crashlytics`/`firebase_performance`/`firebase_analytics` are
-wired in (`lib/services/telemetry_service.dart`), gated on explicit user consent: a first-run
-dialog (`lib/screens/dialogs/telemetry_consent_dialog.dart`) must be confirmed before
-any collection starts (`AppViewModel.hasSeenTelemetryPrompt`/`completeTelemetryPrompt`),
-and the Settings toggle keeps controlling it afterward
-(`AppViewModel.setTelemetryEnabled`). See `DEVELOPMENT_RULES.md` rule 2 for the full
-consent contract this must keep respecting.
-
-Still needed before this actually collects anything: a real Firebase project.
-`lib/firebase_options.dart` is a placeholder with fake credentials (see the comment at
-its top) — nothing will be collected/sent until someone runs:
-```
-dart pub global activate flutterfire_cli   # already done on this machine (2026-08-20)
-firebase login                             # interactive, needs a Google account
-flutterfire configure
-```
-which links a real project, registers the Android (`org.bergidum.bonsaidroid`) and iOS
-apps, downloads `android/app/google-services.json` (+ iOS's
-`GoogleService-Info.plist`), and regenerates `firebase_options.dart` for real.
-`TelemetryService.initialize()` already fails safe (telemetry just stays off) as long as
-that hasn't happened, so this is safe to leave pending indefinitely.
-
-**Blocker hit 2026-08-20, unresolved**: `firebase login` (interactive, browser-based)
-completed successfully when run from a `!`-prefixed shell command, but the resulting
-credential isn't visible to Claude's own sandboxed Bash tool — `firebase login:list`
-from that tool still reports no authorized accounts, and neither
-`~/.config/configstore/firebase-tools.json` nor macOS Keychain
-(`security find-generic-password -s firebase-tools`) show anything, suggesting
-firebase-tools' credential storage isn't shared between the two shell contexts on this
-machine. The documented CI workaround, `firebase login:ci` (prints a portable token
-instead of using keychain), refuses to run at all in that same non-interactive-feeling
-context ("Cannot run login:ci in non-interactive mode"), including when wrapped in a
-pty via `script`. Next session should either: have the user run every
-`firebase`/`flutterfire` command themselves via `!` and relay output back
-command-by-command (tedious but should work, since the interactive browser flow itself
-does work there), or investigate why login:ci's TTY detection fails specifically in
-that shell context.
 
 ### 1. Reported lag navigating the work/log task-type picker
 User-reported on a real device (2026-08-18): a bit of lag when navigating through the

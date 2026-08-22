@@ -1,6 +1,6 @@
 # BonsaiDroid (Flutter) 🪴
 
-Port en Flutter de **BonsaiDroid**, la app nativa Android de este mismo repositorio (`../app`). Mismo propósito: gestionar y documentar la evolución de tus bonsáis, llevar un registro de los cuidados realizados (riego, abonado, poda, etc.) y recibir recomendaciones de tareas mensuales según la especie.
+App para gestionar y documentar la evolución de tus bonsáis: llevar un registro de los cuidados realizados (riego, abonado, poda, etc.) y recibir recomendaciones de tareas mensuales según la especie. Originalmente un puerto de una app nativa Android (Kotlin/Compose) que vivía en este mismo repositorio bajo `app/` — esa implementación nativa alcanzó paridad de funcionalidad con este puerto y fue eliminada; Flutter es ahora la única implementación, dirigida a Android e iOS.
 
 ---
 
@@ -13,7 +13,7 @@ Port de interfaz completo, construido en 4 fases sobre la capa de datos (modelos
 3. **Ficha de detalle de planta** — pestañas Resumen (calendario de tareas recomendadas, último trabajo por categoría), Cronología (trabajos y fotos combinados) y Fotos.
 4. **Ajustes** — tema claro/oscuro/sistema, copia de seguridad (exportar/importar JSON), borrado de datos, telemetría, contacto.
 
-La interfaz está solo en español por ahora — ver [Diferencias con la app nativa](#diferencias-con-la-app-nativa).
+La interfaz está disponible en español (idioma por defecto), inglés, francés e italiano, con selector de idioma real en Ajustes.
 
 ---
 
@@ -21,18 +21,22 @@ La interfaz está solo en español por ahora — ver [Diferencias con la app nat
 
 ```text
 lib/
-├── data/                # Modelos, esquema SQLite (sqflite), catálogo de especies y tipos de
-│                         # trabajo — puerto directo de app/src/.../data/
+├── data/                # Modelos, esquema SQLite (sqflite), catálogo de especies y tipos de trabajo
 ├── state/
-│   ├── app_view_model.dart  # Estado único de la app (ChangeNotifier), como el PlantViewModel nativo
+│   ├── app_view_model.dart  # Estado único de la app (ChangeNotifier)
 │   └── app_scope.dart       # Propagación del estado (InheritedNotifier, sin paquetes externos)
-├── theme/                # Paleta de colores y constantes de diseño, portadas de ui/theme/
+├── theme/                # Paleta de colores y constantes de diseño
 ├── screens/
 │   ├── home/             # Shell de navegación y pestañas Bitácora/Plantas
 │   ├── dialogs/          # Diálogos de alta/edición (estilo unificado)
-│   ├── plant_detail/     # Ficha de detalle con sus 3 pestañas
+│   ├── plant_detail/     # Ficha de detalle: Resumen/Cronología/Fotos, más el visor de
+│   │                     # foto a pantalla completa (zoom y deslizamiento entre fotos)
 │   └── settings/         # Pantalla de Ajustes
-└── widgets/              # Widgets compartidos (p. ej. StoredImage para fotos/ilustraciones)
+├── widgets/              # Widgets compartidos (p. ej. StoredImage para fotos/ilustraciones)
+├── services/             # telemetry_service.dart: único punto de contacto con Firebase
+│                         # (Crashlytics/Performance/Analytics), sujeto a consentimiento explícito
+├── l10n/                 # Cadenas traducidas (ARB) y bindings generados por flutter_gen_l10n
+└── firebase_options.dart # Generado por `flutterfire configure` contra el proyecto real
 ```
 
 No se usa ninguna librería de gestión de estado ni de navegación externa: la navegación por pestañas es un simple índice de estado (como en la app nativa, que tampoco usa Compose Navigation), y el estado compartido se propaga con un `InheritedNotifier` propio.
@@ -50,13 +54,11 @@ flutter analyze              # análisis estático
 
 ---
 
-## Diferencias con la app nativa
+## Notas de implementación
 
-Port fiel al look & feel y las funcionalidades de la app nativa, con algunas desviaciones deliberadas:
+Algunas decisiones y desviaciones deliberadas respecto a la app nativa original (ya eliminada del repositorio, ver arriba):
 
-- **Iconos por planta y colores por tipo de trabajo son reales.** En la app nativa, cada planta mostraba siempre el mismo icono genérico y cada tipo de trabajo el mismo color — aquí cada planta usa su emoji real y cada tipo de trabajo tiene un color distintivo.
-- **El porcentaje de "Progreso Semanal" se calcula correctamente** sobre los trabajos de los últimos 7 días (en la nativa, el contador usaba la ventana semanal pero el porcentaje se calculaba sobre todo el histórico).
+- **Iconos por planta y colores por tipo de trabajo son reales.** La app nativa mostraba siempre el mismo icono genérico por planta y el mismo color por tipo de trabajo — aquí cada planta usa su emoji real y cada tipo de trabajo tiene un color distintivo.
 - **Diálogos de alta y edición con un único estilo visual**, en vez de la inconsistencia de la app nativa (diálogos de alta con estilo propio, de edición con el `AlertDialog` genérico de Android).
-- **Sin relleno automático de fecha por EXIF** al añadir una foto desde la galería (la fecha siempre parte de hoy, editable).
 - **Sin el diálogo de "importar desde portapapeles"**, que en la app nativa existía en el código pero no estaba conectado a ningún botón.
-- **El interruptor de telemetría persiste la preferencia pero no envía nada todavía** — este proyecto Flutter no tiene Firebase configurado aún.
+- **Telemetría (Crashlytics/Performance/Analytics) sujeta a consentimiento explícito**: un diálogo de primer uso debe confirmarse antes de que se recopile o envíe nada, y el interruptor de Ajustes sigue controlándolo después — ver `DEVELOPMENT_RULES.md` regla 2. El proyecto Firebase real ("bonsaidroid") ya está vinculado, así que una vez el usuario acepta, sí se envían datos.
