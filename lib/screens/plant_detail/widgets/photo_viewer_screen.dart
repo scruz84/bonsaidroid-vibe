@@ -4,6 +4,22 @@ import 'package:intl/intl.dart';
 import '../../../data/models.dart';
 import '../../../widgets/stored_image.dart';
 
+/// Opens [PhotoViewerScreen] focused on the plant's current profile photo,
+/// matched against [photos] by URI (same evolution-photos list the Fotos tab
+/// shows, sorted the same way so swiping lands on the same order). No-op if
+/// the plant has no profile photo set or it's no longer among [photos].
+void openProfilePhotoViewer(
+    BuildContext context, Plant plant, List<PlantPhoto> photos) {
+  final uri = plant.profileImageUri;
+  if (uri == null || uri.isEmpty) return;
+  final sorted = [...photos]..sort((a, b) => b.addedDate.compareTo(a.addedDate));
+  final index = sorted.indexWhere((p) => p.imageUri == uri);
+  if (index == -1) return;
+  Navigator.of(context).push(MaterialPageRoute(
+    builder: (_) => PhotoViewerScreen(photos: sorted, initialIndex: index),
+  ));
+}
+
 /// Full-screen, swipeable, pinch-to-zoom viewer for a plant's evolution
 /// photos, opened from a thumbnail tap in the Fotos tab. [photos] is the
 /// already-sorted list shown there, so swiping steps through the same order;

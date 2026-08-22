@@ -10,6 +10,7 @@ import '../dialogs/plant_form_dialog.dart';
 import 'chronology_tab.dart';
 import 'photos_tab.dart';
 import 'summary_tab.dart';
+import 'widgets/photo_viewer_screen.dart';
 
 /// Full-screen plant detail route — native shows this as a full-screen
 /// `Dialog` overlay; Flutter's pushed route is the natural equivalent.
@@ -124,7 +125,11 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
       appBar: AppBar(
         title: Row(
           children: [
-            _HeaderAvatar(plant: livePlant),
+            InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => openProfilePhotoViewer(context, livePlant, _photos),
+              child: _HeaderAvatar(plant: livePlant),
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Column(
@@ -175,7 +180,7 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
       body: TabBarView(
         controller: _tabController,
         children: [
-          SummaryTab(plant: livePlant),
+          SummaryTab(plant: livePlant, photos: _photos),
           ChronologyTab(
             plant: livePlant,
             photos: _photos,

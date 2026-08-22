@@ -9,6 +9,7 @@ import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/stored_image.dart';
 import '../dialogs/change_profile_photo_dialog.dart';
+import 'widgets/photo_viewer_screen.dart';
 
 // Native's recommended-tasks grid shows this fixed 8-task subset.
 const _recommendedGridTasks = [
@@ -26,9 +27,10 @@ const _recommendedGridTasks = [
 /// a recommended-tasks-this-month chip grid driven by the species registry,
 /// and a per-task-type "last work" list with a quick-log action.
 class SummaryTab extends StatelessWidget {
-  const SummaryTab({super.key, required this.plant});
+  const SummaryTab({super.key, required this.plant, required this.photos});
 
   final Plant plant;
+  final List<PlantPhoto> photos;
 
   @override
   Widget build(BuildContext context) {
@@ -43,7 +45,7 @@ class SummaryTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _HeroCard(plant: plant, species: species),
+          _HeroCard(plant: plant, species: species, photos: photos),
           const SizedBox(height: 16),
           _RecommendedTasksCard(species: species, month: now.month - 1),
           const SizedBox(height: 20),
@@ -98,10 +100,11 @@ class SummaryTab extends StatelessWidget {
 }
 
 class _HeroCard extends StatelessWidget {
-  const _HeroCard({required this.plant, required this.species});
+  const _HeroCard({required this.plant, required this.species, required this.photos});
 
   final Plant plant;
   final BonsaiSpecies? species;
+  final List<PlantPhoto> photos;
 
   Future<void> _openChangeProfilePhoto(BuildContext context) async {
     final vm = AppScope.of(context);
@@ -131,7 +134,11 @@ class _HeroCard extends StatelessWidget {
             Stack(
               clipBehavior: Clip.none,
               children: [
-                _Avatar(plant: plant, scheme: scheme),
+                InkWell(
+                  customBorder: const CircleBorder(),
+                  onTap: () => openProfilePhotoViewer(context, plant, photos),
+                  child: _Avatar(plant: plant, scheme: scheme),
+                ),
                 Positioned(
                   bottom: 0,
                   right: 0,
