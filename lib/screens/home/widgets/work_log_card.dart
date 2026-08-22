@@ -36,21 +36,21 @@ class WorkLogCard extends StatelessWidget {
         side: BorderSide(color: scheme.outline.withValues(alpha: 0.4)),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 44,
-              height: 44,
+              width: 36,
+              height: 36,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: taskType.color.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(10),
               ),
-              child: Icon(taskType.icon, color: taskType.color, size: 24),
+              child: Icon(taskType.icon, color: taskType.color, size: 20),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,7 +85,7 @@ class WorkLogCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 6),
+                  const SizedBox(height: 4),
                   Row(
                     children: [
                       Container(
@@ -121,25 +121,31 @@ class WorkLogCard extends StatelessWidget {
                 ],
               ),
             ),
+            const SizedBox(width: 6),
             Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (onEdit != null)
                   IconButton(
-                    icon: const Icon(Icons.edit, size: 18, color: kPolishPrimary),
+                    icon: const Icon(Icons.edit, size: 14, color: kPolishPrimary),
                     onPressed: onEdit,
                     tooltip: l10n.btnEdit,
-                    visualDensity: VisualDensity.compact,
                     padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+                    style: IconButton.styleFrom(
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                   ),
+                if (onEdit != null) const SizedBox(height: 2),
                 IconButton(
                   icon: Icon(Icons.delete,
-                      size: 18,
+                      size: 14,
                       color: scheme.error.withValues(alpha: 0.7)),
                   onPressed: onDelete,
                   tooltip: l10n.btnDelete,
-                  visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(minWidth: 20, minHeight: 20),
+                  style: IconButton.styleFrom(
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                 ),
               ],
             ),
