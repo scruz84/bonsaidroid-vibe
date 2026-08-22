@@ -83,6 +83,51 @@ Flutter parity audit and what's worth doing next, roughly ordered by priority.
   Fotos tab sorts them) and opens on that index, so swiping steps through the rest.
   No-ops if the plant has no profile photo set.
 
+## Competitive analysis (2026-08-22)
+
+Reviewed the two most prominent bonsai-care apps on Google Play: **Appy Bonsai**
+(`com.appybonsai.AppyBonsai`) and **Bonsai Care App** (`app.bonsaicare`, published by Bonsai
+Empire — 4.72★/250 ratings, ~42k installs). Neither does photo-based species ID or anything
+AI-driven; both are structured around the same core loop BonsaiDroid already has (per-plant
+records, species-aware care guidance, photo history over time). The things they compete on that
+we currently don't are **reminders** and **community/brand content**.
+
+**Appy Bonsai** — freemium (Premium $2.49/mo or $29.99/yr; free tier caps saved items):
+- Inventory scope goes beyond the plant itself: pots, stones, tools, display stands, companion
+  plants, accessories, each with its own photos/history — not just bonsai trees.
+- Substrate/soil-mix generator: computes drainage/aeration/water-retention/pH proportions from
+  species + climate + watering method + development stage.
+- Claims 20,000+ species/cultivars (vs. our 45 curated species) — reads as a bulk-imported
+  taxonomy rather than 45 species with hand-authored monthly calendars like ours, but it's a
+  headline number on the store listing.
+- Collection cost/financial tracking.
+- QR-code based ownership transfer of a tree's full record ("traceability" when a bonsai
+  changes hands), plus general record export/share via link or QR.
+- 29+ languages; iOS/iPadOS/macOS + Android.
+
+**Bonsai Care App** (Bonsai Empire) — freemium (Premium $2.99/mo; free tier caps at 5 trees):
+- Care reminders/notifications are the headline feature: watering/fertilizing/repotting alerts
+  described as "based on the tree species and time of year" — climate-aware.
+- Reminds users to take seasonal progress photos (we have a Photos tab but nothing prompts use
+  of it).
+- Social feed: share trees publicly, comment, like, follow/favorite other users' trees.
+- Free educational article/video library from Bonsai Empire — an established brand supplying
+  content without per-user authoring cost.
+- Effectively English-only; leans on the Bonsai Empire brand/community rather than app-native
+  i18n depth.
+
+**Where we already hold up well** — worth keeping as explicit selling points rather than
+chasing full feature parity on everything above: real es/en/fr/it i18n (both competitors are
+weaker here), fully offline/no-account-required (neither competitor offers this — both push
+social/cloud features), and per-species monthly care calendars that are hand-authored rather
+than a bulk taxonomy dump.
+
+**Biggest gap: BonsaiDroid has no reminder/notification system at all.** No
+`flutter_local_notifications` (or any scheduling code) exists in `pubspec.yaml`/`lib/` — a user
+has to remember to open the app themselves. Both competitors lead their store listings with
+reminders, and a forgotten watering is the exact failure mode this app exists to prevent. This
+is folded into "Next up" below, ahead of the pre-existing CI/iOS items.
+
 ## Next up (do this first)
 
 ### 1. Reported lag navigating the work/log task-type picker
@@ -94,15 +139,58 @@ lists, `const` icon/color data per enum value, no IO/DB calls in `build()`. Need
 on-device profiling (or at least a `flutter run --release` check, to rule out
 debug-build/DevTools overhead) to find an actual cause before attempting a fix.
 
+### 2. Local care reminders/notifications (competitive gap — highest priority)
+Add `flutter_local_notifications` and schedule per-plant reminders derived from
+`SpeciesRegistry`'s monthly care calendar and/or a plant's most recent logged
+`WorkTaskType` (e.g. "no watering logged in N days"). Gate it behind an explicit
+Settings toggle, following the same opt-in pattern telemetry consent already uses
+(`DEVELOPMENT_RULES.md` rule 2) — default off until the user turns it on, and respect the
+Android 13+/iOS notification-permission prompt. This is the single feature both competitors
+lead their store listings with.
+
+### 3. Seasonal progress-photo nudges
+A lighter companion to #2: periodically prompt "no photos logged for this plant in N weeks."
+Bonsai Care App does this explicitly to drive its progress-tracking narrative; we already have
+the Photos tab and evolution-photo data, just nothing that nudges users to keep it current.
+
+### 4. Soil/substrate mix helper
+A static calculator (species + pot/development stage → drainage/retention/pH mix ratios)
+matching Appy Bonsai's standout feature. Can start as a lookup table keyed off
+`SpeciesRegistry`'s existing per-species data rather than needing a backend or AI.
+
+### 5. Monetization decision
+Both competitors are freemium (item/tree caps + a paid unlock). BonsaiDroid currently has no
+IAP and no artificial limits. Worth an explicit product decision — stay fully free
+(free/offline/no-account as the differentiator) vs. add a premium tier — before investing
+further in the items below, since it changes how much of this is worth building.
+
 ## Lower priority — now that Flutter is the only app
 
-### 2. CI
+### 6. CI
 No CI configuration was found for either app. Worth adding a GitHub Actions workflow
 running `flutter analyze` + `flutter test` on PRs, now that there's a single app to
 gate — especially with real test coverage to actually run.
 
-### 3. iOS
+### 7. iOS
 Native was Android-only. Flutter opens the door to iOS with comparatively little
 incremental work (the codebase has no Android-specific assumptions beyond the platform
 plugins already in use — `image_picker`, `file_picker`, `sqflite`, `path_provider` all
 support iOS). Not urgent, but worth deciding intentionally rather than by default.
+
+### 8. Broaden inventory beyond the plant itself
+Appy Bonsai tracks pots, tools, stands, and companion plants as first-class inventory items,
+not just the tree. A larger data-model change (and needs the backwards-compatibility rules in
+`DEVELOPMENT_RULES.md` rule 1) — only worth it once the reminder gap (#2) is closed.
+
+### 9. Community/social feed
+Bonsai Care App's biggest differentiator, but the highest-effort item here — needs a real
+backend (Firestore, since Firebase is already wired in for Crashlytics/Performance/Analytics)
+plus moderation. Cuts against the current offline-first architecture and the consent-first
+posture in `DEVELOPMENT_RULES.md` rule 2 without real design work first — flag for a
+deliberate go/no-go conversation rather than default inclusion.
+
+### 10. Expand species coverage
+Our 45 species are hand-curated with real monthly calendars, which is worth keeping —
+Appy Bonsai's 20,000+ figure isn't apples-to-apples against that. Still, growing beyond 45 for
+common gaps a user might hit is worth doing, as is a graceful non-catalog fallback with generic
+(non-species-specific) care guidance rather than only free-text with no calendar at all.
