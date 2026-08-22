@@ -408,14 +408,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settingsTelemetryDesc =>
-      'Aidez à améliorer BonsaiDroid en envoyant des données de télémétrie de performance et des rapports d\'erreur de manière 100% anonyme';
+      'Aidez à améliorer BonsaiDroid en envoyant des données de télémétrie de performance et d\'utilisation ainsi que des rapports d\'erreur de manière 100% anonyme';
 
   @override
   String get telemetryPromptTitle => 'Aidez-nous à améliorer BonsaiDroid';
 
   @override
   String get telemetryPromptDesc =>
-      'Avant de continuer, choisissez si vous souhaitez partager des données anonymes de performance et de plantage. Vous pouvez modifier ce choix à tout moment dans les Paramètres.';
+      'Avant de continuer, choisissez si vous souhaitez partager des données anonymes de performance, d\'utilisation et de plantage. Vous pouvez modifier ce choix à tout moment dans les Paramètres.';
 
   @override
   String get btnContinue => 'Continuer';

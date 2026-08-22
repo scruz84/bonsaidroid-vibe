@@ -401,14 +401,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsTelemetryDesc =>
-      'Help improve BonsaiDroid by sending performance telemetry and error reports 100% anonymously';
+      'Help improve BonsaiDroid by sending performance and usage telemetry and error reports 100% anonymously';
 
   @override
   String get telemetryPromptTitle => 'Help us improve BonsaiDroid';
 
   @override
   String get telemetryPromptDesc =>
-      'Before you continue, choose whether to share anonymous performance and crash data. You can change this anytime in Settings.';
+      'Before you continue, choose whether to share anonymous performance, usage, and crash data. You can change this anytime in Settings.';
 
   @override
   String get btnContinue => 'Continue';

@@ -1,3 +1,4 @@
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_performance/firebase_performance.dart';
@@ -10,8 +11,8 @@ import '../firebase_options.dart';
 /// told to turn it on — which only ever happens after the user has agreed
 /// to it, either via the first-run consent prompt or the Settings toggle
 /// (see AppViewModel.hasSeenTelemetryPrompt/isTelemetryEnabled). No code
-/// path in this app may enable Crashlytics/Performance collection any
-/// other way.
+/// path in this app may enable Crashlytics/Performance/Analytics collection
+/// any other way.
 class TelemetryService {
   TelemetryService._();
   static final TelemetryService instance = TelemetryService._();
@@ -33,14 +34,15 @@ class TelemetryService {
     }
   }
 
-  /// Turns Crashlytics/Performance collection on or off. Called once at
-  /// startup (reflecting the user's already-recorded choice) and again
-  /// every time the Settings toggle changes.
+  /// Turns Crashlytics/Performance/Analytics collection on or off. Called
+  /// once at startup (reflecting the user's already-recorded choice) and
+  /// again every time the Settings toggle changes.
   Future<void> setCollectionEnabled(bool enabled) async {
     if (!_firebaseReady) return;
     try {
       await FirebaseCrashlytics.instance.setCrashlyticsCollectionEnabled(enabled);
       await FirebasePerformance.instance.setPerformanceCollectionEnabled(enabled);
+      await FirebaseAnalytics.instance.setAnalyticsCollectionEnabled(enabled);
     } catch (error) {
       debugPrint('TelemetryService: failed to set collection enabled=$enabled: $error');
     }
@@ -57,5 +59,20 @@ class TelemetryService {
       FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
       return true;
     };
+  }
+
+  /// The only sanctioned entry point for the rest of the app to log an
+  /// Analytics event — callers never touch `FirebaseAnalytics` directly
+  /// (see the consent rules above). Safe to call unconditionally: it's a
+  /// no-op both when Firebase never initialized and when the user hasn't
+  /// consented, since [setCollectionEnabled] already controls whether
+  /// Analytics actually records/sends anything.
+  Future<void> logEvent(String name, {Map<String, Object>? parameters}) async {
+    if (!_firebaseReady) return;
+    try {
+      await FirebaseAnalytics.instance.logEvent(name: name, parameters: parameters);
+    } catch (error) {
+      debugPrint('TelemetryService: failed to log event $name: $error');
+    }
   }
 }

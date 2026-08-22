@@ -77,7 +77,7 @@ who installed the app before the change.
 
 ## 2. Telemetry/crash-reporting consent
 
-**Effective 2026-08-20.** Crashlytics and Performance Monitoring
+**Effective 2026-08-20.** Crashlytics, Performance Monitoring, and Analytics
 (`lib/services/telemetry_service.dart`) may **only** collect or send data
 when the user has explicitly allowed it. There is no code path, present or
 future, that may enable collection any other way — no default-on
@@ -99,10 +99,11 @@ initialization, no "send once then ask," no silently re-enabling on update.
 
 ### Rules
 
-1. **Never call `FirebaseCrashlytics`/`FirebasePerformance` directly**
-   outside `TelemetryService` — it's the one place that's allowed to talk to
-   Firebase, specifically so the consent gate can't be bypassed by a call
-   site that forgets to check it.
+1. **Never call `FirebaseCrashlytics`/`FirebasePerformance`/`FirebaseAnalytics`
+   directly** outside `TelemetryService` — it's the one place that's allowed
+   to talk to Firebase, specifically so the consent gate can't be bypassed by
+   a call site that forgets to check it. Log Analytics events via
+   `TelemetryService.instance.logEvent(...)`.
 2. **`TelemetryService.setCollectionEnabled(false)` must be the effective
    state on every fresh install and every first launch after this feature
    shipped**, until the user explicitly confirms the prompt. Don't change
@@ -114,8 +115,10 @@ initialization, no "send once then ask," no silently re-enabling on update.
    unavailable rather than crashing the app. Keep that contract even after a
    real project is wired in — a Firebase-side outage should never break the
    app.
-4. **Any new telemetry-adjacent SDK** (analytics, remote config, etc.) added
-   later must follow the same pattern: routed through `TelemetryService`,
-   gated on the same two flags, no separate consent UI unless the data
-   category genuinely differs from "performance/crash data" as described in
-   the existing prompt copy.
+4. **Any new telemetry-adjacent SDK** (remote config, etc.) added later must
+   follow the same pattern: routed through `TelemetryService`, gated on the
+   same two flags, no separate consent UI unless the data category genuinely
+   differs from "performance/crash/usage data" as described in the existing
+   prompt copy. Analytics (added 2026-08-22) follows this: no separate
+   consent UI, gated by the same `setCollectionEnabled` call as
+   Crashlytics/Performance.

@@ -62,8 +62,8 @@ Flutter parity audit and what's worth doing next, roughly ordered by priority.
 ## Next up (do this first)
 
 ### 0. Finish the real Firebase project setup for telemetry
-`firebase_core`/`firebase_crashlytics`/`firebase_performance` are wired in
-(`lib/services/telemetry_service.dart`), gated on explicit user consent: a first-run
+`firebase_core`/`firebase_crashlytics`/`firebase_performance`/`firebase_analytics` are
+wired in (`lib/services/telemetry_service.dart`), gated on explicit user consent: a first-run
 dialog (`lib/screens/dialogs/telemetry_consent_dialog.dart`) must be confirmed before
 any collection starts (`AppViewModel.hasSeenTelemetryPrompt`/`completeTelemetryPrompt`),
 and the Settings toggle keeps controlling it afterward

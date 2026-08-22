@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "686037513581",
+    "project_id": "bonsaidroid",
+    "storage_bucket": "bonsaidroid.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:686037513581:android:1a4a797ca4451469c39664",
+        "android_client_info": {
+          "package_name": "org.bergidum.bonsaidroid"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "REMOVED_FIREBASE_API_KEY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
