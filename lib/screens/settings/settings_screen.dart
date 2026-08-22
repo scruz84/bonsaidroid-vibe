@@ -6,6 +6,7 @@ import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
 import 'widgets/settings_item_card.dart';
+import 'widgets/settings_toggle_card.dart';
 
 const _supportEmail = 'sergio.applications@gmail.com';
 
@@ -53,6 +54,16 @@ class SettingsScreen extends StatelessWidget {
           onTap: () => _confirmClearAll(context),
         ),
         const SizedBox(height: 20),
+        _SectionLabel(l10n.settingsSectionReminders.toUpperCase()),
+        SettingsToggleCard(
+          title: l10n.settingsRemindersTitle,
+          description: l10n.settingsRemindersDesc,
+          icon: Icons.notifications_active,
+          color: kPolishPrimary,
+          checked: vm.remindersEnabled,
+          onChanged: (enabled) => _toggleReminders(context, enabled),
+        ),
+        const SizedBox(height: 20),
         _SectionLabel(l10n.settingsSectionContact.toUpperCase()),
         SettingsItemCard(
           title: l10n.settingsBtnContact,
@@ -63,6 +74,17 @@ class SettingsScreen extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _toggleReminders(BuildContext context, bool enabled) async {
+    final vm = AppScope.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final applied = await vm.setRemindersEnabled(enabled);
+    if (!applied && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.toastReminderPermissionDenied)),
+      );
+    }
   }
 
   Future<void> _exportBackup(BuildContext context) async {

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -11,10 +12,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/models.dart';
 import '../data/plant_database.dart';
 import '../data/work_task_type.dart';
+import '../services/reminder_service.dart';
 import '../theme/app_theme.dart';
 
 const _keyThemeMode = 'key_theme_mode';
 const _keyLanguageMode = 'key_language_mode';
+const _keyRemindersEnabled = 'key_reminders_enabled';
 
 /// Single app-wide state owner, mirroring the native app's single
 /// `PlantViewModel`: holds plants/work logs, search/filter state, and
@@ -61,6 +64,13 @@ class AppViewModel extends ChangeNotifier {
         LanguageModeSetting.it => const Locale('it'),
       };
 
+  /// Whether local care-reminder notifications are on. Defaults to **off**
+  /// — there's no first-run prompt; it's a plain Settings
+  /// toggle the user opts into, gated on the OS notification permission
+  /// (see [setRemindersEnabled]).
+  bool _remindersEnabled = false;
+  bool get remindersEnabled => _remindersEnabled;
+
   /// Mirrors `PlantViewModel.kt`'s `combine(allWorkLogs, searchQuery,
   /// filterTaskType, filterPlantId)` — all three conditions AND together.
   List<PlantWorkLog> get filteredWorkLogs {
@@ -82,9 +92,14 @@ class AppViewModel extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     _themeMode = _parseThemeMode(prefs.getString(_keyThemeMode));
     _languageMode = _parseLanguageMode(prefs.getString(_keyLanguageMode));
+    _remindersEnabled = prefs.getBool(_keyRemindersEnabled) ?? false;
     await _reload();
     _isLoading = false;
     notifyListeners();
+    // Re-syncs the scheduled notifications with whatever changed while the
+    // app was closed (a recommended month rolling over, the device date
+    // changing) — a no-op when reminders are off.
+    unawaited(_rescheduleReminders());
   }
 
   ThemeModeSetting _parseThemeMode(String? raw) {
@@ -121,6 +136,23 @@ class AppViewModel extends ChangeNotifier {
   Future<void> _refreshAndNotify() async {
     await _reload();
     notifyListeners();
+    // Any plant/work-log mutation can change what's due (a task just got
+    // logged, a plant/species changed, a plant was deleted) — a no-op when
+    // reminders are off.
+    unawaited(_rescheduleReminders());
+  }
+
+  /// Recomputes the scheduled reminder notifications from the current
+  /// plants/work logs. Safe to call anytime — no-ops entirely when
+  /// [remindersEnabled] is false, and [ReminderService] itself swallows any
+  /// platform-channel failure, so this never throws.
+  Future<void> _rescheduleReminders() async {
+    if (!_remindersEnabled) return;
+    await ReminderService.instance.rescheduleAll(
+      plants: _plants,
+      workLogs: _workLogs,
+      preferredLocale: resolvedLocale,
+    );
   }
 
   void setSearchQuery(String value) {
@@ -152,6 +184,32 @@ class AppViewModel extends ChangeNotifier {
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_keyLanguageMode, mode.name);
+    // Scheduled notification text is localized at schedule time, not read
+    // live — re-schedule so it matches the newly-picked language.
+    unawaited(_rescheduleReminders());
+  }
+
+  /// Turns local care-reminder notifications on or off. Turning on requests
+  /// the OS notification permission first (see `DEVELOPMENT_RULES.md`-style
+  /// opt-in gating — no code path here may schedule anything before the
+  /// user has explicitly asked for it); if that's denied, the preference is
+  /// left unchanged and `false` is returned so the caller (Settings) can
+  /// tell the user. Turning off cancels every already-scheduled reminder.
+  Future<bool> setRemindersEnabled(bool enabled) async {
+    if (enabled) {
+      final granted = await ReminderService.instance.requestPermission();
+      if (!granted) return false;
+    }
+    _remindersEnabled = enabled;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_keyRemindersEnabled, enabled);
+    if (enabled) {
+      await _rescheduleReminders();
+    } else {
+      await ReminderService.instance.cancelAll();
+    }
+    return true;
   }
 
   // --- Plants ---

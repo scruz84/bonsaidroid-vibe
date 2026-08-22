@@ -397,6 +397,16 @@ class AppLocalizationsIt extends AppLocalizations {
       'Elimina in modo permanente tutte le piante e i registri dal tuo telefono';
 
   @override
+  String get settingsSectionReminders => 'Promemoria';
+
+  @override
+  String get settingsRemindersTitle => 'Promemoria di cura';
+
+  @override
+  String get settingsRemindersDesc =>
+      'Ricevi notifiche locali basate sul calendario di cura della specie e sul mese corrente. Non richiede account né connessione a internet.';
+
+  @override
   String get settingsSectionContact => 'Supporto e Contatto';
 
   @override
@@ -427,6 +437,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get toastClearSuccess => 'Tutti i dati sono stati eliminati';
+
+  @override
+  String get toastReminderPermissionDenied =>
+      'Impossibile attivare: permesso di notifica negato';
+
+  @override
+  String get reminderNotificationBody =>
+      'Secondo il calendario di cura della tua specie, oggi è un buon momento per questo.';
 
   @override
   String get toastNoEmailClient => 'Nessun client di posta trovato';

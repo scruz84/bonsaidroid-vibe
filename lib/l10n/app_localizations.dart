@@ -804,6 +804,24 @@ abstract class AppLocalizations {
   /// **'Elimina de forma permanente todas las plantas y registros de tu teléfono'**
   String get settingsDescClearAll;
 
+  /// No description provided for @settingsSectionReminders.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordatorios'**
+  String get settingsSectionReminders;
+
+  /// No description provided for @settingsRemindersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordatorios de cuidado'**
+  String get settingsRemindersTitle;
+
+  /// No description provided for @settingsRemindersDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibe notificaciones locales según el calendario de cuidado de la especie y el mes actual. No requiere cuenta ni conexión a internet.'**
+  String get settingsRemindersDesc;
+
   /// No description provided for @settingsSectionContact.
   ///
   /// In es, this message translates to:
@@ -857,6 +875,18 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Todos los datos han sido eliminados'**
   String get toastClearSuccess;
+
+  /// No description provided for @toastReminderPermissionDenied.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo activar: permiso de notificaciones denegado'**
+  String get toastReminderPermissionDenied;
+
+  /// No description provided for @reminderNotificationBody.
+  ///
+  /// In es, this message translates to:
+  /// **'Según el calendario de cuidado de tu especie, hoy es un buen momento para esto.'**
+  String get reminderNotificationBody;
 
   /// No description provided for @toastNoEmailClient.
   ///

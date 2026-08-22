@@ -398,6 +398,16 @@ class AppLocalizationsEs extends AppLocalizations {
       'Elimina de forma permanente todas las plantas y registros de tu teléfono';
 
   @override
+  String get settingsSectionReminders => 'Recordatorios';
+
+  @override
+  String get settingsRemindersTitle => 'Recordatorios de cuidado';
+
+  @override
+  String get settingsRemindersDesc =>
+      'Recibe notificaciones locales según el calendario de cuidado de la especie y el mes actual. No requiere cuenta ni conexión a internet.';
+
+  @override
   String get settingsSectionContact => 'Soporte y Contacto';
 
   @override
@@ -428,6 +438,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get toastClearSuccess => 'Todos los datos han sido eliminados';
+
+  @override
+  String get toastReminderPermissionDenied =>
+      'No se pudo activar: permiso de notificaciones denegado';
+
+  @override
+  String get reminderNotificationBody =>
+      'Según el calendario de cuidado de tu especie, hoy es un buen momento para esto.';
 
   @override
   String get toastNoEmailClient => 'No se encontró un cliente de correo';

@@ -1,4 +1,13 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Local (on-device) care-reminder notifications — see
+         lib/services/reminder_service.dart. POST_NOTIFICATIONS is the
+         Android 13+ runtime permission the plugin requests when the user
+         opts in via Settings; RECEIVE_BOOT_COMPLETED lets already-scheduled
+         reminders survive a device reboot. Reminders are scheduled
+         inexactly (AndroidScheduleMode.inexactAllowWhileIdle), so
+         SCHEDULE_EXACT_ALARM is deliberately not requested. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
         android:label="BonsaiDroid"
         android:name="${applicationName}"

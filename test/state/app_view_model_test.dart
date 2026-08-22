@@ -541,6 +541,30 @@ void main() {
       expect(vm.languageMode, LanguageModeSetting.system);
       expect(vm.resolvedLocale, isNull);
     });
+
+    test('reminders preference defaults to off and persists across restarts', () async {
+      final vm = AppViewModel();
+      await _waitForLoad(vm);
+      expect(vm.remindersEnabled, isFalse); // default: opt-in only
+
+      // ReminderService.instance never had initialize() called in this test
+      // process (no platform channel available), so requestPermission()
+      // falls back to "granted" (see its doc comment) and the toggle
+      // actually flips rather than being silently refused.
+      final applied = await vm.setRemindersEnabled(true);
+      expect(applied, isTrue);
+      expect(vm.remindersEnabled, isTrue);
+
+      final restarted = AppViewModel();
+      await _waitForLoad(restarted);
+      expect(restarted.remindersEnabled, isTrue);
+
+      await restarted.setRemindersEnabled(false);
+      expect(restarted.remindersEnabled, isFalse);
+      final restartedAgain = AppViewModel();
+      await _waitForLoad(restartedAgain);
+      expect(restartedAgain.remindersEnabled, isFalse);
+    });
   });
 
   group('regression: sequential inserts get distinct autoincremented ids', () {

@@ -400,6 +400,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Supprimez définitivement toutes les plantes et enregistrements de votre téléphone';
 
   @override
+  String get settingsSectionReminders => 'Rappels';
+
+  @override
+  String get settingsRemindersTitle => 'Rappels d\'entretien';
+
+  @override
+  String get settingsRemindersDesc =>
+      'Recevez des notifications locales basées sur le calendrier d\'entretien de l\'espèce et le mois en cours. Aucun compte ni connexion internet requis.';
+
+  @override
   String get settingsSectionContact => 'Support et contact';
 
   @override
@@ -430,6 +440,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get toastClearSuccess => 'Toutes les données ont été supprimées';
+
+  @override
+  String get toastReminderPermissionDenied =>
+      'Impossible d\'activer : permission de notification refusée';
+
+  @override
+  String get reminderNotificationBody =>
+      'D\'après le calendrier d\'entretien de votre espèce, c\'est le bon moment pour cela.';
 
   @override
   String get toastNoEmailClient => 'Aucun client de messagerie trouvé';

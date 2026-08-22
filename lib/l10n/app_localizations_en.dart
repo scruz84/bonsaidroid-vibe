@@ -394,6 +394,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Permanently delete all plants and logs from your phone';
 
   @override
+  String get settingsSectionReminders => 'Reminders';
+
+  @override
+  String get settingsRemindersTitle => 'Care reminders';
+
+  @override
+  String get settingsRemindersDesc =>
+      'Get local notifications based on your species\' care calendar and the current month. No account or internet connection required.';
+
+  @override
   String get settingsSectionContact => 'Support & Contact';
 
   @override
@@ -424,6 +434,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get toastClearSuccess => 'All data has been deleted';
+
+  @override
+  String get toastReminderPermissionDenied =>
+      'Couldn\'t turn on: notification permission denied';
+
+  @override
+  String get reminderNotificationBody =>
+      'Based on your species\' care calendar, today\'s a good time for this.';
 
   @override
   String get toastNoEmailClient => 'No email client found';
