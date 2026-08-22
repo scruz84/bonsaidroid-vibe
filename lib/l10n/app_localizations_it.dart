@@ -150,6 +150,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dialogAddPlantPriceLabel => 'Prezzo (€)';
 
   @override
+  String get dialogAddPlantRemindersTitle => 'Promemoria di cura';
+
+  @override
+  String get dialogAddPlantRemindersDesc =>
+      'Ricevi notifiche di cura per questa pianta (richiede l\'attivazione dei promemoria nelle Impostazioni)';
+
+  @override
   String get dialogAddPlantNotesLabel => 'Note iniziali (es. Cure speciali)';
 
   @override

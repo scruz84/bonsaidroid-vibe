@@ -49,6 +49,8 @@
   "dialogAddPlantAcquiredDateLabel": "Data di acquisizione (GG/MM/AAAA)",
   "dialogAddPlantPurchaseLocationLabel": "Luogo di acquisto (es. Vivaio Il Bonsai)",
   "dialogAddPlantPriceLabel": "Prezzo (€)",
+  "dialogAddPlantRemindersTitle": "Promemoria di cura",
+  "dialogAddPlantRemindersDesc": "Ricevi notifiche di cura per questa pianta (richiede l'attivazione dei promemoria nelle Impostazioni)",
   "dialogAddPlantNotesLabel": "Note iniziali (es. Cure speciali)",
 
   "speciesPickerSearch": "Cerca specie (es. Acero, Olmo, Pino...)",

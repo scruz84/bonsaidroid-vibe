@@ -148,6 +148,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dialogAddPlantPriceLabel => 'Price (€)';
 
   @override
+  String get dialogAddPlantRemindersTitle => 'Care reminders';
+
+  @override
+  String get dialogAddPlantRemindersDesc =>
+      'Get care notifications for this plant (requires reminders enabled in Settings)';
+
+  @override
   String get dialogAddPlantNotesLabel => 'Initial notes (e.g., Special care)';
 
   @override

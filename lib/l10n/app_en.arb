@@ -49,6 +49,8 @@
   "dialogAddPlantAcquiredDateLabel": "Acquisition Date (DD/MM/YYYY)",
   "dialogAddPlantPurchaseLocationLabel": "Place of purchase (e.g., Green Valley Nursery)",
   "dialogAddPlantPriceLabel": "Price (€)",
+  "dialogAddPlantRemindersTitle": "Care reminders",
+  "dialogAddPlantRemindersDesc": "Get care notifications for this plant (requires reminders enabled in Settings)",
   "dialogAddPlantNotesLabel": "Initial notes (e.g., Special care)",
 
   "speciesPickerSearch": "Search species (e.g., Maple, Elm, Pine...)",

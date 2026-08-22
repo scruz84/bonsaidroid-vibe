@@ -31,6 +31,7 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
   late final TextEditingController _purchaseLocationController;
   late final TextEditingController _notesController;
   late int _acquiredDate;
+  late bool _remindersEnabled;
 
   /// Stable key of the catalog species currently reflected by
   /// [_typeController]'s text, or null when the field holds free text (a
@@ -54,6 +55,7 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
     _purchaseLocationController = TextEditingController(text: p?.purchaseLocation ?? '');
     _notesController = TextEditingController(text: p?.notes ?? '');
     _acquiredDate = p?.acquiredDate ?? DateTime.now().millisecondsSinceEpoch;
+    _remindersEnabled = p?.remindersEnabled ?? true;
     _typeController.addListener(_onTypeTextChanged);
   }
 
@@ -145,6 +147,7 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
         style: _styleController.text.trim(),
         price: price,
         purchaseLocation: _purchaseLocationController.text.trim(),
+        remindersEnabled: _remindersEnabled,
       ));
     } else {
       await vm.addPlant(
@@ -157,6 +160,7 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
         style: _styleController.text.trim(),
         price: price,
         purchaseLocation: _purchaseLocationController.text.trim(),
+        remindersEnabled: _remindersEnabled,
       );
     }
     if (mounted) Navigator.of(context).pop();
@@ -226,6 +230,15 @@ class _PlantFormDialogState extends State<PlantFormDialog> {
               decoration: InputDecoration(
                 labelText: l10n.dialogAddPlantPriceLabel,
               ),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.notifications_active, color: kPolishPrimary),
+              title: Text(l10n.dialogAddPlantRemindersTitle),
+              subtitle: Text(l10n.dialogAddPlantRemindersDesc,
+                  style: const TextStyle(fontSize: 12, color: kSoftGray)),
+              value: _remindersEnabled,
+              onChanged: (value) => setState(() => _remindersEnabled = value),
             ),
             TextField(
               controller: _notesController,

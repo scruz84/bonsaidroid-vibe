@@ -165,5 +165,40 @@ void main() {
       );
       expect(occurrences, isEmpty);
     });
+
+    test('skips a plant that has opted out via remindersEnabled', () {
+      final plant = Plant(
+        id: 1,
+        name: 'Opted-out Bonsai',
+        type: _catalogSpecies,
+        acquiredDate: 0,
+        remindersEnabled: false,
+      );
+      final occurrences = ReminderCalculator.upcomingOccurrences(
+        plants: [plant],
+        workLogs: const [],
+        from: DateTime(2026, 1, 1),
+      );
+      expect(occurrences, isEmpty);
+    });
+
+    test('remindersEnabled=false does not affect dueTaskTypes itself', () {
+      // The per-plant opt-out is a scheduling-layer concern
+      // (upcomingOccurrences), not a care-calendar one — dueTaskTypes still
+      // reports what's recommended regardless of the flag.
+      final plant = Plant(
+        id: 1,
+        name: 'Opted-out Bonsai',
+        type: _catalogSpecies,
+        acquiredDate: 0,
+        remindersEnabled: false,
+      );
+      final due = ReminderCalculator.dueTaskTypes(
+        plant: plant,
+        plantWorkLogs: const [],
+        onDate: DateTime(2026, 1, 15),
+      );
+      expect(due, isNotEmpty);
+    });
   });
 }

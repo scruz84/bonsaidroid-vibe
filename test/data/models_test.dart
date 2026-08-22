@@ -18,6 +18,7 @@ void main() {
         style: 'Chokkan',
         price: 49.99,
         purchaseLocation: 'Vivero El Bonsái',
+        remindersEnabled: false,
       );
 
       final restored = Plant.fromJson(plant.toJson());
@@ -34,6 +35,7 @@ void main() {
       expect(restored.style, plant.style);
       expect(restored.price, plant.price);
       expect(restored.purchaseLocation, plant.purchaseLocation);
+      expect(restored.remindersEnabled, plant.remindersEnabled);
     });
 
     test('toJson omits profileImageUri and price when null, fromJson leaves them null', () {
@@ -60,6 +62,7 @@ void main() {
       expect(restored.style, '');
       expect(restored.price, isNull);
       expect(restored.purchaseLocation, '');
+      expect(restored.remindersEnabled, isTrue);
     });
 
     test('copyWith falls back to the old value for every field when omitted', () {
@@ -76,6 +79,7 @@ void main() {
         style: 'Moyogi',
         price: 12.5,
         purchaseLocation: 'Old Nursery',
+        remindersEnabled: false,
       );
 
       final copy = original.copyWith(name: 'Renamed');
@@ -91,6 +95,7 @@ void main() {
       expect(copy.style, original.style);
       expect(copy.price, original.price);
       expect(copy.purchaseLocation, original.purchaseLocation);
+      expect(copy.remindersEnabled, original.remindersEnabled);
     });
 
     test('copyWith cannot clear profileImageUri with an explicit null (uses ??)', () {

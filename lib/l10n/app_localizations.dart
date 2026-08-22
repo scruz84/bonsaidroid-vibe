@@ -366,6 +366,18 @@ abstract class AppLocalizations {
   /// **'Precio (€)'**
   String get dialogAddPlantPriceLabel;
 
+  /// No description provided for @dialogAddPlantRemindersTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordatorios de cuidado'**
+  String get dialogAddPlantRemindersTitle;
+
+  /// No description provided for @dialogAddPlantRemindersDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'Recibe notificaciones de cuidado para esta planta (requiere activar los recordatorios en Ajustes)'**
+  String get dialogAddPlantRemindersDesc;
+
   /// No description provided for @dialogAddPlantNotesLabel.
   ///
   /// In es, this message translates to:

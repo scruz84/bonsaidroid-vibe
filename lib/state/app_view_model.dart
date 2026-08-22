@@ -224,6 +224,7 @@ class AppViewModel extends ChangeNotifier {
     String style = '',
     double? price,
     String purchaseLocation = '',
+    bool remindersEnabled = true,
   }) async {
     await _repository.insertPlant(Plant(
       name: name.trim(),
@@ -235,6 +236,7 @@ class AppViewModel extends ChangeNotifier {
       style: style.trim(),
       price: price,
       purchaseLocation: purchaseLocation.trim(),
+      remindersEnabled: remindersEnabled,
     ));
     await _refreshAndNotify();
   }
@@ -260,6 +262,15 @@ class AppViewModel extends ChangeNotifier {
       acquiredDate: current.acquiredDate,
       profileImageUri: imageUri,
       notes: current.notes,
+      // Preserves every other field explicitly (rather than relying on
+      // Plant()'s own defaults) — this constructor previously dropped
+      // style/price/purchaseLocation back to their defaults on every
+      // profile-photo change; fixed here alongside adding remindersEnabled
+      // so the same bug doesn't reappear for the new field too.
+      style: current.style,
+      price: current.price,
+      purchaseLocation: current.purchaseLocation,
+      remindersEnabled: current.remindersEnabled,
     ));
     await _refreshAndNotify();
   }
@@ -501,6 +512,13 @@ class AppViewModel extends ChangeNotifier {
         acquiredDate: plant.acquiredDate,
         profileImageUri: await resolvePhoto(plant.profileImageUri),
         notes: plant.notes,
+        // Previously dropped on import (defaulted back to '' / null / true)
+        // — fixed alongside adding remindersEnabled below, same bug as
+        // updatePlantProfilePhoto's constructor above.
+        style: plant.style,
+        price: plant.price,
+        purchaseLocation: plant.purchaseLocation,
+        remindersEnabled: plant.remindersEnabled,
       ));
       plantIdMap[plant.id] = newId;
     }

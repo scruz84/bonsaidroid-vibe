@@ -12,6 +12,13 @@ class Plant {
   final String style;
   final double? price;
   final String purchaseLocation;
+  /// Per-plant opt-out for local care reminders (see
+  /// `ReminderCalculator`/`ReminderService`) — reminders still need the
+  /// app-wide Settings toggle on too; this only lets a plant be excluded
+  /// from an otherwise-enabled schedule. Defaults to `true` so existing
+  /// plants (saved before this field existed) keep getting reminders once
+  /// the user turns the feature on, rather than silently opting out.
+  final bool remindersEnabled;
 
   Plant({
     this.id = 0,
@@ -26,6 +33,7 @@ class Plant {
     this.style = '',
     this.price,
     this.purchaseLocation = '',
+    this.remindersEnabled = true,
   })  : addedDate = addedDate ?? DateTime.now().millisecondsSinceEpoch,
         acquiredDate = acquiredDate ?? DateTime.now().millisecondsSinceEpoch;
 
@@ -42,6 +50,7 @@ class Plant {
     String? style,
     double? price,
     String? purchaseLocation,
+    bool? remindersEnabled,
   }) {
     return Plant(
       id: id ?? this.id,
@@ -56,6 +65,7 @@ class Plant {
       style: style ?? this.style,
       price: price ?? this.price,
       purchaseLocation: purchaseLocation ?? this.purchaseLocation,
+      remindersEnabled: remindersEnabled ?? this.remindersEnabled,
     );
   }
 
@@ -80,6 +90,7 @@ class Plant {
       'style': style,
       'price': price,
       'purchaseLocation': purchaseLocation,
+      'remindersEnabled': remindersEnabled ? 1 : 0,
     };
   }
 
@@ -97,6 +108,7 @@ class Plant {
       style: map['style'] as String? ?? '',
       price: (map['price'] as num?)?.toDouble(),
       purchaseLocation: map['purchaseLocation'] as String? ?? '',
+      remindersEnabled: (map['remindersEnabled'] as int? ?? 1) != 0,
     );
   }
 
@@ -114,6 +126,7 @@ class Plant {
       'style': style,
       if (price != null) 'price': price,
       'purchaseLocation': purchaseLocation,
+      'remindersEnabled': remindersEnabled,
     };
   }
 
@@ -131,6 +144,7 @@ class Plant {
       style: json['style'] as String? ?? '',
       price: (json['price'] as num?)?.toDouble(),
       purchaseLocation: json['purchaseLocation'] as String? ?? '',
+      remindersEnabled: json['remindersEnabled'] as bool? ?? true,
     );
   }
 }

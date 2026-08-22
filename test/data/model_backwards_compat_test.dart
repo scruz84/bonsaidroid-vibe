@@ -34,6 +34,7 @@ void main() {
       expect(plant.style, '');
       expect(plant.price, isNull);
       expect(plant.purchaseLocation, '');
+      expect(plant.remindersEnabled, isTrue);
     });
 
     test('fromJson defaults style/price/purchaseLocation when the backup predates those fields', () {
@@ -54,6 +55,7 @@ void main() {
       expect(plant.style, '');
       expect(plant.price, isNull);
       expect(plant.purchaseLocation, '');
+      expect(plant.remindersEnabled, isTrue);
     });
 
     test('fromMap/fromJson ignore unknown keys from a newer app version instead of throwing', () {
@@ -116,7 +118,7 @@ void main() {
         {
           'id', 'name', 'type', 'location', 'emoji', 'addedDate',
           'acquiredDate', 'profileImageUri', 'notes', 'style', 'price',
-          'purchaseLocation',
+          'purchaseLocation', 'remindersEnabled',
         },
       );
     });
@@ -128,7 +130,7 @@ void main() {
         {
           'id', 'name', 'type', 'location', 'emoji', 'addedDate',
           'acquiredDate', 'profileImageUri', 'notes', 'style', 'price',
-          'purchaseLocation',
+          'purchaseLocation', 'remindersEnabled',
         },
       );
     });
@@ -188,6 +190,61 @@ void main() {
       expect(plant.style, '');
       expect(plant.purchaseLocation, '');
       expect(plant.price, isNull);
+      expect(plant.remindersEnabled, isTrue);
+    });
+
+    test('a real v5 -> v6 upgrade backfills remindersEnabled on an existing plant', () async {
+      // Unlike the "additive ALTER TABLE" test below (a self-contained demo
+      // of the documented pattern), this exercises AppDatabase's actual
+      // onUpgrade path end to end: open at the pre-remindersEnabled schema,
+      // insert a plant the way a real installed app would have, then open
+      // through AppDatabase.instance (now version 6) and confirm the
+      // existing row survives with the new column backfilled to enabled.
+      final databasesPath = await databaseFactory.getDatabasesPath();
+      final path = join(databasesPath, 'plant_database.db');
+
+      var db = await databaseFactory.openDatabase(
+        path,
+        options: OpenDatabaseOptions(
+          version: 5,
+          onCreate: (db, version) async {
+            await db.execute('''
+              CREATE TABLE plants (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL,
+                type TEXT NOT NULL,
+                location TEXT NOT NULL,
+                emoji TEXT NOT NULL,
+                addedDate INTEGER NOT NULL,
+                acquiredDate INTEGER NOT NULL,
+                profileImageUri TEXT,
+                notes TEXT NOT NULL,
+                style TEXT NOT NULL DEFAULT '',
+                price REAL,
+                purchaseLocation TEXT NOT NULL DEFAULT ''
+              )
+            ''');
+          },
+        ),
+      );
+      final id = await db.insert('plants', {
+        'name': 'Ficus',
+        'type': 'higuera',
+        'location': 'Terraza',
+        'emoji': '🌳',
+        'addedDate': 1000,
+        'acquiredDate': 1000,
+        'notes': 'pre-existing plant',
+      });
+      await db.close();
+
+      final upgraded = await AppDatabase.instance;
+      final rows = await upgraded.query('plants', where: 'id = ?', whereArgs: [id]);
+      expect(rows, hasLength(1));
+      final plant = Plant.fromMap(rows.single);
+      expect(plant.name, 'Ficus');
+      expect(plant.notes, 'pre-existing plant');
+      expect(plant.remindersEnabled, isTrue);
     });
   });
 

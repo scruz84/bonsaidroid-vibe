@@ -86,6 +86,11 @@ class ReminderCalculator {
   /// At most one occurrence per plant/task-type pair is produced per call —
   /// the *earliest* due day within the window — so a still-due task doesn't
   /// generate a repeat reminder every day of its recommended window.
+  ///
+  /// A plant with [Plant.remindersEnabled] set to `false` is skipped
+  /// entirely — this is the notification-scheduling layer's concern, not
+  /// [dueTaskTypes]'s: what a species calendar recommends doesn't change
+  /// just because the user opted this one plant out of being nagged about it.
   static List<ReminderOccurrence> upcomingOccurrences({
     required List<Plant> plants,
     required List<PlantWorkLog> workLogs,
@@ -94,6 +99,7 @@ class ReminderCalculator {
   }) {
     final occurrences = <ReminderOccurrence>[];
     for (final plant in plants) {
+      if (!plant.remindersEnabled) continue;
       if (SpeciesRegistry.find(plant.type) == null) continue;
       final plantWorkLogs = workLogs.where((l) => l.plantId == plant.id).toList();
       final scheduledTaskTypes = <WorkTaskType>{};

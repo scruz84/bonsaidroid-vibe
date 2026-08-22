@@ -49,6 +49,8 @@
   "dialogAddPlantAcquiredDateLabel": "Date d'obtention (JJ/MM/AAAA)",
   "dialogAddPlantPurchaseLocationLabel": "Lieu d'achat (ex. Pépinière Le Bonsaï)",
   "dialogAddPlantPriceLabel": "Prix (€)",
+  "dialogAddPlantRemindersTitle": "Rappels d'entretien",
+  "dialogAddPlantRemindersDesc": "Recevez des notifications d'entretien pour cette plante (nécessite l'activation des rappels dans les Paramètres)",
   "dialogAddPlantNotesLabel": "Notes initiales (ex. Soins particuliers)",
 
   "speciesPickerSearch": "Rechercher une espèce (ex. Érable, Orme, Pin...)",

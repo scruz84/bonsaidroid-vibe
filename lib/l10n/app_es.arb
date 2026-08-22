@@ -51,6 +51,8 @@
   "dialogAddPlantAcquiredDateLabel": "Fecha de obtención (DD/MM/AAAA)",
   "dialogAddPlantPurchaseLocationLabel": "Lugar de compra (ej. Vivero El Bonsái)",
   "dialogAddPlantPriceLabel": "Precio (€)",
+  "dialogAddPlantRemindersTitle": "Recordatorios de cuidado",
+  "dialogAddPlantRemindersDesc": "Recibe notificaciones de cuidado para esta planta (requiere activar los recordatorios en Ajustes)",
   "dialogAddPlantNotesLabel": "Notas iniciales (ej. Cuidados especiales)",
 
   "speciesPickerSearch": "Buscar especie (ej. Arce, Olmo, Pino...)",

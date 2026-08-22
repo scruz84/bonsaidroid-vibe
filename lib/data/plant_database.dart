@@ -21,7 +21,7 @@ class AppDatabase {
     final path = join(dir, 'plant_database.db');
     return openDatabase(
       path,
-      version: 5,
+      version: 6,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, version) async {
         await db.execute('''
@@ -37,7 +37,8 @@ class AppDatabase {
             notes TEXT NOT NULL,
             style TEXT NOT NULL DEFAULT '',
             price REAL,
-            purchaseLocation TEXT NOT NULL DEFAULT ''
+            purchaseLocation TEXT NOT NULL DEFAULT '',
+            remindersEnabled INTEGER NOT NULL DEFAULT 1
           )
         ''');
         await db.execute('''
@@ -67,19 +68,19 @@ class AppDatabase {
         // table on each version bump, wiping all user data; that path is
         // gone.
         //
-        // Nothing to migrate for existing version-5 installs: onCreate's
-        // schema above already matches version 5 exactly (any install that
-        // went through the old destructive migration already landed on this
-        // full schema, just with its rows lost at the time — a past
-        // incident, not an ongoing one).
-        //
-        // Add future steps as additive, data-preserving statements gated on
-        // oldVersion, e.g.:
-        //
-        // if (oldVersion < 6) {
-        //   await db.execute(
-        //       "ALTER TABLE plants ADD COLUMN newField TEXT NOT NULL DEFAULT ''");
-        // }
+        // Nothing to migrate for existing version-5 installs beyond the
+        // step below: onCreate's schema above already matched version 5
+        // exactly otherwise (any install that went through the old
+        // destructive migration already landed on that full schema, just
+        // with its rows lost at the time — a past incident, not an ongoing
+        // one).
+        if (oldVersion < 6) {
+          // Per-plant reminder opt-out (see lib/data/reminder_calculator.dart)
+          // — defaults every existing plant to enabled, matching Plant's own
+          // `remindersEnabled = true` default.
+          await db.execute(
+              'ALTER TABLE plants ADD COLUMN remindersEnabled INTEGER NOT NULL DEFAULT 1');
+        }
       },
     );
   }
