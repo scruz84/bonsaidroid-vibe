@@ -91,6 +91,10 @@ Flutter parity audit and what's worth doing next, roughly ordered by priority.
   build number anyway since every APK built so far shared the same `versionCode`, which
   made installs ambiguous to debug and is worth avoiding going forward — bump the `+N`
   build number on every APK handed out for manual testing from now on.
+- **Analytics confirmed working end-to-end (2026-08-22)**: verified in the Firebase
+  console that events are actually arriving for the "bonsaidroid" project — the full
+  consent → `TelemetryService` → `firebase_analytics` SDK → Firebase project pipeline
+  is live, not just wired in code.
 
 ## Competitive analysis (2026-08-22)
 
@@ -147,16 +151,6 @@ awareness for the soil-mix calculator from a self-selected local proxy instead o
 call. See the detailed plan in "Next up" below.
 
 ## Next up (do this first)
-
-### 0. Enable Analytics in the Firebase console
-`firebase_analytics` is wired in code (`lib/services/telemetry_service.dart`, gated on
-the same `TelemetryService` consent flags as Crashlytics/Performance — see
-`DEVELOPMENT_RULES.md` rule 2), and the "bonsaidroid" Firebase project is linked
-(`lib/firebase_options.dart`, `google-services.json`/`GoogleService-Info.plist`). But
-`flutterfire configure` only registers the Android/iOS apps — it does not itself turn on
-the Analytics product for a project. Confirm in the Firebase console (Project settings →
-Integrations, or the Analytics tab) that Analytics is actually enabled for "bonsaidroid";
-otherwise consented events will be sent by the SDK but never show up anywhere.
 
 ### 1. Reported lag navigating the work/log task-type picker
 User-reported on a real device (2026-08-18): a bit of lag when navigating through the
