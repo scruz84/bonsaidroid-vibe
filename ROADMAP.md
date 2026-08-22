@@ -82,6 +82,15 @@ Flutter parity audit and what's worth doing next, roughly ordered by priority.
   `plant.profileImageUri` against the plant's evolution photos (sorted the same way the
   Fotos tab sorts them) and opens on that index, so swiping steps through the rest.
   No-ops if the plant has no profile photo set.
+- **`pubspec.yaml` version bumped to `1.0.0+2`** (2026-08-22, was `1.0.0+1` since the
+  native→Flutter migration — never bumped before this). Triggered by an "app appears to
+  be invalid" install error on a test device; the actual cause was Android's
+  same-package-different-signing-key conflict (a prior debug/release APK build was
+  already installed under `org.bergidum.bonsaidroid`, signed with the same debug
+  keystore — the fix was uninstalling the old copy, not the version number). Bumped the
+  build number anyway since every APK built so far shared the same `versionCode`, which
+  made installs ambiguous to debug and is worth avoiding going forward — bump the `+N`
+  build number on every APK handed out for manual testing from now on.
 
 ## Competitive analysis (2026-08-22)
 
