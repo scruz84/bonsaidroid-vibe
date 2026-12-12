@@ -397,26 +397,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Elimina in modo permanente tutte le piante e i registri dal tuo telefono';
 
   @override
-  String get settingsSectionPrivacy => 'Privacy e Telemetria';
-
-  @override
-  String get settingsTelemetryTitle => 'Invia dati sulle prestazioni e crash';
-
-  @override
-  String get settingsTelemetryDesc =>
-      'Aiuta a migliorare BonsaiDroid inviando dati di telemetria sulle prestazioni, sull\'utilizzo e segnalazioni di errore in modo completamente anonimo';
-
-  @override
-  String get telemetryPromptTitle => 'Aiutaci a migliorare BonsaiDroid';
-
-  @override
-  String get telemetryPromptDesc =>
-      'Prima di continuare, scegli se condividere dati anonimi di prestazioni, utilizzo e arresti anomali. Puoi modificare questa scelta in qualsiasi momento dalle Impostazioni.';
-
-  @override
-  String get btnContinue => 'Continua';
-
-  @override
   String get settingsSectionContact => 'Supporto e Contatto';
 
   @override

@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:bonsaidroid_vibe/main.dart';
-import 'package:bonsaidroid_vibe/screens/dialogs/telemetry_consent_dialog.dart';
 import 'package:bonsaidroid_vibe/state/app_view_model.dart';
 import 'package:bonsaidroid_vibe/theme/app_theme.dart';
 
@@ -32,18 +31,6 @@ Future<void> _waitForLoad(WidgetTester tester) async {
   }
 }
 
-/// Dismisses the first-run telemetry consent prompt if it's showing (a
-/// fresh AppViewModel always has `hasSeenTelemetryPrompt == false`, and the
-/// dialog's modal barrier blocks interaction with everything behind it) —
-/// no-op if it isn't there.
-Future<void> _dismissTelemetryPrompt(WidgetTester tester) async {
-  await tester.pumpAndSettle();
-  final dialog = find.byType(TelemetryConsentDialog);
-  if (dialog.evaluate().isEmpty) return;
-  await tester.tap(find.descendant(of: dialog, matching: find.byType(TextButton)));
-  await tester.pumpAndSettle();
-}
-
 void main() {
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
@@ -66,7 +53,6 @@ void main() {
       await tester.pumpWidget(BonsaiDroidApp(viewModel: viewModel));
       await tester.pump();
       await _waitForLoad(tester);
-      await _dismissTelemetryPrompt(tester);
 
       // Starts in Spanish.
       expect(find.text('Inicio'), findsOneWidget);

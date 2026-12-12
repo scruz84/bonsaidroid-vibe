@@ -6,13 +6,11 @@ import '../../l10n/app_localizations.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
 import 'widgets/settings_item_card.dart';
-import 'widgets/settings_toggle_card.dart';
 
 const _supportEmail = 'sergio.applications@gmail.com';
 
 /// "Ajustes" tab: language switcher (system + es/en/fr/it), theme mode, JSON
-/// backup export/import, clear-all-data, telemetry preference toggle, and a
-/// contact-email action.
+/// backup export/import, clear-all-data, and a contact-email action.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -53,16 +51,6 @@ class SettingsScreen extends StatelessWidget {
           icon: Icons.delete_forever,
           color: Theme.of(context).colorScheme.error,
           onTap: () => _confirmClearAll(context),
-        ),
-        const SizedBox(height: 20),
-        _SectionLabel(l10n.settingsSectionPrivacy.toUpperCase()),
-        SettingsToggleCard(
-          title: l10n.settingsTelemetryTitle,
-          description: l10n.settingsTelemetryDesc,
-          icon: Icons.shield,
-          color: kPolishPrimary,
-          checked: vm.isTelemetryEnabled,
-          onChanged: vm.setTelemetryEnabled,
         ),
         const SizedBox(height: 20),
         _SectionLabel(l10n.settingsSectionContact.toUpperCase()),

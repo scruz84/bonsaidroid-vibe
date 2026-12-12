@@ -541,46 +541,6 @@ void main() {
       expect(vm.languageMode, LanguageModeSetting.system);
       expect(vm.resolvedLocale, isNull);
     });
-
-    test('telemetry preference', () async {
-      final vm = AppViewModel();
-      await _waitForLoad(vm);
-      expect(vm.isTelemetryEnabled, isTrue); // default
-
-      await vm.setTelemetryEnabled(false);
-      final restarted = AppViewModel();
-      await _waitForLoad(restarted);
-      expect(restarted.isTelemetryEnabled, isFalse);
-    });
-
-    test('hasSeenTelemetryPrompt defaults to false until completeTelemetryPrompt is called', () async {
-      final vm = AppViewModel();
-      await _waitForLoad(vm);
-      expect(vm.hasSeenTelemetryPrompt, isFalse); // default: nothing sent yet
-
-      await vm.completeTelemetryPrompt(true);
-      expect(vm.hasSeenTelemetryPrompt, isTrue);
-      expect(vm.isTelemetryEnabled, isTrue);
-
-      final restarted = AppViewModel();
-      await _waitForLoad(restarted);
-      expect(restarted.hasSeenTelemetryPrompt, isTrue);
-      expect(restarted.isTelemetryEnabled, isTrue);
-    });
-
-    test('completeTelemetryPrompt persists a declined choice too', () async {
-      final vm = AppViewModel();
-      await _waitForLoad(vm);
-
-      await vm.completeTelemetryPrompt(false);
-      expect(vm.hasSeenTelemetryPrompt, isTrue);
-      expect(vm.isTelemetryEnabled, isFalse);
-
-      final restarted = AppViewModel();
-      await _waitForLoad(restarted);
-      expect(restarted.hasSeenTelemetryPrompt, isTrue);
-      expect(restarted.isTelemetryEnabled, isFalse);
-    });
   });
 
   group('regression: sequential inserts get distinct autoincremented ids', () {

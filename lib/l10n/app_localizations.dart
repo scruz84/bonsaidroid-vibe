@@ -804,42 +804,6 @@ abstract class AppLocalizations {
   /// **'Elimina de forma permanente todas las plantas y registros de tu teléfono'**
   String get settingsDescClearAll;
 
-  /// No description provided for @settingsSectionPrivacy.
-  ///
-  /// In es, this message translates to:
-  /// **'Privacidad y Telemetría'**
-  String get settingsSectionPrivacy;
-
-  /// No description provided for @settingsTelemetryTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Enviar datos de rendimiento y fallos'**
-  String get settingsTelemetryTitle;
-
-  /// No description provided for @settingsTelemetryDesc.
-  ///
-  /// In es, this message translates to:
-  /// **'Ayuda a mejorar BonsaiDroid enviando telemetría de rendimiento, uso y reportes de errores de forma 100% anónima'**
-  String get settingsTelemetryDesc;
-
-  /// No description provided for @telemetryPromptTitle.
-  ///
-  /// In es, this message translates to:
-  /// **'Ayúdanos a mejorar BonsaiDroid'**
-  String get telemetryPromptTitle;
-
-  /// No description provided for @telemetryPromptDesc.
-  ///
-  /// In es, this message translates to:
-  /// **'Antes de continuar, decide si quieres compartir datos anónimos de rendimiento, uso y fallos. Puedes cambiarlo cuando quieras desde Ajustes.'**
-  String get telemetryPromptDesc;
-
-  /// No description provided for @btnContinue.
-  ///
-  /// In es, this message translates to:
-  /// **'Continuar'**
-  String get btnContinue;
-
   /// No description provided for @settingsSectionContact.
   ///
   /// In es, this message translates to:

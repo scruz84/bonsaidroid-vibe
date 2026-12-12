@@ -46,3 +46,8 @@ app.*.map.json
 
 # Secrets
 .env
+
+# Firebase / service config (contain API keys, never commit)
+**/google-services.json
+**/GoogleService-Info.plist
+lib/firebase_options.dart

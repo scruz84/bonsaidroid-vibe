@@ -394,26 +394,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Permanently delete all plants and logs from your phone';
 
   @override
-  String get settingsSectionPrivacy => 'Privacy and Telemetry';
-
-  @override
-  String get settingsTelemetryTitle => 'Send performance data and crashes';
-
-  @override
-  String get settingsTelemetryDesc =>
-      'Help improve BonsaiDroid by sending performance and usage telemetry and error reports 100% anonymously';
-
-  @override
-  String get telemetryPromptTitle => 'Help us improve BonsaiDroid';
-
-  @override
-  String get telemetryPromptDesc =>
-      'Before you continue, choose whether to share anonymous performance, usage, and crash data. You can change this anytime in Settings.';
-
-  @override
-  String get btnContinue => 'Continue';
-
-  @override
   String get settingsSectionContact => 'Support & Contact';
 
   @override

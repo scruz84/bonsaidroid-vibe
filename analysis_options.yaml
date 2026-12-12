@@ -11,7 +11,7 @@ include: package:flutter_lints/flutter.yaml
 
 analyzer:
   # iOS/macOS Swift Package Manager dependency resolution (triggered by
-  # `pub get`/`flutter analyze` for plugins like firebase_*) checks out each
+  # `pub get`/`flutter analyze` for plugins) checks out each
   # plugin's own example/test sources under build/{ios,macos}/SourcePackages
   # — exclude them, they're not our code and aren't analyzable standalone.
   exclude:

@@ -95,6 +95,12 @@ Flutter parity audit and what's worth doing next, roughly ordered by priority.
   console that events are actually arriving for the "bonsaidroid" project — the full
   consent → `TelemetryService` → `firebase_analytics` SDK → Firebase project pipeline
   is live, not just wired in code.
+- **Firebase removed (2026-12-12)**: before making the repository public, Firebase
+  (Crashlytics/Performance/Analytics), `TelemetryService`, the first-run consent dialog
+  and the Settings telemetry toggle were removed, along with `firebase_options.dart`,
+  `google-services.json`, `GoogleService-Info.plist` and `firebase.json`. The API keys
+  were also scrubbed from the whole git history. The app now sends no data at all; the
+  two entries above are kept as history only. See `DEVELOPMENT_RULES.md` rule 2.
 
 ## Competitive analysis (2026-08-22)
 

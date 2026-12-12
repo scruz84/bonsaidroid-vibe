@@ -75,50 +75,21 @@ who installed the app before the change.
 
 ---
 
-## 2. Telemetry/crash-reporting consent
+## 2. No telemetry, no committed service credentials
 
-**Effective 2026-08-20.** Crashlytics, Performance Monitoring, and Analytics
-(`lib/services/telemetry_service.dart`) may **only** collect or send data
-when the user has explicitly allowed it. There is no code path, present or
-future, that may enable collection any other way — no default-on
-initialization, no "send once then ask," no silently re-enabling on update.
-
-### How consent is tracked
-
-- `AppViewModel.hasSeenTelemetryPrompt` — false until the user has resolved
-  the first-run consent dialog (`TelemetryConsentDialog`). While false,
-  telemetry collection must stay off regardless of
-  `isTelemetryEnabled`'s value.
-- `AppViewModel.isTelemetryEnabled` — the user's actual on/off choice,
-  defaulting to `true` (suggested, not assumed) but never acted on until
-  `hasSeenTelemetryPrompt` is true.
-- Actual sending only happens when **both** are true. `main()` computes this
-  once at startup (before Crashlytics can queue anything) and
-  `AppViewModel.completeTelemetryPrompt`/`setTelemetryEnabled` re-sync it
-  every time either value changes.
+**Effective 2026-12-12** (replaces the 2026-08-20 "telemetry consent" rule).
+Firebase (Crashlytics, Performance Monitoring, Analytics) and its consent
+prompt/Settings toggle were removed entirely, together with every Firebase
+config file and API key, before the repository was made public. The app
+collects and sends no usage, performance or crash data.
 
 ### Rules
 
-1. **Never call `FirebaseCrashlytics`/`FirebasePerformance`/`FirebaseAnalytics`
-   directly** outside `TelemetryService` — it's the one place that's allowed
-   to talk to Firebase, specifically so the consent gate can't be bypassed by
-   a call site that forgets to check it. Log Analytics events via
-   `TelemetryService.instance.logEvent(...)`.
-2. **`TelemetryService.setCollectionEnabled(false)` must be the effective
-   state on every fresh install and every first launch after this feature
-   shipped**, until the user explicitly confirms the prompt. Don't change
-   the prompt to default to "already answered" or skip it for any user
-   segment.
-3. **Firebase init failures must fail silently.** No real Firebase project
-   is configured yet (see `lib/firebase_options.dart`'s setup comment) —
-   `TelemetryService.initialize()` swallows that and leaves telemetry
-   unavailable rather than crashing the app. Keep that contract even after a
-   real project is wired in — a Firebase-side outage should never break the
-   app.
-4. **Any new telemetry-adjacent SDK** (remote config, etc.) added later must
-   follow the same pattern: routed through `TelemetryService`, gated on the
-   same two flags, no separate consent UI unless the data category genuinely
-   differs from "performance/crash/usage data" as described in the existing
-   prompt copy. Analytics (added 2026-08-22) follows this: no separate
-   consent UI, gated by the same `setCollectionEnabled` call as
-   Crashlytics/Performance.
+1. **Don't re-add a telemetry/analytics/crash-reporting SDK** without an
+   explicit decision from the project owner. If one is ever re-added,
+   collection must stay off until the user opts in on a first-run prompt,
+   and must stay switchable from Settings.
+2. **Never commit service credentials or config files that embed API keys**
+   (`google-services.json`, `GoogleService-Info.plist`, `firebase_options.dart`,
+   `.env`, keystores, `key.properties`). The repository is public: keep such
+   files out of git (`.gitignore`) and inject them at build time.
