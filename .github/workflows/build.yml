@@ -260,3 +260,38 @@ jobs:
         run: |
           [ -n "$KEYCHAIN" ] && security delete-keychain "$KEYCHAIN" || true
           rm -rf "$HOME/private_keys" "$RUNNER_TEMP/profile.mobileprovision" "$RUNNER_TEMP/profile.plist"
+
+  release:
+    name: GitHub Release
+    needs: [android, ios]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Compute version
+        env:
+          BUILD_NUMBER_OFFSET: ${{ vars.BUILD_NUMBER_OFFSET }}
+        run: |
+          echo "BUILD_NAME=$(sed -n 's/^version: *\([^+]*\).*/\1/p' pubspec.yaml)" >> "$GITHUB_ENV"
+          echo "BUILD_NUMBER=$(( ${{ github.run_number }} + ${BUILD_NUMBER_OFFSET:-100} ))" >> "$GITHUB_ENV"
+
+      - uses: actions/download-artifact@v6
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${BUILD_NAME}-build.${BUILD_NUMBER}"
+          ls -l dist
+          gh release create "$TAG" dist/*.apk dist/*.ipa \
+            --target "$GITHUB_SHA" \
+            --title "BonsaiDroid ${BUILD_NAME} (build ${BUILD_NUMBER})" \
+            --notes "Automatic build of ${GITHUB_SHA::7} from main. The .apk installs directly on Android; the .ipa must be signed before it can be installed on an iPhone unless the iOS signing secrets are set (see docs/ci.md)."
+          echo "### Release: [$TAG](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${TAG})" >> "$GITHUB_STEP_SUMMARY"
