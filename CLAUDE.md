@@ -41,9 +41,15 @@ Components) and CocoaPods (`brew install cocoapods`, or `gem install cocoapods`)
 
 ### Signing
 
-Android release signing is not currently configured in `android/app/build.gradle.kts` — debug builds
-use Flutter's default debug signing. Set up a proper release signing config before shipping a release
-build.
+Android release builds are signed with the keystore described in `android/key.properties`
+(gitignored) when that file exists, and fall back to the debug key otherwise
+(`android/app/build.gradle.kts`).
+
+### CI
+
+`.github/workflows/build.yml` builds the APK and the iOS app on every push to `main` and uploads
+them as workflow artifacts; signing and TestFlight upload are driven by GitHub secrets and skipped
+with a warning when those are missing. See `docs/ci.md` for the secrets and how to create them.
 
 ## Commits and pull requests
 
