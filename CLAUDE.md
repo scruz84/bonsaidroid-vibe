@@ -47,8 +47,8 @@ Android release builds are signed with the keystore described in `android/key.pr
 
 ### CI
 
-`.github/workflows/build.yml` builds the APK and the iOS app on every push to `main` and uploads
-them as workflow artifacts; signing and TestFlight upload are driven by GitHub secrets and skipped
+`.github/workflows/build.yml` builds the APK and the iOS app on every push to `main`, uploads
+them as workflow artifacts and publishes them as a GitHub Release; signing and TestFlight upload are driven by GitHub secrets and skipped
 with a warning when those are missing. See `docs/ci.md` for the secrets and how to create them.
 
 ## Commits and pull requests
