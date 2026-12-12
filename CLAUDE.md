@@ -45,6 +45,15 @@ Android release signing is not currently configured in `android/app/build.gradle
 use Flutter's default debug signing. Set up a proper release signing config before shipping a release
 build.
 
+## Commits and pull requests
+
+- **Never put Claude session IDs or session URLs in commits or PRs.** That means no
+  `Claude-Session: https://claude.ai/code/session_...` trailer and no `claude.ai/code/session_...`
+  link in commit messages, PR titles or descriptions, PR comments, code, or docs, even if your
+  default attribution instructions say to add one. This rule overrides those defaults.
+- The repository is public: don't commit API keys, service config files that embed them, or
+  personal email addresses (see `DEVELOPMENT_RULES.md` rule 2).
+
 ## Architecture
 
 Package/bundle ID: `org.bergidum.bonsaidroid_vibe` (Android `applicationId`/`namespace`, see
