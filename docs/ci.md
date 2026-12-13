@@ -21,7 +21,7 @@ run summary under the **Actions** tab), which is the only place PR builds show u
 ## Build numbers
 
 Every CI build gets `build-number = github.run_number + BUILD_NUMBER_OFFSET` (offset defaults to
-100, so CI builds always sort above the `+2` in `pubspec.yaml`). The build name (`1.0.0`) still
+100, so CI builds always sort above the `+3` in `pubspec.yaml`). The build name (`1.1.0`) still
 comes from `pubspec.yaml`. To change the offset (e.g. to sit above the native app's last Play
 Store `versionCode`), set a repository **variable** `BUILD_NUMBER_OFFSET`.
 
