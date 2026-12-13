@@ -8,12 +8,13 @@ manually via *Run workflow*). It has three jobs:
 | Analyze & test | `ubuntu-latest` | `flutter analyze --no-fatal-infos` + `flutter test` |
 | Android APK | `ubuntu-latest` | `flutter build apk --release`, uploaded as the `android-apk` artifact |
 | iOS | `macos-latest` | Signed `.ipa` (or unsigned if no certificates), uploaded as the `ios-ipa` artifact; optional TestFlight upload on pushes to `main` |
-| GitHub Release | `ubuntu-latest` | Pushes to `main` only: creates a release tagged `v<version>-build.<number>` with the APK and the `.ipa` attached |
+| GitHub Release | `ubuntu-latest` | Pushes to `main` and manual runs on `main` only: creates a release tagged `v<version>-build.<number>` with the APK and the `.ipa` attached (a re-run replaces its own release) |
 
 Flutter is pinned to **3.44.8** (`FLUTTER_VERSION` in the workflow): newer stable releases break
 `flutter pub get` because of the `intl` pin.
 
-Every push to `main` publishes both files as a GitHub Release (repo page → **Releases**), which
+Every push to `main` (and every manual *Run workflow* on `main`, e.g. after adding signing
+secrets) publishes both files as a GitHub Release (repo page → **Releases**), which
 doesn't expire. They are also attached to each run as workflow artifacts for 30 days (bottom of the
 run summary under the **Actions** tab), which is the only place PR builds show up.
 

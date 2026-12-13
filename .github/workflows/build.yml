@@ -264,7 +264,8 @@ jobs:
   release:
     name: GitHub Release
     needs: [android, ios]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Pushes to main and manual runs on main (Actions → Run workflow); never on pull requests.
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -290,6 +291,11 @@ jobs:
         run: |
           TAG="v${BUILD_NAME}-build.${BUILD_NUMBER}"
           ls -l dist
+          # Re-running a run reuses its build number: replace that build's release instead of failing.
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists (re-run): replacing it."
+            gh release delete "$TAG" --cleanup-tag --yes
+          fi
           gh release create "$TAG" dist/*.apk dist/*.ipa \
             --target "$GITHUB_SHA" \
             --title "BonsaiDroid ${BUILD_NAME} (build ${BUILD_NUMBER})" \
