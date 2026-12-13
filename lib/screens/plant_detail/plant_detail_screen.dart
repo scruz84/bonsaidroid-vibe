@@ -177,23 +177,28 @@ class _PlantDetailScreenState extends State<PlantDetailScreen>
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          SummaryTab(plant: livePlant, photos: _photos),
-          ChronologyTab(
-            plant: livePlant,
-            photos: _photos,
-            photosLoaded: _photosLoaded,
-            onPhotosChanged: _loadPhotos,
-          ),
-          PhotosTab(
-            plant: livePlant,
-            photos: _photos,
-            photosLoaded: _photosLoaded,
-            onPhotosChanged: _loadPhotos,
-          ),
-        ],
+      // Keep tab content above the system navigation bar (Android
+      // edge-to-edge / iOS home indicator).
+      body: SafeArea(
+        top: false,
+        child: TabBarView(
+          controller: _tabController,
+          children: [
+            SummaryTab(plant: livePlant, photos: _photos),
+            ChronologyTab(
+              plant: livePlant,
+              photos: _photos,
+              photosLoaded: _photosLoaded,
+              onPhotosChanged: _loadPhotos,
+            ),
+            PhotosTab(
+              plant: livePlant,
+              photos: _photos,
+              photosLoaded: _photosLoaded,
+              onPhotosChanged: _loadPhotos,
+            ),
+          ],
+        ),
       ),
     );
   }

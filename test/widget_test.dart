@@ -180,4 +180,36 @@ void main() {
       expect(find.text('Tu jardín está vacío'), findsOneWidget);
     });
   });
+
+  testWidgets(
+      'Bottom bar and FAB stay above the system navigation bar (edge-to-edge)',
+      (WidgetTester tester) async {
+    await tester.runAsync(() async {
+      // Simulate Android's 3-button navigation bar drawn over the app's
+      // window in edge-to-edge mode (48 logical px at the default DPR).
+      const navBarHeight = 48.0;
+      final dpr = tester.view.devicePixelRatio;
+      tester.view.padding = FakeViewPadding(bottom: navBarHeight * dpr);
+      tester.view.viewPadding = FakeViewPadding(bottom: navBarHeight * dpr);
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
+
+      final viewModel = AppViewModel();
+      await tester.pumpWidget(BonsaiDroidApp(viewModel: viewModel));
+      await tester.pump();
+      await _waitForLoad(tester);
+
+      final screenHeight = tester.view.physicalSize.height / dpr;
+      final safeBottom = screenHeight - navBarHeight;
+
+      for (final item in find.byType(BottomNavItem).evaluate()) {
+        final rect = tester.getRect(find.byWidget(item.widget));
+        expect(rect.bottom, lessThanOrEqualTo(safeBottom));
+      }
+      expect(
+        tester.getRect(find.byType(FloatingActionButton)).bottom,
+        lessThanOrEqualTo(safeBottom),
+      );
+    });
+  });
 }

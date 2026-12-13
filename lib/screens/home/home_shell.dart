@@ -133,34 +133,42 @@ class _HomeShellState extends State<HomeShell> {
   Widget _buildBottomBar(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final l10n = AppLocalizations.of(context)!;
+    // The bar's background extends under the system navigation bar (Android
+    // edge-to-edge / iOS home indicator), while SafeArea keeps its items above
+    // it so they never overlap the system buttons.
     return Container(
-      height: 80,
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
         border: Border(top: BorderSide(color: scheme.outline.withValues(alpha: 0.2))),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          BottomNavItem(
-            icon: Icons.assignment,
-            label: l10n.tabHome,
-            selected: _tabIndex == 0,
-            onTap: () => setState(() => _tabIndex = 0),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 80,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              BottomNavItem(
+                icon: Icons.assignment,
+                label: l10n.tabHome,
+                selected: _tabIndex == 0,
+                onTap: () => setState(() => _tabIndex = 0),
+              ),
+              BottomNavItem(
+                icon: Icons.yard,
+                label: l10n.tabPlants,
+                selected: _tabIndex == 1,
+                onTap: () => setState(() => _tabIndex = 1),
+              ),
+              BottomNavItem(
+                icon: Icons.settings,
+                label: l10n.tabSettings,
+                selected: _tabIndex == 2,
+                onTap: () => setState(() => _tabIndex = 2),
+              ),
+            ],
           ),
-          BottomNavItem(
-            icon: Icons.yard,
-            label: l10n.tabPlants,
-            selected: _tabIndex == 1,
-            onTap: () => setState(() => _tabIndex = 1),
-          ),
-          BottomNavItem(
-            icon: Icons.settings,
-            label: l10n.tabSettings,
-            selected: _tabIndex == 2,
-            onTap: () => setState(() => _tabIndex = 2),
-          ),
-        ],
+        ),
       ),
     );
   }
