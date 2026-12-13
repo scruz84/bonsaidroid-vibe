@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -10,22 +11,33 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/models.dart';
 import '../data/plant_database.dart';
+import '../data/update_checker.dart';
 import '../data/work_task_type.dart';
 import '../theme/app_theme.dart';
 
 const _keyThemeMode = 'key_theme_mode';
 const _keyLanguageMode = 'key_language_mode';
+const _keyUpdateLastCheck = 'key_update_last_check';
+const _keyUpdateLatestBuild = 'key_update_latest_build';
+const _keyUpdateLatestVersion = 'key_update_latest_version';
+const _keyUpdateLatestUrl = 'key_update_latest_url';
+const _keyUpdateDismissedBuild = 'key_update_dismissed_build';
+
+/// Minimum time between two automatic update checks against GitHub.
+const kUpdateCheckInterval = Duration(hours: 24);
 
 /// Single app-wide state owner, mirroring the native app's single
 /// `PlantViewModel`: holds plants/work logs, search/filter state, and
 /// persisted preferences, mediating every mutation through [PlantRepository].
 class AppViewModel extends ChangeNotifier {
-  AppViewModel({PlantRepository? repository})
-      : _repository = repository ?? PlantRepository() {
+  AppViewModel({PlantRepository? repository, UpdateChecker? updateChecker})
+      : _repository = repository ?? PlantRepository(),
+        _updateChecker = updateChecker ?? const UpdateChecker() {
     _init();
   }
 
   final PlantRepository _repository;
+  final UpdateChecker _updateChecker;
 
   bool _isLoading = true;
   bool get isLoading => _isLoading;
@@ -50,6 +62,27 @@ class AppViewModel extends ChangeNotifier {
 
   LanguageModeSetting _languageMode = LanguageModeSetting.system;
   LanguageModeSetting get languageMode => _languageMode;
+
+  /// Whether this platform looks for new GitHub Releases (Android only).
+  bool get updateCheckSupported => _updateChecker.isSupported;
+
+  /// e.g. `1.0.0 (build 111)`, once read from the platform.
+  String? _installedVersionLabel;
+  String? get installedVersionLabel => _installedVersionLabel;
+
+  int? _installedBuild;
+
+  /// Newest release when it's newer than the installed build, else `null`.
+  LatestRelease? _availableUpdate;
+  LatestRelease? get availableUpdate => _availableUpdate;
+
+  /// Whether the user hid the home-screen notice for [availableUpdate]
+  /// (it stays listed in Settings).
+  bool _updateNoticeDismissed = false;
+  bool get showUpdateNotice => _availableUpdate != null && !_updateNoticeDismissed;
+
+  bool _isCheckingForUpdates = false;
+  bool get isCheckingForUpdates => _isCheckingForUpdates;
 
   /// `null` when following the system locale, so `MaterialApp.locale` falls
   /// back to its own device-locale resolution within `supportedLocales`.
@@ -85,6 +118,77 @@ class AppViewModel extends ChangeNotifier {
     await _reload();
     _isLoading = false;
     notifyListeners();
+    unawaited(checkForUpdates());
+  }
+
+  /// Looks for a newer GitHub Release than the installed build. Runs at most
+  /// once per [kUpdateCheckInterval] unless [force] is set (manual check from
+  /// Settings); the last result is cached so the notice also shows offline.
+  /// Never throws: without network it simply finds nothing.
+  ///
+  /// Returns whether the check reached GitHub (always `true` when skipped
+  /// because a recent check is still fresh).
+  Future<bool> checkForUpdates({bool force = false}) async {
+    if (!_updateChecker.isSupported || _isCheckingForUpdates) return true;
+    _isCheckingForUpdates = true;
+    if (force) notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      _installedBuild ??= await _updateChecker.installedBuildNumber();
+      _installedVersionLabel ??= await _updateChecker.installedVersionLabel();
+      _applyCachedRelease(prefs);
+      notifyListeners();
+
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final lastCheck = prefs.getInt(_keyUpdateLastCheck) ?? 0;
+      final due = force ||
+          now - lastCheck >= kUpdateCheckInterval.inMilliseconds ||
+          now < lastCheck;
+      if (!due) return true;
+
+      final latest = await _updateChecker.fetchLatestRelease();
+      if (latest == null) {
+        // Offline or GitHub unreachable: try again on the next launch.
+        return false;
+      }
+      await prefs.setInt(_keyUpdateLastCheck, now);
+      await prefs.setInt(_keyUpdateLatestBuild, latest.buildNumber);
+      await prefs.setString(_keyUpdateLatestVersion, latest.versionName);
+      await prefs.setString(_keyUpdateLatestUrl, latest.downloadUrl);
+      _applyCachedRelease(prefs);
+      return true;
+    } catch (_) {
+      return false;
+    } finally {
+      _isCheckingForUpdates = false;
+      notifyListeners();
+    }
+  }
+
+  void _applyCachedRelease(SharedPreferences prefs) {
+    final build = prefs.getInt(_keyUpdateLatestBuild);
+    final version = prefs.getString(_keyUpdateLatestVersion);
+    final url = prefs.getString(_keyUpdateLatestUrl);
+    final installed = _installedBuild;
+    if (build == null || version == null || url == null || installed == null ||
+        build <= installed) {
+      _availableUpdate = null;
+      _updateNoticeDismissed = false;
+      return;
+    }
+    _availableUpdate =
+        LatestRelease(buildNumber: build, versionName: version, downloadUrl: url);
+    _updateNoticeDismissed = prefs.getInt(_keyUpdateDismissedBuild) == build;
+  }
+
+  /// Hides the home-screen notice until an even newer release shows up.
+  Future<void> dismissUpdateNotice() async {
+    final update = _availableUpdate;
+    if (update == null) return;
+    _updateNoticeDismissed = true;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_keyUpdateDismissedBuild, update.buildNumber);
   }
 
   ThemeModeSetting _parseThemeMode(String? raw) {

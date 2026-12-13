@@ -25,6 +25,15 @@ Every CI build gets `build-number = github.run_number + BUILD_NUMBER_OFFSET` (of
 comes from `pubspec.yaml`. To change the offset (e.g. to sit above the native app's last Play
 Store `versionCode`), set a repository **variable** `BUILD_NUMBER_OFFSET`.
 
+## In-app update notice
+
+The Android app checks `GET /repos/scruz84/bonsaidroid-vibe/releases/latest` (at most once a day,
+plus on demand from *Ajustes → Actualizaciones*) and, when the release's build number is higher
+than the installed one, shows a notice with a button that downloads the `*-release.apk`
+(`lib/data/update_checker.dart`). It relies on the tag format `v<version>-build.<number>` and on
+the APK asset name ending in `-release.apk`, so keep both if the release job changes. Without
+network it does nothing. iOS doesn't check, since the `.ipa` can't be installed from the release.
+
 ## Secrets
 
 Everything below is optional: with nothing configured the workflow is still green and produces an

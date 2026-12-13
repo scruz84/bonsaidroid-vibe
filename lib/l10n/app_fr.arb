@@ -173,5 +173,18 @@
   "taskTypeCleaning": "Nettoyage",
   "taskTypeWoodwork": "Travail du bois",
   "taskTypeSpraying": "Traitement & Pulvérisation",
-  "taskTypeOther": "Autre"
+  "taskTypeOther": "Autre",
+
+  "updateAvailableTitle": "Nouvelle version disponible",
+  "updateAvailableDesc": "BonsaiDroid {version} (build {build}) est publiée. Téléchargez l'APK et installez-le par-dessus l'application actuelle.",
+  "btnDownloadUpdate": "Télécharger",
+  "btnDismissUpdate": "Plus tard",
+  "settingsSectionUpdates": "Mises à jour",
+  "settingsBtnUpdateAvailable": "Télécharger la mise à jour",
+  "settingsDescUpdateAvailable": "Build {build} disponible (vous avez {installed})",
+  "settingsBtnCheckUpdates": "Rechercher des mises à jour",
+  "settingsDescCheckUpdates": "Version installée : {installed}",
+  "toastUpToDate": "Vous avez déjà la dernière version",
+  "toastUpdateCheckFailed": "Vérification impossible. Vérifiez votre connexion internet.",
+  "toastCannotOpenLink": "Impossible d'ouvrir le lien"
 }

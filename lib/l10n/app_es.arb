@@ -184,5 +184,21 @@
   "taskTypeCleaning": "Limpieza",
   "taskTypeWoodwork": "Trabajo en madera",
   "taskTypeSpraying": "Fumigado",
-  "taskTypeOther": "Otro"
+  "taskTypeOther": "Otro",
+
+  "updateAvailableTitle": "Nueva versión disponible",
+  "updateAvailableDesc": "BonsaiDroid {version} (build {build}) ya está publicada. Descarga el APK e instálalo encima de la app actual.",
+  "@updateAvailableDesc": {"placeholders": {"version": {"type": "String"}, "build": {"type": "int"}}},
+  "btnDownloadUpdate": "Descargar",
+  "btnDismissUpdate": "Ahora no",
+  "settingsSectionUpdates": "Actualizaciones",
+  "settingsBtnUpdateAvailable": "Descargar actualización",
+  "settingsDescUpdateAvailable": "Build {build} disponible (tienes {installed})",
+  "@settingsDescUpdateAvailable": {"placeholders": {"build": {"type": "int"}, "installed": {"type": "String"}}},
+  "settingsBtnCheckUpdates": "Buscar actualizaciones",
+  "settingsDescCheckUpdates": "Versión instalada: {installed}",
+  "@settingsDescCheckUpdates": {"placeholders": {"installed": {"type": "String"}}},
+  "toastUpToDate": "Ya tienes la última versión",
+  "toastUpdateCheckFailed": "No se pudo comprobar. Revisa tu conexión a internet.",
+  "toastCannotOpenLink": "No se pudo abrir el enlace"
 }

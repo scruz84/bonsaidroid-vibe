@@ -1013,6 +1013,78 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Otro'**
   String get taskTypeOther;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In es, this message translates to:
+  /// **'Nueva versión disponible'**
+  String get updateAvailableTitle;
+
+  /// No description provided for @updateAvailableDesc.
+  ///
+  /// In es, this message translates to:
+  /// **'BonsaiDroid {version} (build {build}) ya está publicada. Descarga el APK e instálalo encima de la app actual.'**
+  String updateAvailableDesc(String version, int build);
+
+  /// No description provided for @btnDownloadUpdate.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar'**
+  String get btnDownloadUpdate;
+
+  /// No description provided for @btnDismissUpdate.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get btnDismissUpdate;
+
+  /// No description provided for @settingsSectionUpdates.
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizaciones'**
+  String get settingsSectionUpdates;
+
+  /// No description provided for @settingsBtnUpdateAvailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Descargar actualización'**
+  String get settingsBtnUpdateAvailable;
+
+  /// No description provided for @settingsDescUpdateAvailable.
+  ///
+  /// In es, this message translates to:
+  /// **'Build {build} disponible (tienes {installed})'**
+  String settingsDescUpdateAvailable(int build, String installed);
+
+  /// No description provided for @settingsBtnCheckUpdates.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar actualizaciones'**
+  String get settingsBtnCheckUpdates;
+
+  /// No description provided for @settingsDescCheckUpdates.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión instalada: {installed}'**
+  String settingsDescCheckUpdates(String installed);
+
+  /// No description provided for @toastUpToDate.
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tienes la última versión'**
+  String get toastUpToDate;
+
+  /// No description provided for @toastUpdateCheckFailed.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo comprobar. Revisa tu conexión a internet.'**
+  String get toastUpdateCheckFailed;
+
+  /// No description provided for @toastCannotOpenLink.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el enlace'**
+  String get toastCannotOpenLink;
 }
 
 class _AppLocalizationsDelegate
