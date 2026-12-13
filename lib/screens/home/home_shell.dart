@@ -12,6 +12,7 @@ import 'header_section.dart';
 import 'logbook_tab.dart';
 import 'plants_tab.dart';
 import 'widgets/bottom_nav_item.dart';
+import 'widgets/update_banner.dart';
 
 /// The main app scaffold: owns which of the 3 tabs (Bitácora/Plantas/Ajustes)
 /// is showing, the hand-rolled bottom nav bar, and the FAB — mirrors native
@@ -76,24 +77,18 @@ class _HomeShellState extends State<HomeShell> {
     return Scaffold(
       body: SafeArea(
         bottom: false,
-        child: _tabIndex == 0
-            ? LogbookTab(
-                headerTitle: titles[0],
-                headerSubtitle: subtitles[0],
-                plantsCount: vm.plants.length,
-                worksThisWeekCount: worksThisWeekCount,
-                wateringWarningsCount: wateringWarningsCount,
-                hasPlants: vm.plants.isNotEmpty,
-                onAddLog: _handleFabTap,
-                onAddPlant: _openAddPlant,
-              )
-            : Column(
-                children: [
-                  HeaderSection(
-                      title: titles[_tabIndex], subtitle: subtitles[_tabIndex]),
-                  Expanded(child: _buildBody(vm)),
-                ],
+        child: Column(
+          children: [
+            if (vm.showUpdateNotice)
+              UpdateBanner(
+                update: vm.availableUpdate!,
+                onDownload: () => openUpdateDownload(context, vm.availableUpdate!),
+                onDismiss: vm.dismissUpdateNotice,
               ),
+            Expanded(child: _buildTab(vm, titles, subtitles, worksThisWeekCount,
+                wateringWarningsCount)),
+          ],
+        ),
       ),
       floatingActionButton: _tabIndex == 2
           ? null
@@ -107,6 +102,28 @@ class _HomeShellState extends State<HomeShell> {
             ),
       bottomNavigationBar: _buildBottomBar(context),
     );
+  }
+
+  Widget _buildTab(AppViewModel vm, List<String> titles, List<String> subtitles,
+      int worksThisWeekCount, int wateringWarningsCount) {
+    return _tabIndex == 0
+        ? LogbookTab(
+            headerTitle: titles[0],
+            headerSubtitle: subtitles[0],
+            plantsCount: vm.plants.length,
+            worksThisWeekCount: worksThisWeekCount,
+            wateringWarningsCount: wateringWarningsCount,
+            hasPlants: vm.plants.isNotEmpty,
+            onAddLog: _handleFabTap,
+            onAddPlant: _openAddPlant,
+          )
+        : Column(
+            children: [
+              HeaderSection(
+                  title: titles[_tabIndex], subtitle: subtitles[_tabIndex]),
+              Expanded(child: _buildBody(vm)),
+            ],
+          );
   }
 
   Widget _buildBody(AppViewModel vm) {

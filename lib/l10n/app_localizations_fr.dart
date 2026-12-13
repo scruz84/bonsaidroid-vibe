@@ -509,4 +509,47 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get taskTypeOther => 'Autre';
+
+  @override
+  String get updateAvailableTitle => 'Nouvelle version disponible';
+
+  @override
+  String updateAvailableDesc(String version, int build) {
+    return 'BonsaiDroid $version (build $build) est publiée. Téléchargez l\'APK et installez-le par-dessus l\'application actuelle.';
+  }
+
+  @override
+  String get btnDownloadUpdate => 'Télécharger';
+
+  @override
+  String get btnDismissUpdate => 'Plus tard';
+
+  @override
+  String get settingsSectionUpdates => 'Mises à jour';
+
+  @override
+  String get settingsBtnUpdateAvailable => 'Télécharger la mise à jour';
+
+  @override
+  String settingsDescUpdateAvailable(int build, String installed) {
+    return 'Build $build disponible (vous avez $installed)';
+  }
+
+  @override
+  String get settingsBtnCheckUpdates => 'Rechercher des mises à jour';
+
+  @override
+  String settingsDescCheckUpdates(String installed) {
+    return 'Version installée : $installed';
+  }
+
+  @override
+  String get toastUpToDate => 'Vous avez déjà la dernière version';
+
+  @override
+  String get toastUpdateCheckFailed =>
+      'Vérification impossible. Vérifiez votre connexion internet.';
+
+  @override
+  String get toastCannotOpenLink => 'Impossible d\'ouvrir le lien';
 }

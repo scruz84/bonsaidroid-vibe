@@ -80,6 +80,9 @@ lib/
                               calendars; each species has a stable `key` plus a per-locale name map
                               (`localizedCommonName`) so display text and stored/matched data stay
                               in sync across a language switch
+    update_checker.dart      Android-only check of the latest GitHub Release (tag
+                              v<version>-build.<n>) against the installed build number; feeds
+                              the update notice in HomeShell and Settings
     work_task_type.dart      Catalog of work/log task types (key, emoji, icon, color) with a
                               `localizedLabel(context)` extension for locale-aware display, and a
                               `fromString` lookup tolerant of stored text in any of the 4 languages

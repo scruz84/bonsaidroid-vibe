@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../home/widgets/update_banner.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
 import 'widgets/settings_item_card.dart';
@@ -52,6 +53,11 @@ class SettingsScreen extends StatelessWidget {
           color: Theme.of(context).colorScheme.error,
           onTap: () => _confirmClearAll(context),
         ),
+        if (vm.updateCheckSupported) ...[
+          const SizedBox(height: 20),
+          _SectionLabel(l10n.settingsSectionUpdates.toUpperCase()),
+          _buildUpdateCard(context),
+        ],
         const SizedBox(height: 20),
         _SectionLabel(l10n.settingsSectionContact.toUpperCase()),
         SettingsItemCard(
@@ -63,6 +69,42 @@ class SettingsScreen extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  Widget _buildUpdateCard(BuildContext context) {
+    final vm = AppScope.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final installed = vm.installedVersionLabel ?? '-';
+    final update = vm.availableUpdate;
+    if (update != null) {
+      return SettingsItemCard(
+        title: l10n.settingsBtnUpdateAvailable,
+        description: l10n.settingsDescUpdateAvailable(update.buildNumber, installed),
+        icon: Icons.system_update,
+        color: kPolishPrimary,
+        onTap: () => openUpdateDownload(context, update),
+      );
+    }
+    return SettingsItemCard(
+      title: l10n.settingsBtnCheckUpdates,
+      description: l10n.settingsDescCheckUpdates(installed),
+      icon: vm.isCheckingForUpdates ? Icons.hourglass_top : Icons.update,
+      color: kPolishSecondary,
+      onTap: () => _checkForUpdates(context),
+    );
+  }
+
+  Future<void> _checkForUpdates(BuildContext context) async {
+    final vm = AppScope.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final messenger = ScaffoldMessenger.of(context);
+    if (vm.isCheckingForUpdates) return;
+    final reached = await vm.checkForUpdates(force: true);
+    // A found update replaces this card with the "Download update" one.
+    if (vm.availableUpdate != null) return;
+    messenger.showSnackBar(SnackBar(
+      content: Text(reached ? l10n.toastUpToDate : l10n.toastUpdateCheckFailed),
+    ));
   }
 
   Future<void> _exportBackup(BuildContext context) async {
